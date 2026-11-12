@@ -1,4 +1,4 @@
-﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="forgot-password.aspx.cs" Inherits="EduFlow.Authentication.forgot_password" %>
+<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="forgot-password.aspx.cs" Inherits="EduFlow.Authentication.forgot_password" %>
 
 <!DOCTYPE html>
 <html lang="en">
@@ -309,20 +309,10 @@
                     <i class="fas fa-lock"></i>
                 </div>
                 <h1 class="auth-title">Forgot Password?</h1>
-                <p class="auth-subtitle">No worries, we'll send you reset instructions</p>
+                <p class="auth-subtitle">Enter your email and we'll send you an OTP verification code</p>
             </div>
 
-            <div class="success-message" id="successMessage">
-                <div class="success-message-content">
-                    <div class="success-message-icon">
-                        <i class="fas fa-check"></i>
-                    </div>
-                    <div class="success-message-text">
-                        <h4>Email Sent Successfully!</h4>
-                        <p>We've sent password reset instructions to your email address. Please check your inbox and spam folder.</p>
-                    </div>
-                </div>
-            </div>
+            <asp:Literal ID="litAlert" runat="server" />
 
             <form id="forgot_password" runat="server">
                 <div id="forgotPasswordPanel">
@@ -335,7 +325,7 @@
                             TextMode="Email"
                             placeholder="Enter your registered email"
                             ClientIDMode="Static">
-        </asp:TextBox>
+                        </asp:TextBox>
 
                         <asp:RequiredFieldValidator
                             ID="rfvEmail"
@@ -354,11 +344,11 @@
                         ValidationGroup="ForgotGroup"
                         OnClick="btnReset_Click"
                         OnClientClick="if(Page_ClientValidate('ForgotGroup')) { showSpinner(); return true; } else { return false; }">
-        <span id="btnText">Send Reset Link</span>
-        <span id="btnSpinner" class="spinner-border spinner-border-sm d-none" role="status">
-            <span class="visually-hidden">Loading...</span>
-        </span>
-    </asp:LinkButton>
+                        <span id="btnText"><i class="fas fa-paper-plane me-2"></i>Send Verification OTP</span>
+                        <span id="btnSpinner" class="spinner-border spinner-border-sm d-none" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </span>
+                    </asp:LinkButton>
                 </div>
             </form>
 
