@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Dashboard.aspx.cs" Inherits="EduFlow.Admission_Manager.Dashboard" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Dashboard.aspx.cs" Inherits="EduFlow.Admission_Manager.Dashboard" %>
 <asp:Content
     ID="Content1"
     ContentPlaceHolderID="TitleContent"
@@ -225,10 +225,10 @@
                             </div>
                             <div class="stats-content">
                                 <div class="stats-label">Pending Review</div>
-                                <div class="stats-value">28</div>
+                                <div class="stats-value"><asp:Literal ID="litPendingReview" runat="server">0</asp:Literal></div>
                                 <div class="stats-change positive">
-                                    <i class="fas fa-arrow-up"></i>
-                                    <span>5 new today</span>
+                                    <i class="fas fa-clock"></i>
+                                    <span>Awaiting approval</span>
                                 </div>
                             </div>
                         </div>
@@ -240,10 +240,10 @@
                             </div>
                             <div class="stats-content">
                                 <div class="stats-label">Approved</div>
-                                <div class="stats-value">156</div>
+                                <div class="stats-value"><asp:Literal ID="litApproved" runat="server">0</asp:Literal></div>
                                 <div class="stats-change positive">
                                     <i class="fas fa-arrow-up"></i>
-                                    <span>12 this week</span>
+                                    <span>Confirmed admissions</span>
                                 </div>
                             </div>
                         </div>
@@ -255,10 +255,10 @@
                             </div>
                             <div class="stats-content">
                                 <div class="stats-label">Doc Verification</div>
-                                <div class="stats-value">12</div>
+                                <div class="stats-value"><asp:Literal ID="litDocVerification" runat="server">0</asp:Literal></div>
                                 <div class="stats-change negative">
-                                    <i class="fas fa-clock"></i>
-                                    <span>Requires action</span>
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <span>Requires verification</span>
                                 </div>
                             </div>
                         </div>
@@ -270,10 +270,10 @@
                             </div>
                             <div class="stats-content">
                                 <div class="stats-label">Conversion Rate</div>
-                                <div class="stats-value">68%</div>
+                                <div class="stats-value"><asp:Literal ID="litConversionRate" runat="server">0%</asp:Literal></div>
                                 <div class="stats-change positive">
-                                    <i class="fas fa-arrow-up"></i>
-                                    <span>4% from last month</span>
+                                    <i class="fas fa-chart-line"></i>
+                                    <span>Inquiry to Admission</span>
                                 </div>
                             </div>
                         </div>
@@ -284,162 +284,72 @@
                 <div class="row g-3">
                     <div class="col-lg-8">
                         <div class="glass-card">
-                            <div class="card-header">
+                            <div class="card-header d-flex justify-content-between align-items-center">
                                 <div>
                                     <h3 class="card-title">Applications Requiring Action</h3>
-                                    <p class="card-subtitle">Review and process these applications</p>
+                                    <p class="card-subtitle">Review, verify documents, and decide admissions</p>
                                 </div>
+                                <a href="Application_List.aspx" class="btn btn-sm btn-outline-primary">View All</a>
                             </div>
 
-                            <!-- Application Card 1 -->
-                            <div class="application-card">
-                                <div class="application-header">
-                                    <div class="application-student">
-                                        <div class="user-avatar">AK</div>
-                                        <div>
-                                            <h4 style="margin: 0; font-size: 16px; font-weight: 600;">Arjun Kumar</h4>
-                                            <p style="margin: 0; font-size: 12px; color: var(--on-surface-variant);">Application ID: #APP2024-1245</p>
+                            <asp:Repeater ID="rptApplications" runat="server">
+                                <ItemTemplate>
+                                    <div class="application-card">
+                                        <div class="application-header">
+                                            <div class="application-student">
+                                                <div class="user-avatar"><%# GetInitials(Eval("applicant_name")) %></div>
+                                                <div>
+                                                    <h4 style="margin: 0; font-size: 16px; font-weight: 600;"><%# Eval("applicant_name") %></h4>
+                                                    <p style="margin: 0; font-size: 12px; color: var(--on-surface-variant);">Application ID: #<%# Eval("application_no") %></p>
+                                                </div>
+                                            </div>
+                                            <span class="badge <%# GetStatusBadgeClass(Eval("status")) %>"><%# Eval("status") %></span>
+                                        </div>
+                                        <div class="application-meta">
+                                            <div class="meta-item">
+                                                <span class="meta-label">Course</span>
+                                                <span class="meta-value"><%# Eval("course_name") %></span>
+                                            </div>
+                                            <div class="meta-item">
+                                                <span class="meta-label">Applied Date</span>
+                                                <span class="meta-value"><%# FormatDate(Eval("application_date")) %></span>
+                                            </div>
+                                            <div class="meta-item">
+                                                <span class="meta-label">Contact</span>
+                                                <span class="meta-value"><%# Eval("applicant_phone") %></span>
+                                            </div>
+                                            <div class="meta-item">
+                                                <span class="meta-label">Assigned Counselor</span>
+                                                <span class="meta-value"><%# Eval("counselor_name") ?? "Unassigned" %></span>
+                                            </div>
+                                        </div>
+                                        <div class="progress-container">
+                                            <div class="progress-label">
+                                                <span style="color: var(--on-surface-variant); font-weight: 500;">Status Stage</span>
+                                                <span style="color: var(--primary); font-weight: 600;"><%# Eval("status") %></span>
+                                            </div>
+                                            <div class="progress-bar-custom">
+                                                <div class="progress-fill" style='width: <%# GetProgressPercent(Eval("status")) %>;'></div>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex gap-2 mt-3">
+                                            <a href='Application-Details.aspx?id=<%# Eval("id") %>' class="btn btn-primary btn-sm">
+                                                <i class="fas fa-eye"></i> Review
+                                            </a>
+                                            <a href='Admission_Approval.aspx?id=<%# Eval("id") %>' class="btn btn-secondary btn-sm">
+                                                <i class="fas fa-check"></i> Decision
+                                            </a>
+                                            <a href='Document_Verification.aspx?id=<%# Eval("id") %>' class="btn btn-secondary btn-sm">
+                                                <i class="fas fa-file-check"></i> Verify Docs
+                                            </a>
                                         </div>
                                     </div>
-                                    <span class="badge badge-warning">Pending Review</span>
-                                </div>
-                                <div class="application-meta">
-                                    <div class="meta-item">
-                                        <span class="meta-label">Course</span>
-                                        <span class="meta-value">B.Tech Computer Science</span>
-                                    </div>
-                                    <div class="meta-item">
-                                        <span class="meta-label">Applied Date</span>
-                                        <span class="meta-value">Dec 15, 2024</span>
-                                    </div>
-                                    <div class="meta-item">
-                                        <span class="meta-label">Contact</span>
-                                        <span class="meta-value">+91 98765 43210</span>
-                                    </div>
-                                    <div class="meta-item">
-                                        <span class="meta-label">Documents</span>
-                                        <span class="meta-value">8/8 Uploaded</span>
-                                    </div>
-                                </div>
-                                <div class="progress-container">
-                                    <div class="progress-label">
-                                        <span style="color: var(--on-surface-variant); font-weight: 500;">Application Progress</span>
-                                        <span style="color: var(--primary); font-weight: 600;">75%</span>
-                                    </div>
-                                    <div class="progress-bar-custom">
-                                        <div class="progress-fill" style="width: 75%;"></div>
-                                    </div>
-                                </div>
-                                <div class="d-flex gap-2 mt-3">
-                                    <button class="btn btn-primary btn-sm">
-                                        <i class="fas fa-eye"></i> Review
-                                    </button>
-                                    <button class="btn btn-secondary btn-sm">
-                                        <i class="fas fa-check"></i> Approve
-                                    </button>
-                                    <button class="btn btn-secondary btn-sm">
-                                        <i class="fas fa-times"></i> Reject
-                                    </button>
-                                </div>
-                            </div>
+                                </ItemTemplate>
+                            </asp:Repeater>
 
-                            <!-- Application Card 2 -->
-                            <div class="application-card">
-                                <div class="application-header">
-                                    <div class="application-student">
-                                        <div class="user-avatar">PM</div>
-                                        <div>
-                                            <h4 style="margin: 0; font-size: 16px; font-weight: 600;">Priya Malhotra</h4>
-                                            <p style="margin: 0; font-size: 12px; color: var(--on-surface-variant);">Application ID: #APP2024-1244</p>
-                                        </div>
-                                    </div>
-                                    <span class="badge badge-danger">Doc Pending</span>
-                                </div>
-                                <div class="application-meta">
-                                    <div class="meta-item">
-                                        <span class="meta-label">Course</span>
-                                        <span class="meta-value">MBA Finance</span>
-                                    </div>
-                                    <div class="meta-item">
-                                        <span class="meta-label">Applied Date</span>
-                                        <span class="meta-value">Dec 14, 2024</span>
-                                    </div>
-                                    <div class="meta-item">
-                                        <span class="meta-label">Contact</span>
-                                        <span class="meta-value">+91 98765 43211</span>
-                                    </div>
-                                    <div class="meta-item">
-                                        <span class="meta-label">Documents</span>
-                                        <span class="meta-value">6/8 Uploaded</span>
-                                    </div>
-                                </div>
-                                <div class="progress-container">
-                                    <div class="progress-label">
-                                        <span style="color: var(--on-surface-variant); font-weight: 500;">Application Progress</span>
-                                        <span style="color: var(--warning); font-weight: 600;">50%</span>
-                                    </div>
-                                    <div class="progress-bar-custom">
-                                        <div class="progress-fill" style="width: 50%; background: linear-gradient(90deg, var(--warning) 0%, #d97706 100%);"></div>
-                                    </div>
-                                </div>
-                                <div class="d-flex gap-2 mt-3">
-                                    <button class="btn btn-primary btn-sm">
-                                        <i class="fas fa-eye"></i> Review
-                                    </button>
-                                    <button class="btn btn-secondary btn-sm">
-                                        <i class="fas fa-bell"></i> Send Reminder
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Application Card 3 -->
-                            <div class="application-card">
-                                <div class="application-header">
-                                    <div class="application-student">
-                                        <div class="user-avatar">RS</div>
-                                        <div>
-                                            <h4 style="margin: 0; font-size: 16px; font-weight: 600;">Rahul Singh</h4>
-                                            <p style="margin: 0; font-size: 12px; color: var(--on-surface-variant);">Application ID: #APP2024-1243</p>
-                                        </div>
-                                    </div>
-                                    <span class="badge badge-info">Under Review</span>
-                                </div>
-                                <div class="application-meta">
-                                    <div class="meta-item">
-                                        <span class="meta-label">Course</span>
-                                        <span class="meta-value">BCA</span>
-                                    </div>
-                                    <div class="meta-item">
-                                        <span class="meta-label">Applied Date</span>
-                                        <span class="meta-value">Dec 14, 2024</span>
-                                    </div>
-                                    <div class="meta-item">
-                                        <span class="meta-label">Contact</span>
-                                        <span class="meta-value">+91 98765 43212</span>
-                                    </div>
-                                    <div class="meta-item">
-                                        <span class="meta-label">Documents</span>
-                                        <span class="meta-value">8/8 Uploaded</span>
-                                    </div>
-                                </div>
-                                <div class="progress-container">
-                                    <div class="progress-label">
-                                        <span style="color: var(--on-surface-variant); font-weight: 500;">Application Progress</span>
-                                        <span style="color: var(--info); font-weight: 600;">85%</span>
-                                    </div>
-                                    <div class="progress-bar-custom">
-                                        <div class="progress-fill" style="width: 85%; background: linear-gradient(90deg, var(--info) 0%, #0041a8 100%);"></div>
-                                    </div>
-                                </div>
-                                <div class="d-flex gap-2 mt-3">
-                                    <button class="btn btn-primary btn-sm">
-                                        <i class="fas fa-eye"></i> Review
-                                    </button>
-                                    <button class="btn btn-secondary btn-sm">
-                                        <i class="fas fa-check"></i> Approve
-                                    </button>
-                                </div>
-                            </div>
+                            <asp:Panel ID="pnlNoApps" runat="server" Visible="false" CssClass="text-center py-4">
+                                <p class="text-muted">No pending applications requiring immediate action.</p>
+                            </asp:Panel>
                         </div>
                     </div>
 
@@ -447,47 +357,23 @@
                         <div class="glass-card">
                             <div class="card-header">
                                 <div>
-                                    <h3 class="card-title">Today's Tasks</h3>
-                                    <p class="card-subtitle">12 tasks remaining</p>
+                                    <h3 class="card-title">Today's Action Tasks</h3>
+                                    <p class="card-subtitle"><asp:Literal ID="litPendingTasksCount" runat="server">0 tasks remaining</asp:Literal></p>
                                 </div>
                             </div>
                             <ul class="task-list">
-                                <li class="task-item">
-                                    <div class="task-checkbox"></div>
-                                    <div class="task-content">
-                                        <p class="task-title">Review 5 pending applications</p>
-                                    </div>
-                                </li>
-                                <li class="task-item completed">
-                                    <div class="task-checkbox checked"></div>
-                                    <div class="task-content">
-                                        <p class="task-title">Verify documents for Arjun Kumar</p>
-                                    </div>
-                                </li>
-                                <li class="task-item">
-                                    <div class="task-checkbox"></div>
-                                    <div class="task-content">
-                                        <p class="task-title">Send admission letters (10 students)</p>
-                                    </div>
-                                </li>
-                                <li class="task-item">
-                                    <div class="task-checkbox"></div>
-                                    <div class="task-content">
-                                        <p class="task-title">Follow up with incomplete applications</p>
-                                    </div>
-                                </li>
-                                <li class="task-item completed">
-                                    <div class="task-checkbox checked"></div>
-                                    <div class="task-content">
-                                        <p class="task-title">Update admission status report</p>
-                                    </div>
-                                </li>
-                                <li class="task-item">
-                                    <div class="task-checkbox"></div>
-                                    <div class="task-content">
-                                        <p class="task-title">Schedule interview for MBA candidates</p>
-                                    </div>
-                                </li>
+                                <asp:Repeater ID="rptTasks" runat="server">
+                                    <ItemTemplate>
+                                        <li class="task-item">
+                                            <div class="task-checkbox"></div>
+                                            <div class="task-content">
+                                                <p class="task-title"><%# Eval("TaskTitle") %></p>
+                                                <small class="text-muted"><%# Eval("TaskSubtitle") %></small>
+                                            </div>
+                                            <a href='<%# Eval("TaskUrl") %>' class="btn btn-sm btn-outline-primary" style="padding: 2px 8px; font-size: 11px;">Go</a>
+                                        </li>
+                                    </ItemTemplate>
+                                </asp:Repeater>
                             </ul>
                         </div>
 
@@ -504,21 +390,21 @@
                                         <p style="margin: 0; font-size: 14px; font-weight: 500;">Verified Documents</p>
                                         <p style="margin: 0; font-size: 12px; color: var(--on-surface-variant);">All documents approved</p>
                                     </div>
-                                    <div class="stats-value" style="font-size: 24px; color: var(--success);">142</div>
+                                    <div class="stats-value" style="font-size: 24px; color: var(--success);"><asp:Literal ID="litVerifiedDocs" runat="server">0</asp:Literal></div>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center mb-3 pb-3" style="border-bottom: 1px solid var(--border-subtle);">
                                     <div>
                                         <p style="margin: 0; font-size: 14px; font-weight: 500;">Pending Verification</p>
                                         <p style="margin: 0; font-size: 12px; color: var(--on-surface-variant);">Awaiting review</p>
                                     </div>
-                                    <div class="stats-value" style="font-size: 24px; color: var(--warning);">12</div>
+                                    <div class="stats-value" style="font-size: 24px; color: var(--warning);"><asp:Literal ID="litPendingDocs" runat="server">0</asp:Literal></div>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center">
                                     <div>
-                                        <p style="margin: 0; font-size: 14px; font-weight: 500;">Incomplete</p>
-                                        <p style="margin: 0; font-size: 12px; color: var(--on-surface-variant);">Missing documents</p>
+                                        <p style="margin: 0; font-size: 14px; font-weight: 500;">Incomplete / Rejected</p>
+                                        <p style="margin: 0; font-size: 12px; color: var(--on-surface-variant);">Requires reupload</p>
                                     </div>
-                                    <div class="stats-value" style="font-size: 24px; color: var(--danger);">5</div>
+                                    <div class="stats-value" style="font-size: 24px; color: var(--danger);"><asp:Literal ID="litRejectedDocs" runat="server">0</asp:Literal></div>
                                 </div>
                             </div>
                         </div>

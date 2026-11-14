@@ -630,22 +630,24 @@
                 <div class="profile-header-card">
                     <div class="profile-top">
                         <div class="profile-avatar-wrapper">
-                            <div class="profile-avatar">AS</div>
-                            <button class="avatar-edit-btn" title="Change Photo"><i class="fas fa-camera"></i></button>
+                            <div class="profile-avatar"><asp:Literal ID="litAvatarInitials" runat="server">AD</asp:Literal></div>
+                            <button type="button" class="avatar-edit-btn" title="Change Photo"><i class="fas fa-camera"></i></button>
                             <div class="online-indicator"></div>
                         </div>
                         <div class="profile-info">
-                            <h1 class="profile-name">Asha Sharma</h1>
-                            <span class="profile-role-badge"><i class="fas fa-shield-alt"></i>Admission Manager</span>
+                            <h1 class="profile-name"><asp:Literal ID="litProfileName" runat="server">Aarti Deshmukh</asp:Literal></h1>
+                            <span class="profile-role-badge"><i class="fas fa-shield-alt"></i><asp:Literal ID="litProfileRole" runat="server">Admission Manager</asp:Literal></span>
                             <div class="profile-meta">
-                                <div class="profile-meta-item"><i class="fas fa-id-badge"></i>ADM-MGR-001</div>
-                                <div class="profile-meta-item"><i class="fas fa-envelope"></i>asha.sharma@eduflowcrm.com</div>
-                                <div class="profile-meta-item"><i class="fas fa-phone"></i>+91 98765 10001</div>
-                                <div class="profile-meta-item"><i class="fas fa-calendar"></i>Joined Aug 2021</div>
+                                <div class="profile-meta-item"><i class="fas fa-id-badge"></i><asp:Literal ID="litEmployeeId" runat="server">ADM-MGR-002</asp:Literal></div>
+                                <div class="profile-meta-item"><i class="fas fa-envelope"></i><asp:Literal ID="litProfileEmail" runat="server">aarti.manager@educrm.com</asp:Literal></div>
+                                <div class="profile-meta-item"><i class="fas fa-phone"></i><asp:Literal ID="litProfilePhone" runat="server">+91 98765 10001</asp:Literal></div>
+                                <div class="profile-meta-item"><i class="fas fa-calendar"></i><asp:Literal ID="litJoinedDate" runat="server">Joined Aug 2021</asp:Literal></div>
                             </div>
                         </div>
                     </div>
                 </div>
+
+                <asp:Literal ID="litAlertMessage" runat="server" />
 
                 <div class="row g-3">
                     <div class="col-lg-12">
@@ -662,16 +664,16 @@
                                 <button type="button" class="btn btn-sm btn-primary" onclick="toggleEdit(true)"><i class="fas fa-edit"></i>Edit</button>
                             </div>
                             <div class="info-grid">
-                                <div class="info-item"><span class="info-label">Full Name</span><span class="info-value">Asha Sharma</span></div>
-                                <div class="info-item"><span class="info-label">Email</span><span class="info-value highlighted">asha.sharma@eduflowcrm.com</span></div>
-                                <div class="info-item"><span class="info-label">Phone</span><span class="info-value highlighted">+91 98765 10001</span></div>
-                                <div class="info-item"><span class="info-label">Department</span><span class="info-value">Admissions</span></div>
-                                <div class="info-item"><span class="info-label">Designation</span><span class="info-value">Admission Manager</span></div>
-                                <div class="info-item"><span class="info-label">Employee ID</span><span class="info-value highlighted">ADM-MGR-001</span></div>
-                                <div class="info-item"><span class="info-label">Date of Birth</span><span class="info-value">August 12, 1988</span></div>
-                                <div class="info-item"><span class="info-label">Gender</span><span class="info-value">Female</span></div>
-                                <div class="info-item" style="grid-column: 1/-1"><span class="info-label">Address</span><span class="info-value">Pune, Maharashtra</span></div>
-                                <div class="info-item" style="grid-column: 1/-1"><span class="info-label">Bio</span><span class="info-value">Coordinates admission operations and application processing.</span></div>
+                                <div class="info-item"><span class="info-label">Full Name</span><span class="info-value"><asp:Literal ID="litViewFullName" runat="server">Aarti Deshmukh</asp:Literal></span></div>
+                                <div class="info-item"><span class="info-label">Email</span><span class="info-value highlighted"><asp:Literal ID="litViewEmail" runat="server">aarti.manager@educrm.com</asp:Literal></span></div>
+                                <div class="info-item"><span class="info-label">Phone</span><span class="info-value highlighted"><asp:Literal ID="litViewPhone" runat="server">+91 98765 10001</asp:Literal></span></div>
+                                <div class="info-item"><span class="info-label">Department</span><span class="info-value"><asp:Literal ID="litViewDepartment" runat="server">Admissions</asp:Literal></span></div>
+                                <div class="info-item"><span class="info-label">Designation</span><span class="info-value"><asp:Literal ID="litViewDesignation" runat="server">Admission Manager</asp:Literal></span></div>
+                                <div class="info-item"><span class="info-label">Employee ID</span><span class="info-value highlighted"><asp:Literal ID="litViewEmployeeId" runat="server">ADM-MGR-002</asp:Literal></span></div>
+                                <div class="info-item"><span class="info-label">Date of Birth</span><span class="info-value"><asp:Literal ID="litViewDob" runat="server">August 12, 1988</asp:Literal></span></div>
+                                <div class="info-item"><span class="info-label">Gender</span><span class="info-value"><asp:Literal ID="litViewGender" runat="server">Female</asp:Literal></span></div>
+                                <div class="info-item" style="grid-column: 1/-1"><span class="info-label">Address</span><span class="info-value"><asp:Literal ID="litViewAddress" runat="server">Pune, Maharashtra</asp:Literal></span></div>
+                                <div class="info-item" style="grid-column: 1/-1"><span class="info-label">Bio</span><span class="info-value"><asp:Literal ID="litViewBio" runat="server">Coordinates admission operations and application processing.</asp:Literal></span></div>
                             </div>
                         </div>
 
@@ -860,44 +862,18 @@
             }
         </script>
     </form>
-    <script>
-            function toggleEdit(show) {
-                document.getElementById('viewMode').classList.toggle('hide', show);
-                document.getElementById('editMode').classList.toggle('show', show);
-            }
-            function saveProfile() {
-                if (typeof Page_ClientValidate === 'function' && !Page_ClientValidate('ProfileEdit')) return;
-                var fullName = (document.getElementById('editFirstName').value.trim() + ' ' + document.getElementById('editLastName').value.trim()).trim();
-                var fields = {
-                    'Full Name': fullName,
-                    'Email': document.getElementById('editEmail').value.trim(),
-                    'Phone': document.getElementById('editPhone').value.trim(),
-                    'Date of Birth': document.getElementById('editDob').value,
-                    'Gender': document.getElementById('editGender').value,
-                    'Address': document.getElementById('editAddress').value.trim(),
-                    'Bio': document.getElementById('editBio').value.trim()
-                };
-                document.querySelectorAll('#viewMode .info-item').forEach(function (item) {
-                    var label = item.querySelector('.info-label');
-                    if (label && Object.prototype.hasOwnProperty.call(fields, label.textContent.trim())) {
-                        item.querySelector('.info-value').textContent = fields[label.textContent.trim()];
-                    }
-                });
-                document.querySelector('.profile-name').textContent = fullName;
-                var meta = document.querySelectorAll('.profile-meta-item');
-                if (meta.length > 1) meta[1].lastChild.nodeValue = ' ' + fields.Email;
-                if (meta.length > 2) meta[2].lastChild.nodeValue = ' ' + fields.Phone;
-                var parts = fullName.split(/\s+/).filter(Boolean);
-                document.querySelector('.profile-avatar').textContent = parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : (parts[0] || '').substring(0, 2);
-                toggleEdit(false);
-            }
-            document.getElementById('editProfileBtn').addEventListener('click', function () { toggleEdit(true); });
-                    function validateProfileEdit(source, args) {
-                var firstName = document.getElementById('editFirstName').value.trim();
-                var lastName = document.getElementById('editLastName').value.trim();
-                var email = document.getElementById('editEmail');
-                var phone = document.getElementById('editPhone').value.trim();
-                email.required = true;
-                args.IsValid = !!firstName && !!lastName && email.checkValidity() && /^[0-9+()\s-]{7,20}$/.test(phone);
-            }</script>
+    <script type="text/javascript">
+        function toggleEdit(show) {
+            var view = document.getElementById('viewMode');
+            var edit = document.getElementById('editMode');
+            if (view) view.classList.toggle('hide', show);
+            if (edit) edit.classList.toggle('show', show);
+        }
+        var editBtn = document.getElementById('editProfileBtn');
+        if (editBtn) {
+            editBtn.addEventListener('click', function () {
+                toggleEdit(true);
+            });
+        }
+    </script>
 </asp:Content>

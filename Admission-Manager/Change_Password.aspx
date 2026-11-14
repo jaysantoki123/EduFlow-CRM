@@ -449,6 +449,7 @@
 
 
                             <form id="passwordForm" runat="server">
+                                <asp:Literal ID="litPasswordAlert" runat="server" />
 
                                
                                 <!-- Current Password -->
