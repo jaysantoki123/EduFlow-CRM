@@ -106,8 +106,17 @@
 </asp:Content>
 
 <asp:Content ID="Content3" ContentPlaceHolderID="MainContent" runat="server">
+<form id="formNotifCenter" runat="server">
 <main class="main-content" id="mainContent">
-            <header class="topbar"><div class="topbar-left"><button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button></div><div class="topbar-right"><button class="topbar-icon-btn"><i class="fas fa-bell"></i><span class="badge"></span></button><button class="topbar-icon-btn"><i class="fas fa-user-circle"></i></button></div></header>
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                </div>
+                <div class="topbar-right">
+                    <button type="button" class="topbar-icon-btn"><i class="fas fa-bell"></i><span class="badge"></span></button>
+                    <button type="button" class="topbar-icon-btn"><i class="fas fa-user-circle"></i></button>
+                </div>
+            </header>
 
             <div class="content-area">
                 <div class="notification-layout">
@@ -115,154 +124,109 @@
                     <div class="notif-header">
                         <div class="notif-header-left"><h1><i class="fas fa-bell" style="color:var(--primary);margin-right:8px"></i>Notifications</h1><p>Stay updated with all activities and alerts</p></div>
                         <div class="notif-header-right">
-                            <button class="btn btn-secondary" onclick="markAllRead()"><i class="fas fa-check-double"></i> Mark All Read</button>
-                            <button class="btn btn-secondary"><i class="fas fa-cog"></i> Settings</button>
+                            <button type="button" class="btn btn-secondary" onclick="markAllRead()"><i class="fas fa-check-double"></i> Mark All Read</button>
                         </div>
                     </div>
 
                     <!-- Stats -->
                     <div class="notif-stats">
-                        <div class="notif-stat"><p class="notif-stat-value" style="color:var(--primary)">24</p><p class="notif-stat-label">Total</p></div>
-                        <div class="notif-stat"><p class="notif-stat-value" style="color:var(--danger)">5</p><p class="notif-stat-label">Unread</p></div>
-                        <div class="notif-stat"><p class="notif-stat-value" style="color:var(--success)">19</p><p class="notif-stat-label">Read</p></div>
-                        <div class="notif-stat"><p class="notif-stat-value" style="color:var(--warning)">3</p><p class="notif-stat-label">Action Needed</p></div>
+                        <div class="notif-stat"><p class="notif-stat-value" style="color:var(--primary)"><asp:Literal ID="litTotalNotifCount" runat="server">0</asp:Literal></p><p class="notif-stat-label">Total</p></div>
+                        <div class="notif-stat"><p class="notif-stat-value" style="color:var(--danger)"><asp:Literal ID="litUnreadNotifCount" runat="server">0</asp:Literal></p><p class="notif-stat-label">Unread</p></div>
+                        <div class="notif-stat"><p class="notif-stat-value" style="color:var(--success)"><asp:Literal ID="litReadNotifCount" runat="server">0</asp:Literal></p><p class="notif-stat-label">Read</p></div>
+                        <div class="notif-stat"><p class="notif-stat-value" style="color:var(--warning)"><asp:Literal ID="litActionNeededCount" runat="server">0</asp:Literal></p><p class="notif-stat-label">Action Needed</p></div>
                     </div>
 
                     <!-- Tabs -->
                     <div class="notif-tabs">
-                        <button class="notif-tab active"><i class="fas fa-inbox"></i> All <span class="notif-tab-count">24</span></button>
-                        <button class="notif-tab"><i class="fas fa-circle" style="font-size:8px;color:var(--primary)"></i> Unread <span class="notif-tab-count">5</span></button>
-                        <button class="notif-tab"><i class="fas fa-clipboard-list"></i> Inquiries</button>
-                        <button class="notif-tab"><i class="fas fa-file-alt"></i> Applications</button>
-                        <button class="notif-tab"><i class="fas fa-calendar"></i> Counseling</button>
-                        <button class="notif-tab"><i class="fas fa-cog"></i> System</button>
+                        <a href="Notification_Center.aspx" class="notif-tab active"><i class="fas fa-inbox"></i> All</a>
+                        <a href="Notification_Center.aspx?filter=unread" class="notif-tab"><i class="fas fa-circle" style="font-size:8px;color:var(--primary)"></i> Unread</a>
+                        <a href="Notification_Center.aspx?filter=inquiry" class="notif-tab"><i class="fas fa-clipboard-list"></i> Inquiries</a>
+                        <a href="Notification_Center.aspx?filter=application" class="notif-tab"><i class="fas fa-file-alt"></i> Applications</a>
+                        <a href="Notification_Center.aspx?filter=counseling" class="notif-tab"><i class="fas fa-calendar"></i> Counseling</a>
+                        <a href="Notification_Center.aspx?filter=system" class="notif-tab"><i class="fas fa-cog"></i> System</a>
                     </div>
 
                     <!-- Notification List -->
                     <div class="notif-list">
-                        <div class="date-separator"><span class="date-separator-text">Today</span></div>
-
-                        <div class="notif-card unread">
-                            <div class="notif-icon alert"><i class="fas fa-exclamation-circle"></i></div>
-                            <div class="notif-content">
-                                <p class="notif-title">7 Follow-ups Overdue!</p>
-                                <p class="notif-desc">You have 7 follow-ups that are past their scheduled date. Immediate action required to maintain lead engagement.</p>
-                                <div class="notif-meta"><span class="notif-time"><i class="far fa-clock"></i> 10 minutes ago</span><span class="notif-tag alert">Urgent</span></div>
-                            </div>
-                            <div class="notif-actions"><button class="notif-action-btn" title="Mark as Read"><i class="fas fa-check"></i></button><button class="notif-action-btn delete" title="Delete"><i class="fas fa-trash"></i></button></div>
-                        </div>
-
-                        <div class="notif-card unread">
-                            <div class="notif-icon application"><i class="fas fa-file-import"></i></div>
-                            <div class="notif-content">
-                                <p class="notif-title">New Application Submitted</p>
-                                <p class="notif-desc">Rajesh Kumar has submitted an application for B.Tech Computer Science (Application #APP-2024-0098).</p>
-                                <div class="notif-meta"><span class="notif-time"><i class="far fa-clock"></i> 25 minutes ago</span><span class="notif-tag application">Application</span></div>
-                            </div>
-                            <div class="notif-actions"><button class="notif-action-btn"><i class="fas fa-check"></i></button><button class="notif-action-btn delete"><i class="fas fa-trash"></i></button></div>
-                        </div>
-
-                        <div class="notif-card unread">
-                            <div class="notif-icon inquiry"><i class="fas fa-user-plus"></i></div>
-                            <div class="notif-content">
-                                <p class="notif-title">New Inquiry Received</p>
-                                <p class="notif-desc">A new inquiry has been received from Deepak Sharma interested in M.Tech AI program via website contact form.</p>
-                                <div class="notif-meta"><span class="notif-time"><i class="far fa-clock"></i> 1 hour ago</span><span class="notif-tag inquiry">Inquiry</span></div>
-                            </div>
-                            <div class="notif-actions"><button class="notif-action-btn"><i class="fas fa-check"></i></button><button class="notif-action-btn delete"><i class="fas fa-trash"></i></button></div>
-                        </div>
-
-                        <div class="notif-card unread">
-                            <div class="notif-icon counseling"><i class="fas fa-calendar-check"></i></div>
-                            <div class="notif-content">
-                                <p class="notif-title">Counseling Session Completed</p>
-                                <p class="notif-desc">Sarah Patel completed a counseling session with Priya Sharma. Outcome: Positive — Likely to apply.</p>
-                                <div class="notif-meta"><span class="notif-time"><i class="far fa-clock"></i> 2 hours ago</span><span class="notif-tag counseling">Counseling</span></div>
-                            </div>
-                            <div class="notif-actions"><button class="notif-action-btn"><i class="fas fa-check"></i></button><button class="notif-action-btn delete"><i class="fas fa-trash"></i></button></div>
-                        </div>
-
-                        <div class="notif-card unread">
-                            <div class="notif-icon payment"><i class="fas fa-rupee-sign"></i></div>
-                            <div class="notif-content">
-                                <p class="notif-title">Fee Payment Received</p>
-                                <p class="notif-desc">Sneha Kapoor has paid ₹2,80,000 towards B.Sc Physics admission fee. Payment ID: PAY-2024-5678.</p>
-                                <div class="notif-meta"><span class="notif-time"><i class="far fa-clock"></i> 3 hours ago</span><span class="notif-tag payment">Payment</span></div>
-                            </div>
-                            <div class="notif-actions"><button class="notif-action-btn"><i class="fas fa-check"></i></button><button class="notif-action-btn delete"><i class="fas fa-trash"></i></button></div>
-                        </div>
-
-                        <div class="date-separator"><span class="date-separator-text">Yesterday</span></div>
-
-                        <div class="notif-card">
-                            <div class="notif-icon application"><i class="fas fa-check-circle"></i></div>
-                            <div class="notif-content">
-                                <p class="notif-title">Application Approved</p>
-                                <p class="notif-desc">Application #APP-2024-0082 for Amit Verma (BCA) has been approved. Admission letter generated.</p>
-                                <div class="notif-meta"><span class="notif-time"><i class="far fa-clock"></i> Yesterday, 4:30 PM</span><span class="notif-tag application">Application</span></div>
-                            </div>
-                            <div class="notif-actions"><button class="notif-action-btn delete"><i class="fas fa-trash"></i></button></div>
-                        </div>
-
-                        <div class="notif-card">
-                            <div class="notif-icon followup"><i class="fas fa-phone"></i></div>
-                            <div class="notif-content">
-                                <p class="notif-title">Follow-up Completed</p>
-                                <p class="notif-desc">Rahul Gupta completed a follow-up call with Karan Malhotra. Student confirmed counseling appointment.</p>
-                                <div class="notif-meta"><span class="notif-time"><i class="far fa-clock"></i> Yesterday, 2:15 PM</span><span class="notif-tag followup">Follow-up</span></div>
-                            </div>
-                            <div class="notif-actions"><button class="notif-action-btn delete"><i class="fas fa-trash"></i></button></div>
-                        </div>
-
-                        <div class="notif-card">
-                            <div class="notif-icon system"><i class="fas fa-database"></i></div>
-                            <div class="notif-content">
-                                <p class="notif-title">Automatic Backup Completed</p>
-                                <p class="notif-desc">Daily database backup completed successfully. File: backup_2024-12-15_02-00.sql (243 MB).</p>
-                                <div class="notif-meta"><span class="notif-time"><i class="far fa-clock"></i> Yesterday, 2:00 AM</span><span class="notif-tag system">System</span></div>
-                            </div>
-                            <div class="notif-actions"><button class="notif-action-btn delete"><i class="fas fa-trash"></i></button></div>
-                        </div>
-
-                        <div class="date-separator"><span class="date-separator-text">December 14, 2024</span></div>
-
-                        <div class="notif-card">
-                            <div class="notif-icon inquiry"><i class="fas fa-users"></i></div>
-                            <div class="notif-content">
-                                <p class="notif-title">Counselor Assigned</p>
-                                <p class="notif-desc">Sarah Patel has been assigned to inquiry #INQ-2024-001 (Rajesh Kumar — B.Tech CSE).</p>
-                                <div class="notif-meta"><span class="notif-time"><i class="far fa-clock"></i> Dec 14, 10:30 AM</span><span class="notif-tag inquiry">Inquiry</span></div>
-                            </div>
-                            <div class="notif-actions"><button class="notif-action-btn delete"><i class="fas fa-trash"></i></button></div>
-                        </div>
-
-                        <div class="notif-card">
-                            <div class="notif-icon system"><i class="fas fa-user-plus"></i></div>
-                            <div class="notif-content">
-                                <p class="notif-title">New User Account Created</p>
-                                <p class="notif-desc">A new counselor account has been created for Vikram Kumar. Login credentials sent via email.</p>
-                                <div class="notif-meta"><span class="notif-time"><i class="far fa-clock"></i> Dec 14, 9:00 AM</span><span class="notif-tag system">System</span></div>
-                            </div>
-                            <div class="notif-actions"><button class="notif-action-btn delete"><i class="fas fa-trash"></i></button></div>
-                        </div>
+                        <asp:Repeater ID="rptNotificationList" runat="server">
+                            <ItemTemplate>
+                                <div class='<%# "notif-card " + (Convert.ToBoolean(Eval("IsUnread")) ? "unread" : "") %>'>
+                                    <div class='<%# "notif-icon " + Eval("CategoryClass") %>'><i class='<%# Eval("IconClass") %>'></i></div>
+                                    <div class="notif-content">
+                                        <p class="notif-title"><%# Eval("Title") %></p>
+                                        <p class="notif-desc"><%# Eval("Description") %></p>
+                                        <div class="notif-meta">
+                                            <span class="notif-time"><i class="far fa-clock"></i> <%# Eval("TimeAgo") %></span>
+                                            <span class='<%# "notif-tag " + Eval("CategoryClass") %>'><%# Eval("Tag") %></span>
+                                        </div>
+                                    </div>
+                                    <div class="notif-actions">
+                                        <button type="button" class="notif-action-btn" title="Mark as Read"><i class="fas fa-check"></i></button>
+                                        <button type="button" class="notif-action-btn delete" title="Dismiss"><i class="fas fa-trash"></i></button>
+                                    </div>
+                                </div>
+                            </ItemTemplate>
+                        </asp:Repeater>
                     </div>
                 </div>
             </div>
         </main>
+</form>
 
-    <script>
-document.getElementById('sidebarToggle').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('collapsed');document.getElementById('mainContent').classList.toggle('sidebar-collapsed')});
+    <script type="text/javascript">
+        var sidebarToggle = document.getElementById('sidebarToggle');
+        if (sidebarToggle) {
+            sidebarToggle.addEventListener('click', function () {
+                var sb = document.getElementById('sidebar');
+                var mc = document.getElementById('mainContent');
+                if (sb) sb.classList.toggle('collapsed');
+                if (mc) mc.classList.toggle('sidebar-collapsed');
+            });
+        }
 
         // Tab switching
-        document.querySelectorAll('.notif-tab').forEach(tab=>{tab.addEventListener('click',function(){document.querySelectorAll('.notif-tab').forEach(t=>t.classList.remove('active'));this.classList.add('active')})});
+        document.querySelectorAll('.notif-tab').forEach(function (tab) {
+            tab.addEventListener('click', function (e) {
+                document.querySelectorAll('.notif-tab').forEach(function (t) { t.classList.remove('active'); });
+                var target = e.currentTarget;
+                if (target) target.classList.add('active');
+            });
+        });
 
         // Mark all read
-        function markAllRead(){document.querySelectorAll('.notif-card.unread').forEach(card=>{card.classList.remove('unread')});alert('All notifications marked as read')}
+        function markAllRead() {
+            document.querySelectorAll('.notif-card.unread').forEach(function (card) {
+                card.classList.remove('unread');
+            });
+            alert('All notifications marked as read');
+        }
 
         // Individual mark as read
-        document.querySelectorAll('.notif-action-btn:not(.delete)').forEach(btn=>{btn.addEventListener('click',function(e){e.stopPropagation();this.closest('.notif-card').classList.remove('unread')})});
+        document.querySelectorAll('.notif-action-btn:not(.delete)').forEach(function (btn) {
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var el = e.currentTarget;
+                if (el) {
+                    var card = el.closest('.notif-card');
+                    if (card) card.classList.remove('unread');
+                }
+            });
+        });
 
         // Delete
-        document.querySelectorAll('.notif-action-btn.delete').forEach(btn=>{btn.addEventListener('click',function(e){e.stopPropagation();this.closest('.notif-card').style.opacity='0';this.closest('.notif-card').style.transform='translateX(100px)';setTimeout(()=>this.closest('.notif-card').remove(),300)})});
+        document.querySelectorAll('.notif-action-btn.delete').forEach(function (btn) {
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var el = e.currentTarget;
+                if (el) {
+                    var card = el.closest('.notif-card');
+                    if (card) {
+                        card.style.opacity = '0';
+                        card.style.transform = 'translateX(100px)';
+                        setTimeout(function () { card.remove(); }, 300);
+                    }
+                }
+            });
+        });
     </script>
 </asp:Content>

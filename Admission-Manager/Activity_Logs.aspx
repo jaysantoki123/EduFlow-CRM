@@ -370,6 +370,7 @@
 
         function renderLogs(data) {
             const tbody = document.getElementById('logTableBody');
+            if (!tbody) return;
             tbody.innerHTML = data.map(l => `
         <tr>
             <td class="timestamp">${l.time}</td>
@@ -385,16 +386,20 @@
             <td class="log-details">${l.details}</td>
             <td style="font-family: monospace; font-size: 12px;">${l.ip}</td>
         </tr>`).join('');
-            document.getElementById('tableInfo').textContent = `Showing 1–${data.length} of ${data.length} logs`;
+            const info = document.getElementById('tableInfo');
+            if (info) info.textContent = `Showing 1–${data.length} of ${data.length} logs`;
         }
 
         renderLogs(logsData);
 
         // Search and filter activity logs
         function applyFilters() {
-            const q = document.getElementById('logSearch').value.toLowerCase();
-            const r = document.getElementById('roleFilter').value.toLowerCase();
-            const a = document.getElementById('actionFilter').value.toLowerCase();
+            const searchEl = document.getElementById('logSearch');
+            const roleEl = document.getElementById('roleFilter');
+            const actionEl = document.getElementById('actionFilter');
+            const q = (searchEl && searchEl['value'] ? String(searchEl['value']) : '').toLowerCase();
+            const r = (roleEl && roleEl['value'] ? String(roleEl['value']) : '').toLowerCase();
+            const a = (actionEl && actionEl['value'] ? String(actionEl['value']) : '').toLowerCase();
 
             const filtered = logsData.filter(l => {
                 const matchQ = !q || l.user.toLowerCase().includes(q) || l.details.toLowerCase().includes(q) || l.ip.includes(q) || l.module.toLowerCase().includes(q);
@@ -406,9 +411,12 @@
             renderLogs(filtered);
         }
 
-        document.getElementById('logSearch').addEventListener('input', applyFilters);
-        document.getElementById('roleFilter').addEventListener('change', applyFilters);
-        document.getElementById('actionFilter').addEventListener('change', applyFilters);
+        const searchInput = document.getElementById('logSearch');
+        if (searchInput) searchInput.addEventListener('input', applyFilters);
+        const roleSelect = document.getElementById('roleFilter');
+        if (roleSelect) roleSelect.addEventListener('change', applyFilters);
+        const actionSelect = document.getElementById('actionFilter');
+        if (actionSelect) actionSelect.addEventListener('change', applyFilters);
 
         function clearLogs() {
             if (confirm('Are you sure you want to clear all activity logs? This action is irreversible.')) {
