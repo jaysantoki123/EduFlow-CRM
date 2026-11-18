@@ -632,7 +632,7 @@
                             </div>
 
                             <div class="form-actions">
-                                <a href="course-list.html" class="btn btn-secondary"><i class="fas fa-times"></i>Cancel</a>
+                                <a href="<%= ResolveUrl("~/Admission-Manager/Course_List.aspx") %>" class="btn btn-secondary"><i class="fas fa-times"></i>Cancel</a>
                                 <asp:Button ID="btnSaveCourse" runat="server" CssClass="btn btn-primary" Text="Save Course" ValidationGroup="EditCourse" CausesValidation="true" OnClick="btnSaveCourse_Click" />
                             </div>
                         </div>

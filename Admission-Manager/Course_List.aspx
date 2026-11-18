@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Course_List.aspx.cs" Inherits="EduFlow.Admission_Manager.Course_List" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Course_List.aspx.cs" Inherits="EduFlow.Admission_Manager.Course_List" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="TitleContent" runat="server">
 </asp:Content>
@@ -250,6 +250,7 @@
     </style>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="MainContent" runat="server">
+    <form id="formCourseList" runat="server">
     <main class="main-content" id="mainContent">
         <header class="topbar">
             <div class="topbar-left">
@@ -287,7 +288,7 @@
                         <div class="stats-icon primary"><i class="fas fa-book-open"></i></div>
                         <div class="stats-content">
                             <div class="stats-label">Total Courses</div>
-                            <div class="stats-value">12</div>
+                            <div class="stats-value"><asp:Literal ID="litTotalCourses" runat="server" Text="0" /></div>
                         </div>
                     </div>
                 </div>
@@ -296,7 +297,7 @@
                         <div class="stats-icon success"><i class="fas fa-check-circle"></i></div>
                         <div class="stats-content">
                             <div class="stats-label">Active Programs</div>
-                            <div class="stats-value">10</div>
+                            <div class="stats-value"><asp:Literal ID="litActivePrograms" runat="server" Text="0" /></div>
                         </div>
                     </div>
                 </div>
@@ -305,7 +306,7 @@
                         <div class="stats-icon warning"><i class="fas fa-pause-circle"></i></div>
                         <div class="stats-content">
                             <div class="stats-label">Inactive Programs</div>
-                            <div class="stats-value">2</div>
+                            <div class="stats-value"><asp:Literal ID="litInactivePrograms" runat="server" Text="0" /></div>
                         </div>
                     </div>
                 </div>
@@ -314,7 +315,7 @@
                         <div class="stats-icon info"><i class="fas fa-layer-group"></i></div>
                         <div class="stats-content">
                             <div class="stats-label">Departments</div>
-                            <div class="stats-value">5</div>
+                            <div class="stats-value"><asp:Literal ID="litDepartments" runat="server" Text="0" /></div>
                         </div>
                     </div>
                 </div>
@@ -322,104 +323,37 @@
 
             <!-- 1. Grid View (Cards with Actions) -->
             <div class="course-grid grid-view active" id="gridView">
-                <!-- Course 1 -->
-                <div class="course-card">
-                    <div class="course-card-banner engineering">
-                        <i class="fas fa-microchip course-banner-icon"></i>
-                        <span class="course-banner-badge">UG • Engineering</span>
-                    </div>
-                    <div class="course-card-body">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <h3 class="course-card-name">B.Tech Computer Science</h3>
-                                <p class="course-card-code">CSE-BTECH-001</p>
+                <asp:Repeater ID="rptCoursesGrid" runat="server">
+                    <ItemTemplate>
+                        <div class="course-card">
+                            <div class="course-card-banner engineering">
+                                <i class="fas fa-microchip course-banner-icon"></i>
+                                <span class="course-banner-badge"><%# Eval("level") %> &bull; <%# Eval("department") %></span>
                             </div>
-                            <span class="course-status active" id="cardStatus-1"><i class="fas fa-circle" style="font-size: 6px"></i>Active</span>
-                        </div>
-                        <div class="row g-2 text-muted small my-2">
-                            <div class="col-6"><i class="far fa-clock text-primary me-1"></i>4 Years</div>
-                            <div class="col-6"><i class="fas fa-rupee-sign text-primary me-1"></i>₹3.8L / Year</div>
-                            <div class="col-6"><i class="fas fa-chair text-primary me-1"></i>120 Seats</div>
-                            <div class="col-6"><i class="fas fa-users text-primary me-1"></i>98 Enrolled</div>
-                        </div>
-                    </div>
-                    <div class="p-3 bg-light border-top d-flex justify-content-between align-items-center">
-                        <div class="form-check form-switch mb-0">
-                            <input class="form-check-input" type="checkbox" checked id="statusSwitch-1" onchange="toggleCourseStatus(1, 'B.Tech Computer Science', this)">
-                            <label class="form-check-label small text-muted" for="statusSwitch-1">Active</label>
-                        </div>
-                        <div class="d-flex gap-1">
-                            <a class="action-btn-sm" title="Edit Course" href="<%= ResolveUrl("~/Admission-Manager/Edit_Course.aspx") %>"><i class="fas fa-edit"></i></a>
-                            <button class="btn btn-sm btn-outline-danger" title="Delete Course" onclick="openDeleteModal('B.Tech Computer Science')"><i class="fas fa-trash"></i></button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Course 2 -->
-                <div class="course-card">
-                    <div class="course-card-banner management">
-                        <i class="fas fa-chart-pie course-banner-icon"></i>
-                        <span class="course-banner-badge">PG • Management</span>
-                    </div>
-                    <div class="course-card-body">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <h3 class="course-card-name">MBA Finance</h3>
-                                <p class="course-card-code">MBA-FIN-001</p>
+                            <div class="course-card-body">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h3 class="course-card-name"><%# Eval("course_name") %></h3>
+                                        <p class="course-card-code"><%# Eval("course_code") %></p>
+                                    </div>
+                                    <span class="course-status active"><i class="fas fa-circle" style="font-size: 6px"></i><%# Eval("status") %></span>
+                                </div>
+                                <div class="row g-2 text-muted small my-2">
+                                    <div class="col-6"><i class="far fa-clock text-primary me-1"></i><%# Eval("duration") %></div>
+                                    <div class="col-6"><i class="fas fa-rupee-sign text-primary me-1"></i><%# FormatCurrency(Eval("tuition_fee")) %></div>
+                                    <div class="col-6"><i class="fas fa-chair text-primary me-1"></i><%# Eval("total_seats") %> Seats</div>
+                                    <div class="col-6"><i class="fas fa-users text-primary me-1"></i><%# Eval("student_count") %> Enrolled</div>
+                                </div>
                             </div>
-                            <span class="course-status active" id="cardStatus-2"><i class="fas fa-circle" style="font-size: 6px"></i>Active</span>
-                        </div>
-                        <div class="row g-2 text-muted small my-2">
-                            <div class="col-6"><i class="far fa-clock text-primary me-1"></i>2 Years</div>
-                            <div class="col-6"><i class="fas fa-rupee-sign text-primary me-1"></i>₹5.0L / Year</div>
-                            <div class="col-6"><i class="fas fa-chair text-primary me-1"></i>60 Seats</div>
-                            <div class="col-6"><i class="fas fa-users text-primary me-1"></i>52 Enrolled</div>
-                        </div>
-                    </div>
-                    <div class="p-3 bg-light border-top d-flex justify-content-between align-items-center">
-                        <div class="form-check form-switch mb-0">
-                            <input class="form-check-input" type="checkbox" checked id="statusSwitch-2" onchange="toggleCourseStatus(2, 'MBA Finance', this)">
-                            <label class="form-check-label small text-muted" for="statusSwitch-2">Active</label>
-                        </div>
-                        <div class="d-flex gap-1">
-                            <a class="action-btn-sm" title="Edit Course" href="<%= ResolveUrl("~/Admission-Manager/Edit_Course.aspx") %>"><i class="fas fa-edit"></i></a>
-                            <button class="btn btn-sm btn-outline-danger" title="Delete Course" onclick="openDeleteModal('MBA Finance')"><i class="fas fa-trash"></i></button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Course 3 -->
-                <div class="course-card">
-                    <div class="course-card-banner computer">
-                        <i class="fas fa-laptop-code course-banner-icon"></i>
-                        <span class="course-banner-badge">UG • Computer Apps</span>
-                    </div>
-                    <div class="course-card-body">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <h3 class="course-card-name">BCA</h3>
-                                <p class="course-card-code">BCA-001</p>
+                            <div class="p-3 bg-light border-top d-flex justify-content-between align-items-center">
+                                <span class="badge bg-success-subtle text-success"><%# Eval("status") %></span>
+                                <div class="d-flex gap-1">
+                                    <a class="action-btn-sm" title="Edit Course" href='<%# ResolveUrl("~/Admission-Manager/Edit_Course.aspx?id=" + Eval("id")) %>'><i class="fas fa-edit"></i></a>
+                                </div>
                             </div>
-                            <span class="course-status active" id="cardStatus-3"><i class="fas fa-circle" style="font-size: 6px"></i>Active</span>
                         </div>
-                        <div class="row g-2 text-muted small my-2">
-                            <div class="col-6"><i class="far fa-clock text-primary me-1"></i>3 Years</div>
-                            <div class="col-6"><i class="fas fa-rupee-sign text-primary me-1"></i>₹2.1L / Year</div>
-                            <div class="col-6"><i class="fas fa-chair text-primary me-1"></i>90 Seats</div>
-                            <div class="col-6"><i class="fas fa-users text-primary me-1"></i>75 Enrolled</div>
-                        </div>
-                    </div>
-                    <div class="p-3 bg-light border-top d-flex justify-content-between align-items-center">
-                        <div class="form-check form-switch mb-0">
-                            <input class="form-check-input" type="checkbox" checked id="statusSwitch-3" onchange="toggleCourseStatus(3, 'BCA', this)">
-                            <label class="form-check-label small text-muted" for="statusSwitch-3">Active</label>
-                        </div>
-                        <div class="d-flex gap-1">
-                            <a class="action-btn-sm" title="Edit Course" href="<%= ResolveUrl("~/Admission-Manager/Edit_Course.aspx") %>"><i class="fas fa-edit"></i></a>
-                            <button class="btn btn-sm btn-outline-danger" title="Delete Course" onclick="openDeleteModal('BCA')"><i class="fas fa-trash"></i></button>
-                        </div>
-                    </div>
-                </div>
+                    </ItemTemplate>
+                </asp:Repeater>
             </div>
 
             <!-- 2. Table View -->
@@ -440,36 +374,24 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr>
-                                    <td><strong class="text-dark">B.Tech Computer Science</strong></td>
-                                    <td><span class="text-primary fw-bold">CSE-BTECH-001</span></td>
-                                    <td>Engineering</td>
-                                    <td>4 Years</td>
-                                    <td>₹3,80,000</td>
-                                    <td>120</td>
-                                    <td><span class="course-status active"><i class="fas fa-circle" style="font-size: 6px"></i>Active</span></td>
-                                    <td>
-                                        <div class="d-flex gap-1">
-                                            <a class="action-btn-sm" title="Edit Course" href="<%= ResolveUrl("~/Admission-Manager/Edit_Course.aspx") %>"><i class="fas fa-edit"></i></a>
-                                            <a class="action-btn-sm delete" title="Delete Course" onclick="openDeleteModal('B.Tech Computer Science')"><i class="fas fa-trash"></i></a>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td><strong class="text-dark">MBA Finance</strong></td>
-                                    <td><span class="text-primary fw-bold">MBA-FIN-001</span></td>
-                                    <td>Management</td>
-                                    <td>2 Years</td>
-                                    <td>₹5,00,000</td>
-                                    <td>60</td>
-                                    <td><span class="course-status active"><i class="fas fa-circle" style="font-size: 6px"></i>Active</span></td>
-                                    <td>
-                                        <div class="d-flex gap-1">
-                                            <a class="action-btn-sm" title="Edit Course" href="<%= ResolveUrl("~/Admission-Manager/Edit_Course.aspx") %>"><i class="fas fa-edit"></i></a>
-                                            <a class="action-btn-sm delete" title="Delete Course" onclick="openDeleteModal('B.Tech Computer Science')"><i class="fas fa-trash"></i></a>
-                                        </div>
-                                    </td>
-                                </tr>
+                                <asp:Repeater ID="rptCoursesTable" runat="server">
+                                    <ItemTemplate>
+                                        <tr>
+                                            <td><strong class="text-dark"><%# Eval("course_name") %></strong></td>
+                                            <td><span class="text-primary fw-bold"><%# Eval("course_code") %></span></td>
+                                            <td><%# Eval("department") %></td>
+                                            <td><%# Eval("duration") %></td>
+                                            <td><%# FormatCurrency(Eval("tuition_fee")) %></td>
+                                            <td><%# Eval("total_seats") %></td>
+                                            <td><span class="course-status active"><i class="fas fa-circle" style="font-size: 6px"></i><%# Eval("status") %></span></td>
+                                            <td>
+                                                <div class="d-flex gap-1">
+                                                    <a class="action-btn-sm" title="Edit Course" href='<%# ResolveUrl("~/Admission-Manager/Edit_Course.aspx?id=" + Eval("id")) %>'><i class="fas fa-edit"></i></a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </ItemTemplate>
+                                </asp:Repeater>
                             </tbody>
                         </table>
                     </div>
@@ -497,4 +419,5 @@
             gridView.classList.remove('active');
         });
         </script>
+    </form>
 </asp:Content>
