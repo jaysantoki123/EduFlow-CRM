@@ -1,4 +1,4 @@
-﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site1.master.cs" Inherits="EduFlow.Counselor.Site1" %>
+<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site1.master.cs" Inherits="EduFlow.Counselor.Site1" %>
 
 <!DOCTYPE html>
 
@@ -71,7 +71,7 @@
 
                         <h2>EduCRM</h2>
 
-                        <p>Admission Manager</p>
+                        <p>Counselor Portal</p>
 
                     </div>
 
@@ -182,6 +182,20 @@
 
                             </li>
 
+                            <li class="nav-item">
+
+                                <a href="<%= ResolveUrl("~/Counselor/Counseling_Calendar.aspx") %>"
+                                    class="<%= GetSidebarLinkClass("Counseling_Calendar.aspx") %>">
+
+                                    <i class="fas fa-calendar-alt"></i>
+
+                                    <span class="nav-link-text">Calendar
+                                    </span>
+
+                                </a>
+
+                            </li>
+
 
                            
 
@@ -222,7 +236,7 @@
 
                             <li class="nav-item">
 
-                                <a href="<%= ResolveUrl("~/Authentication/Login.aspx") %>"
+                                <a href="<%= ResolveUrl("~/Authentication/Logout.aspx") %>"
                                     class="nav-link text-danger"
                                     id="sidebarLogout">
 
@@ -251,17 +265,17 @@
                     <div class="sidebar-user">
 
                         <div class="sidebar-user-avatar">
-                            C
+                            <%= CurrentUserInitials %>
                         </div>
 
                         <div class="sidebar-user-info">
 
                             <p class="sidebar-user-name">
-                                Counselor
+                                <%= Server.HtmlEncode(CurrentUserName) %>
                             </p>
 
                             <p class="sidebar-user-role">
-                                    Counselor
+                                <%= Server.HtmlEncode(CurrentUserRole) %>
                             </p>
 
                         </div>
