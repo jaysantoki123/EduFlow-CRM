@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Inquiry-Timeline.aspx.cs" Inherits="EduFlow.Admission_Manager.Inquiry_Timeline" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Inquiry-Timeline.aspx.cs" Inherits="EduFlow.Admission_Manager.Inquiry_Timeline" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="TitleContent" runat="server">
     Inquiry Timeline - EduFlow
 </asp:Content>
@@ -497,14 +497,14 @@
                 <div class="timeline-header">
                     <div class="timeline-header-content">
                         <div class="header-left">
-                            <div class="header-avatar">RK</div>
+                            <div class="header-avatar"><%= AvatarInitials %></div>
                             <div class="header-info">
-                                <h1>Rajesh Kumar - Activity Timeline</h1>
-                                <p><i class="fas fa-hashtag"></i> INQ-2024-001 • Created on Dec 15, 2024</p>
+                                <h1><%= FullName %> - Activity Timeline</h1>
+                                <p><i class="fas fa-hashtag"></i> #<%= InquiryNo %> • Created on <%= CreatedDate %> • Status: <%= CurrentStatus %></p>
                             </div>
                         </div>
                         <button class="header-btn" onclick="window.print()">
-                            <i class="fas fa-download"></i> Export Timeline
+                            <i class="fas fa-print"></i> Print Timeline
                         </button>
                     </div>
                 </div>
@@ -515,8 +515,22 @@
                         <div class="stat-icon">
                             <i class="fas fa-history"></i>
                         </div>
-                        <p class="stat-value">24</p>
+                        <p class="stat-value"><%= TotalActivities %></p>
                         <p class="stat-label">Total Activities</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-phone-alt"></i>
+                        </div>
+                        <p class="stat-value"><%= TotalFollowups %></p>
+                        <p class="stat-label">Follow-ups</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <p class="stat-value"><%= TotalSessions %></p>
+                        <p class="stat-label">Counseling Sessions</p>
                     </div>
                     <div class="stat-card success">
                         <div class="stat-icon">

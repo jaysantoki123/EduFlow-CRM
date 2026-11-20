@@ -781,7 +781,7 @@
                     </div>
 
                     <div class="form-actions">
-                        <a href="<%= ResolveUrl("~/Admission-Manager/Inquiry_List.aspx") %>" class="btn btn-secondary"><i class="fas fa-times"></i>Cancel</a
+                        <a href="<%= ResolveUrl("~/Admission-Manager/Inquiry_List.aspx") %>" class="btn btn-secondary"><i class="fas fa-times"></i>Cancel</a>
                         <asp:Button ID="btnCreateInquiry" runat="server" CssClass="btn btn-primary" Text="Create Inquiry" ValidationGroup="AddInquiry" OnClick="btnCreateInquiry_Click" CausesValidation="true" />
                     </div>
                 </div>

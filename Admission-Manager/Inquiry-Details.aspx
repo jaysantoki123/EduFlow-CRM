@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Inquiry-Details.aspx.cs" Inherits="EduFlow.Admission_Manager.Inquiry_Details" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Inquiry-Details.aspx.cs" Inherits="EduFlow.Admission_Manager.Inquiry_Details" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="TitleContent" runat="server">
     Inquiry Details - EduFlow
@@ -386,39 +386,41 @@
             <div class="details-header">
                 <div class="details-header-top">
                     <div class="inquiry-id-badge">
-                        <i class="fas fa-hashtag"></i>INQ-2024-001
+                        <i class="fas fa-hashtag"></i><%= InquiryNo %>
                     </div>
                     <div class="header-actions">
-                        <a class="header-btn" href="<%= ResolveUrl("~/Admission-Manager/Edit_Inquiry.aspx") %>">
-                            <i class="fas fa-edit"></i>Edit
+                        <a class="header-btn" href='Edit_Inquiry.aspx?id=<%= InquiryId %>'>
+                            <i class="fas fa-edit"></i> Edit
                         </a>
-                        
+                        <a class="header-btn" href='Inquiry-Timeline.aspx?id=<%= InquiryId %>'>
+                            <i class="fas fa-history"></i> Timeline
+                        </a>
                     </div>
                 </div>
 
                 <div class="student-profile">
-                    <div class="student-avatar-large">RK</div>
+                    <div class="student-avatar-large"><%= AvatarInitials %></div>
                     <div class="student-info-header">
-                        <h1 class="student-name-large">Rajesh Kumar</h1>
+                        <h1 class="student-name-large"><%= FullName %></h1>
                         <div class="student-meta">
                             <div class="meta-item-header">
                                 <i class="fas fa-envelope"></i>
-                                <span>rajesh.kumar@email.com</span>
+                                <span><%= Email %></span>
                             </div>
                             <div class="meta-item-header">
                                 <i class="fas fa-phone"></i>
-                                <span>+91 98765 43210</span>
+                                <span><%= Phone %></span>
                             </div>
                             <div class="meta-item-header">
                                 <i class="fas fa-calendar"></i>
-                                <span>Created: Dec 15, 2024</span>
+                                <span>Created: <%= CreatedDate %></span>
                             </div>
                         </div>
                     </div>
                     <div>
                         <span class="status-badge-large">
                             <i class="fas fa-circle text-success"></i>
-                            New Inquiry
+                            <%= Status %>
                         </span>
                     </div>
                 </div>
@@ -439,31 +441,33 @@
                 </div>
 
                 <div class="quick-actions-grid">
-
-                    <a class="quick-action-card warning" href="<%= ResolveUrl("~/Admission-Manager/Assign_Counselor.aspx") %>">
+                    <a class="quick-action-card warning" href='Assign_Counselor.aspx?inquiry_id=<%= InquiryId %>'>
                         <div class="quick-action-icon">
                             <i class="fas fa-user-tie"></i>
                         </div>
                         <span class="quick-action-title">Assign Counselor</span>
                     </a>
 
-                    <!-- 4. Schedule Counseling -->
-                    <a class="quick-action-card warning" href="<%= ResolveUrl("~/Admission-Manager/Schedule_Counseling.aspx") %>">
+                    <a class="quick-action-card warning" href='Schedule_Counseling.aspx?inquiry_id=<%= InquiryId %>'>
                         <div class="quick-action-icon">
-                            <i class="fas fa-user-tie"></i>
+                            <i class="fas fa-calendar-check"></i>
                         </div>
                         <span class="quick-action-title">Schedule Counseling</span>
                     </a>
 
-                    <!-- 5. Add Follow-up -->
-                    <a class="quick-action-card primary" href="<%= ResolveUrl("~/Admission-Manager/Add_Followup.aspx") %>">
+                    <a class="quick-action-card primary" href='Add_Followup.aspx?inquiry_id=<%= InquiryId %>'>
                         <div class="quick-action-icon">
                             <i class="fas fa-clock"></i>
                         </div>
                         <p class="quick-action-title">Add Follow-up</p>
                     </a>
 
-
+                    <a class="quick-action-card success" href='Add_Application.aspx?inquiry_id=<%= InquiryId %>'>
+                        <div class="quick-action-icon">
+                            <i class="fas fa-file-signature"></i>
+                        </div>
+                        <p class="quick-action-title">Convert to Application</p>
+                    </a>
                 </div>
             </div>
 
@@ -487,31 +491,31 @@
                         <div class="info-grid">
                             <div class="info-item">
                                 <span class="info-label">Full Name</span>
-                                <span class="info-value">Rajesh Kumar</span>
+                                <span class="info-value"><%= FullName %></span>
                             </div>
                             <div class="info-item">
                                 <span class="info-label">Date of Birth</span>
-                                <span class="info-value">May 15, 2000</span>
+                                <span class="info-value"><%= Dob %></span>
                             </div>
                             <div class="info-item">
                                 <span class="info-label">Gender</span>
-                                <span class="info-value">Male</span>
+                                <span class="info-value"><%= Gender %></span>
                             </div>
                             <div class="info-item">
-                                <span class="info-label">Nationality</span>
-                                <span class="info-value">Indian</span>
+                                <span class="info-label">City</span>
+                                <span class="info-value"><%= City %></span>
                             </div>
                             <div class="info-item">
                                 <span class="info-label">Email Address</span>
-                                <span class="info-value highlighted">rajesh.kumar@email.com</span>
+                                <span class="info-value highlighted"><%= Email %></span>
                             </div>
                             <div class="info-item">
                                 <span class="info-label">Phone Number</span>
-                                <span class="info-value highlighted">+91 98765 43210</span>
+                                <span class="info-value highlighted"><%= Phone %></span>
                             </div>
                             <div class="info-item" style="grid-column: 1 / -1;">
                                 <span class="info-label">Address</span>
-                                <span class="info-value">123 Main Street, Sector 5, Mumbai, Maharashtra - 400001</span>
+                                <span class="info-value"><%= Address %></span>
                             </div>
                         </div>
                     </div>
@@ -532,20 +536,12 @@
 
                         <div class="info-grid">
                             <div class="info-item">
-                                <span class="info-label">Highest Qualification</span>
-                                <span class="info-value">12th Standard</span>
-                            </div>
-                            <div class="info-item">
-                                <span class="info-label">Percentage/CGPA</span>
-                                <span class="info-value highlighted">85%</span>
+                                <span class="info-label">Previous Qualification</span>
+                                <span class="info-value highlighted"><%= Qualification %></span>
                             </div>
                             <div class="info-item">
                                 <span class="info-label">Last Institution</span>
-                                <span class="info-value">ABC Higher Secondary School</span>
-                            </div>
-                            <div class="info-item">
-                                <span class="info-label">Year of Passing</span>
-                                <span class="info-value">2023</span>
+                                <span class="info-value"><%= Institution %></span>
                             </div>
                         </div>
                     </div>
@@ -567,23 +563,27 @@
                         <div class="info-grid">
                             <div class="info-item">
                                 <span class="info-label">Course Interested</span>
-                                <span class="info-value highlighted">B.Tech Computer Science</span>
+                                <span class="info-value highlighted"><%= CourseName %></span>
                             </div>
                             <div class="info-item">
                                 <span class="info-label">Inquiry Source</span>
-                                <span class="info-value">Website</span>
+                                <span class="info-value"><%= Source %></span>
                             </div>
                             <div class="info-item">
                                 <span class="info-label">Priority</span>
                                 <span class="info-value">
                                     <span style="color: var(--danger); font-weight: 600;">
-                                        <i class="fas fa-circle" style="font-size: 8px;"></i>High
+                                        <i class="fas fa-circle" style="font-size: 8px;"></i> <%= Priority %>
                                     </span>
                                 </span>
                             </div>
                             <div class="info-item">
-                                <span class="info-label">Preferred Mode</span>
-                                <span class="info-value">Full Time (On-Campus)</span>
+                                <span class="info-label">Current Status</span>
+                                <span class="info-value highlighted"><%= Status %></span>
+                            </div>
+                            <div class="info-item" style="grid-column: 1 / -1;">
+                                <span class="info-label">Counselor Notes</span>
+                                <span class="info-value"><%= Notes %></span>
                             </div>
                         </div>
                     </div>
@@ -608,10 +608,10 @@
                         <div class="info-item mb-3">
                             <span class="info-label">Counselor</span>
                             <div class="d-flex align-items-center gap-2 mt-2">
-                                <div class="timeline-user-avatar" style="width: 36px; height: 36px; font-size: 14px;">SP</div>
+                                <div class="timeline-user-avatar" style="width: 36px; height: 36px; font-size: 14px;"><%= GetInitials(CounselorName) %></div>
                                 <div>
-                                    <p style="margin: 0; font-weight: 600; font-size: 14px;">Sarah Patel</p>
-                                    <p style="margin: 0; font-size: 12px; color: var(--on-surface-variant);">Senior Counselor</p>
+                                    <p style="margin: 0; font-weight: 600; font-size: 14px;"><%= CounselorName %></p>
+                                    <p style="margin: 0; font-size: 12px; color: var(--on-surface-variant);">Counselor</p>
                                 </div>
                             </div>
                         </div>
@@ -621,11 +621,11 @@
                             <div class="mt-2" style="display: flex; flex-direction: column; gap: 8px;">
                                 <div style="display: flex; align-items: center; gap: 8px; font-size: 13px;">
                                     <i class="fas fa-envelope" style="color: var(--primary);"></i>
-                                    <span>sarah.patel@institution.edu</span>
+                                    <span><%= CounselorEmail %></span>
                                 </div>
                                 <div style="display: flex; align-items: center; gap: 8px; font-size: 13px;">
                                     <i class="fas fa-phone" style="color: var(--primary);"></i>
-                                    <span>+91 98765 00001</span>
+                                    <span><%= CounselorPhone %></span>
                                 </div>
                             </div>
                         </div>
@@ -647,17 +647,19 @@
 
                         <div class="info-item mb-3">
                             <span class="info-label">Date & Time</span>
-                            <span class="info-value highlighted">Dec 20, 2024 at 10:00 AM</span>
+                            <span class="info-value highlighted"><%= NextFollowupDate %></span>
                         </div>
 
                         <div class="info-item mb-3">
                             <span class="info-label">Type</span>
-                            <span class="badge bg-primary text-white">Phone Call</span>
+                            <span class="badge bg-primary text-white"><%= NextFollowupType %></span>
                         </div>
 
                         <div class="info-item">
-                            <span class="info-label">Notes</span>
-                            <span class="info-value">Discuss course curriculum and fee structure</span>
+                            <span class="info-label">Details</span>
+                            <span class="info-value"><%= NextFollowupNotes %></span>
+                        </div>
+                    </div>
                         </div>
                         <!-- Vertical Activity Timeline -->
                         <div class="info-section">

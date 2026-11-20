@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Inquiry_List.aspx.cs" Inherits="EduFlow.Admission_Manager.inquiry_list" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Inquiry_List.aspx.cs" Inherits="EduFlow.Admission_Manager.inquiry_list" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="TitleContent" runat="server">
     Inquiry Monitoring & Analytics - EduFlow
@@ -104,6 +104,7 @@
         .inquiry-table {
             width: 100%;
             border-collapse: collapse;
+            min-width: 1100px;
         }
 
             .inquiry-table thead {
@@ -111,7 +112,7 @@
             }
 
             .inquiry-table th {
-                padding: 16px;
+                padding: 14px 16px;
                 text-align: left;
                 font-size: 12px;
                 font-weight: 600;
@@ -123,10 +124,11 @@
             }
 
             .inquiry-table td {
-                padding: 16px;
+                padding: 14px 16px;
                 border-bottom: 1px solid var(--border-subtle);
                 font-size: 14px;
                 color: var(--on-surface);
+                vertical-align: middle;
             }
 
             .inquiry-table tbody tr {
@@ -243,6 +245,21 @@
                 background: var(--success);
             }
 
+        .actions-cell {
+            white-space: nowrap;
+            text-align: right;
+            width: 250px;
+            min-width: 250px;
+        }
+
+        .action-buttons-group {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
         .action-btn {
             width: 34px;
             height: 34px;
@@ -255,19 +272,26 @@
             align-items: center;
             justify-content: center;
             transition: all 0.2s ease;
-            margin-right: 4px;
+            text-decoration: none;
+            flex-shrink: 0;
+            box-sizing: border-box;
         }
 
             .action-btn:hover {
                 background: var(--primary);
                 color: white;
                 border-color: var(--primary);
+                text-decoration: none;
             }
 
-            .action-btn.timeline-btn:hover {
-                background: var(--info);
+            .action-btn.delete-btn:hover {
+                background: var(--danger);
                 color: white;
-                border-color: var(--info);
+                border-color: var(--danger);
+            }
+
+            .action-btn.delete-btn:hover i {
+                color: white !important;
             }
 
         .pagination {
@@ -326,7 +350,7 @@
     </style>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="MainContent" runat="server">
-
+    <form id="formInquiryList" runat="server">
     <main class="main-content" id="mainContent">
         <header class="topbar">
             <div class="topbar-left">
@@ -350,15 +374,15 @@
 
             </div>
 
-            <!-- Inquiry Statistics Overview (5 Cards) -->
+            <!-- Inquiry Statistics Overview (4 Cards) -->
             <div class="row g-3 mb-4">
                 <div class="col-md-3">
                     <div class="stats-card">
                         <div class="stats-icon primary"><i class="fas fa-inbox"></i></div>
                         <div class="stats-content">
                             <div class="stats-label">Total Inquiries</div>
-                            <div class="stats-value">284</div>
-                            <div class="stats-change positive"><i class="fas fa-arrow-up"></i><span>+12% this month</span></div>
+                            <div class="stats-value"><asp:Literal ID="litTotalInquiries" runat="server">0</asp:Literal></div>
+                            <div class="stats-change positive"><i class="fas fa-chart-bar"></i><span>All recorded</span></div>
                         </div>
                     </div>
                 </div>
@@ -366,9 +390,9 @@
                     <div class="stats-card">
                         <div class="stats-icon info"><i class="fas fa-star"></i></div>
                         <div class="stats-content">
-                            <div class="stats-label">New Today</div>
-                            <div class="stats-value">42</div>
-                            <div class="stats-change positive"><i class="fas fa-clock"></i><span>8 added last 2 hrs</span></div>
+                            <div class="stats-label">New Inquiries</div>
+                            <div class="stats-value"><asp:Literal ID="litNewToday" runat="server">0</asp:Literal></div>
+                            <div class="stats-change positive"><i class="fas fa-clock"></i><span>Awaiting contact</span></div>
                         </div>
                     </div>
                 </div>
@@ -377,8 +401,8 @@
                         <div class="stats-icon warning"><i class="fas fa-hourglass-half"></i></div>
                         <div class="stats-content">
                             <div class="stats-label">Counseling Pending</div>
-                            <div class="stats-value">58</div>
-                            <div class="stats-change negative"><i class="fas fa-user-clock"></i><span>Requires assignment</span></div>
+                            <div class="stats-value"><asp:Literal ID="litCounselingPending" runat="server">0</asp:Literal></div>
+                            <div class="stats-change negative"><i class="fas fa-user-clock"></i><span>Requires action</span></div>
                         </div>
                     </div>
                 </div>
@@ -387,8 +411,8 @@
                         <div class="stats-icon success"><i class="fas fa-check-circle"></i></div>
                         <div class="stats-content">
                             <div class="stats-label">Converted Admissions</div>
-                            <div class="stats-value">156</div>
-                            <div class="stats-change positive"><i class="fas fa-chart-line"></i><span>55% Conversion Rate</span></div>
+                            <div class="stats-value"><asp:Literal ID="litConverted" runat="server">0</asp:Literal></div>
+                            <div class="stats-change positive"><i class="fas fa-chart-line"></i><span>Applications filed</span></div>
                         </div>
                     </div>
                 </div>
@@ -398,43 +422,42 @@
             <div class="filter-section">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h3 class="headline-sm mb-0">Search & Filter Inquiries</h3>
-                    <button class="btn btn-sm btn-secondary" id="resetFilters"><i class="fas fa-redo"></i>Reset Filters</button>
+                    <asp:LinkButton ID="btnReset" runat="server" CssClass="btn btn-sm btn-secondary" OnClick="btnReset_Click">
+                        <i class="fas fa-redo"></i> Reset Filters
+                    </asp:LinkButton>
                 </div>
                 <div class="filter-row">
                     <div class="filter-group">
                         <label class="filter-label">Status</label>
-                        <select class="filter-select" id="filterStatus">
-                            <option value="">All Status</option>
-                            <option value="new">New</option>
-                            <option value="contacted">Contacted</option>
-                            <option value="qualified">Qualified</option>
-                            <option value="converted">Converted</option>
-                            <option value="lost">Lost</option>
-                        </select>
+                        <asp:DropDownList ID="ddlStatus" runat="server" CssClass="filter-select" AutoPostBack="true" OnSelectedIndexChanged="Filter_Changed">
+                            <asp:ListItem Value="" Text="All Status" Selected="True"></asp:ListItem>
+                            <asp:ListItem Value="New" Text="New"></asp:ListItem>
+                            <asp:ListItem Value="Contacted" Text="Contacted"></asp:ListItem>
+                            <asp:ListItem Value="Qualified" Text="Qualified"></asp:ListItem>
+                            <asp:ListItem Value="Pending" Text="Pending"></asp:ListItem>
+                            <asp:ListItem Value="Converted" Text="Converted"></asp:ListItem>
+                            <asp:ListItem Value="Lost" Text="Lost"></asp:ListItem>
+                        </asp:DropDownList>
                     </div>
                     <div class="filter-group">
                         <label class="filter-label">Course Interest</label>
-                        <select class="filter-select" id="filterCourse">
-                            <option value="">All Courses</option>
-                            <option value="btech">B.Tech CSE</option>
-                            <option value="mba">MBA Finance</option>
-                            <option value="bca">BCA</option>
-                            <option value="bsc">B.Sc Data Science</option>
-                        </select>
+                        <asp:DropDownList ID="ddlCourse" runat="server" CssClass="filter-select" AutoPostBack="true" OnSelectedIndexChanged="Filter_Changed">
+                        </asp:DropDownList>
                     </div>
                     <div class="filter-group">
                         <label class="filter-label">Source</label>
-                        <select class="filter-select" id="filterSource">
-                            <option value="">All Sources</option>
-                            <option value="website">Website</option>
-                            <option value="referral">Referral</option>
-                            <option value="social">Social Media</option>
-                            <option value="walkin">Walk-in</option>
-                        </select>
+                        <asp:DropDownList ID="ddlSource" runat="server" CssClass="filter-select" AutoPostBack="true" OnSelectedIndexChanged="Filter_Changed">
+                            <asp:ListItem Value="" Text="All Sources" Selected="True"></asp:ListItem>
+                            <asp:ListItem Value="Website" Text="Website"></asp:ListItem>
+                            <asp:ListItem Value="Referral" Text="Referral"></asp:ListItem>
+                            <asp:ListItem Value="Social Media" Text="Social Media"></asp:ListItem>
+                            <asp:ListItem Value="Walk-in" Text="Walk-in"></asp:ListItem>
+                            <asp:ListItem Value="Education Fair" Text="Education Fair"></asp:ListItem>
+                        </asp:DropDownList>
                     </div>
                     <div class="filter-group">
-                        <label class="filter-label">Date Range</label>
-                        <input type="date" class="filter-input" id="filterDate">
+                        <label class="filter-label">Search Keyword</label>
+                        <asp:TextBox ID="txtKeyword" runat="server" CssClass="filter-input" placeholder="Search name, email, phone..." AutoPostBack="true" OnTextChanged="Filter_Changed"></asp:TextBox>
                     </div>
                 </div>
             </div>
@@ -442,151 +465,79 @@
             <!-- Inquiry Table Card (Initial Table View) -->
             <div class="inquiry-table-card">
                 <div class="table-header">
-
                     <div class="search-box">
                         <i class="fas fa-search"></i>
-                        <input type="text" placeholder="Search by name, email, phone..." id="tableSearch">
+                        <asp:TextBox ID="txtTableSearch" runat="server" placeholder="Quick search..." AutoPostBack="true" OnTextChanged="Filter_Changed"></asp:TextBox>
                     </div>
 
                     <div class="table-actions">
                         <a href="<%= ResolveUrl("~/Admission-Manager/Add_Inquiry.aspx") %>" class="btn btn-primary"><i class="fas fa-add"></i>Add Inquiry</a>
                     </div>
-
-
-
                 </div>
 
                 <div style="overflow-x: auto;">
                     <table class="inquiry-table">
                         <thead>
                             <tr>
-                                <th>Inquiry ID</th>
-                                <th>Student Details</th>
-                                <th>Course Interest</th>
-                                <th>Source</th>
-                                <th>Status</th>
-                                <th>Priority</th>
-                                <th>Assigned Counselor</th>
-                                <th>Inquiry Date</th>
-                                <th>Actions</th>
+                                <th style="width: 130px; white-space: nowrap;">Inquiry ID</th>
+                                <th style="min-width: 220px;">Student Details</th>
+                                <th style="min-width: 170px;">Course Interest</th>
+                                <th style="white-space: nowrap;">Source</th>
+                                <th style="white-space: nowrap;">Status</th>
+                                <th style="white-space: nowrap;">Priority</th>
+                                <th style="min-width: 150px;">Assigned Counselor</th>
+                                <th style="white-space: nowrap;">Inquiry Date</th>
+                                <th class="actions-col" style="min-width: 250px; width: 250px; text-align: right;">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="inquiryTableBody">
-                            <tr>
-
-                                <td><a class="inquiry-id" href="<%= ResolveUrl("~/Admission-Manager/Inquiry-Details.aspx") %>">#INQ-2024-001</a></td>
-                                <td>
-                                    <div class="student-info">
-                                        <div class="student-avatar">RK</div>
-                                        <div class="student-details">
-                                            <p class="student-name">Rajesh Kumar</p>
-                                            <p class="student-contact">+91 98765 43210</p>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>B.Tech CSE</td>
-                                <td>Website</td>
-                                <td><span class="status-badge new"><i class="fas fa-circle"></i>New</span></td>
-                                <td><span class="priority-indicator high"></span>High</td>
-                                <td>Sarah Patel</td>
-                                <td>Dec 15, 2024</td>
-                                <td>
-                                    <a class="action-btn" title="View Details" href="<%= ResolveUrl("~/Admission-Manager/Inquiry-Details.aspx") %>"><i class="fas fa-eye"></i></a>
-                                    <a class="action-btn" title="Edit Inquiry" href="<%= ResolveUrl("~/Admission-Manager/Edit_Inquiry.aspx") %>"><i class="fas fa-edit"></i></a>
-                                    <%-- <a class="action-btn" title="View Timeline" href="<%= ResolveUrl("~/Admission-Manager/Inquiry-Timeline.aspx") %>"><i class="fas fa-history"></i></a>--%>
-                                    <%-- <a class="action-btn" title="Delete Inquiry"></a>--%>
-                                    <button type="button" class="action-btn" title="Delete Inquiry" data-bs-toggle="modal" data-bs-target="#exampleModal">
-                                        <i class="fas fa-trash"></i>
-                                    </button>
-                                </td>
-                            </tr>
-                            <tr>
-
-                                <td><a class="inquiry-id" href="<%= ResolveUrl("~/Admission-Manager/Inquiry-Details.aspx") %>">#INQ-2024-002</a></td>
-                                <td>
-                                    <div class="student-info">
-                                        <div class="student-avatar">PS</div>
-                                        <div class="student-details">
-                                            <p class="student-name">Priya Sharma</p>
-                                            <p class="student-contact">+91 98765 43211</p>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>MBA Finance</td>
-                                <td>Referral</td>
-                                <td><span class="status-badge contacted"><i class="fas fa-circle"></i>Contacted</span></td>
-                                <td><span class="priority-indicator medium"></span>Medium</td>
-                                <td>Rahul Gupta</td>
-                                <td>Dec 14, 2024</td>
-                                <td>
-                                    <a class="action-btn" title="View Details" href="<%= ResolveUrl("~/Admission-Manager/Inquiry-Details.aspx") %>"><i class="fas fa-eye"></i></a>
-                                    <a class="action-btn" title="Edit Inquiry" href="<%= ResolveUrl("~/Admission-Manager/Edit_Inquiry.aspx") %>"><i class="fas fa-edit"></i></a>
-                                    <%-- <a class="action-btn" title="View Timeline" href="<%= ResolveUrl("~/Admission-Manager/Inquiry-Timeline.aspx") %>"><i class="fas fa-history"></i></a>--%>
-                                    <a class="action-btn" title="Delete Inquiry"><i class="fas fa-trash"></i></a>
-                                </td>
-                            </tr>
-                            <tr>
-
-                                <td><a class="inquiry-id" href="<%= ResolveUrl("~/Admission-Manager/Inquiry-Details.aspx") %>">#INQ-2024-003</a></td>
-                                <td>
-                                    <div class="student-info">
-                                        <div class="student-avatar">AV</div>
-                                        <div class="student-details">
-                                            <p class="student-name">Amit Verma</p>
-                                            <p class="student-contact">+91 98765 43212</p>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>BCA</td>
-                                <td>Social Media</td>
-                                <td><span class="status-badge qualified"><i class="fas fa-circle"></i>Qualified</span></td>
-                                <td><span class="priority-indicator high"></span>High</td>
-                                <td>Meera Patil</td>
-                                <td>Dec 14, 2024</td>
-                                <td>
-                                    <a class="action-btn" title="View Details" href="<%= ResolveUrl("~/Admission-Manager/Inquiry-Details.aspx") %>"><i class="fas fa-eye"></i></a>
-                                    <a class="action-btn" title="Edit Inquiry" href="<%= ResolveUrl("~/Admission-Manager/Edit_Inquiry.aspx") %>"><i class="fas fa-edit"></i></a>
-                                    <%-- <a class="action-btn" title="View Timeline" href="<%= ResolveUrl("~/Admission-Manager/Inquiry-Timeline.aspx") %>"><i class="fas fa-history"></i></a>--%>
-                                    <a class="action-btn" title="Delete Inquiry"><i class="fas fa-trash"></i></a>
-                                </td>
-                            </tr>
-                            <tr>
-
-                                <td><a class="inquiry-id" href="<%= ResolveUrl("~/Admission-Manager/Inquiry-Details.aspx") %>">#INQ-2024-004</a></td>
-                                <td>
-                                    <div class="student-info">
-                                        <div class="student-avatar">SK</div>
-                                        <div class="student-details">
-                                            <p class="student-name">Sneha Kapoor</p>
-                                            <p class="student-contact">+91 98765 43213</p>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>B.Sc Data Science</td>
-                                <td>Walk-in</td>
-                                <td><span class="status-badge converted"><i class="fas fa-circle"></i>Converted</span></td>
-                                <td><span class="priority-indicator low"></span>Low</td>
-                                <td>Sarah Patel</td>
-                                <td>Dec 13, 2024</td>
-                                <td>
-                                    <a class="action-btn" title="View Details" href="<%= ResolveUrl("~/Admission-Manager/Inquiry-Details.aspx") %>"><i class="fas fa-eye"></i></a>
-                                    <a class="action-btn" title="Edit Inquiry" href="<%= ResolveUrl("~/Admission-Manager/Edit_Inquiry.aspx") %>"><i class="fas fa-edit"></i></a>
-                                    <%-- <a class="action-btn" title="View Timeline" href="<%= ResolveUrl("~/Admission-Manager/Inquiry-Timeline.aspx") %>"><i class="fas fa-history"></i></a>--%>
-                                    <a class="action-btn" title="Delete Inquiry"><i class="fas fa-trash"></i></a>
-                                </td>
-                            </tr>
+                            <asp:Repeater ID="rptInquiries" runat="server" OnItemCommand="rptInquiries_ItemCommand">
+                                <ItemTemplate>
+                                    <tr>
+                                        <td style="white-space: nowrap;"><a class="inquiry-id" href='Inquiry-Details.aspx?id=<%# Eval("id") %>'>#<%# Eval("inquiry_no") %></a></td>
+                                        <td>
+                                            <div class="student-info">
+                                                <div class="student-avatar"><%# GetInitials(Eval("full_name")) %></div>
+                                                <div class="student-details">
+                                                    <p class="student-name"><%# Eval("full_name") %></p>
+                                                    <p class="student-contact"><%# Eval("phone") %> | <%# Eval("email") %></p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td><%# Eval("course_name") %></td>
+                                        <td style="white-space: nowrap;"><%# Eval("inquiry_source") %></td>
+                                        <td style="white-space: nowrap;"><span class='status-badge <%# GetStatusBadgeClass(Eval("status")) %>'><i class="fas fa-circle"></i><%# Eval("status") %></span></td>
+                                        <td style="white-space: nowrap;"><span class='priority-indicator <%# GetPriorityClass(Eval("priority")) %>'></span><%# Eval("priority") %></td>
+                                        <td><%# Eval("counselor_name") ?? "Unassigned" %></td>
+                                        <td style="white-space: nowrap;"><%# FormatDate(Eval("created_at")) %></td>
+                                        <td class="actions-cell">
+                                            <div class="action-buttons-group">
+                                                <a class="action-btn" title="View Details" href='Inquiry-Details.aspx?id=<%# Eval("id") %>'><i class="fas fa-eye"></i></a>
+                                                <a class="action-btn" title="Edit Inquiry" href='Edit_Inquiry.aspx?id=<%# Eval("id") %>'><i class="fas fa-edit"></i></a>
+                                                <a class="action-btn" title="Assign Counselor" href='Assign_Counselor.aspx?type=inquiry&id=<%# Eval("id") %>&return=list'><i class="fas fa-user-check"></i></a>
+                                                <a class="action-btn" title="Timeline" href='Inquiry-Timeline.aspx?id=<%# Eval("id") %>'><i class="fas fa-history"></i></a>
+                                                <a class="action-btn" title="Convert to Application" href='Add_Application.aspx?inquiry_id=<%# Eval("id") %>'><i class="fas fa-file-export"></i></a>
+                                                <asp:LinkButton ID="btnDeleteInquiry" runat="server" CssClass="action-btn delete-btn" title="Delete Inquiry"
+                                                    CommandName="DeleteInquiry" CommandArgument='<%# Eval("id") %>'
+                                                    OnClientClick="return confirm('Are you sure you want to delete this inquiry?');">
+                                                    <i class="fas fa-trash text-danger"></i>
+                                                </asp:LinkButton>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </ItemTemplate>
+                            </asp:Repeater>
                         </tbody>
                     </table>
+
+                    <asp:Panel ID="pnlNoInquiries" runat="server" Visible="false" CssClass="p-4 text-center">
+                        <p class="text-muted">No inquiries found matching the specified filters.</p>
+                    </asp:Panel>
                 </div>
 
                 <div class="pagination">
-                    <div class="pagination-info">Showing <strong>1-4</strong> of <strong>284</strong> inquiries</div>
-                    <div class="pagination-controls">
-                        <button class="page-btn" disabled><i class="fas fa-chevron-left"></i></button>
-                        <button class="page-btn active">1</button>
-                        <button class="page-btn">2</button>
-                        <button class="page-btn">3</button>
-                        <button class="page-btn"><i class="fas fa-chevron-right"></i></button>
+                    <div class="pagination-info">
+                        <asp:Literal ID="litRecordCount" runat="server">Showing inquiries</asp:Literal>
                     </div>
                 </div>
             </div>
@@ -613,5 +564,5 @@
 
 
     </main>
-
+    </form>
 </asp:Content>
