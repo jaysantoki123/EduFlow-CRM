@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Counselor/Site1.Master" AutoEventWireup="true" CodeBehind="Assign-inquiries.aspx.cs" Inherits="EduFlow.Counselor.Assign_inquiries" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Counselor/Site1.Master" AutoEventWireup="true" CodeBehind="Assign-inquiries.aspx.cs" Inherits="EduFlow.Counselor.Assign_inquiries" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="TitleContent" runat="server">
 </asp:Content>
@@ -347,15 +347,16 @@
 
             </div>
 
-            <!-- Inquiry Statistics Overview (5 Cards) -->
+            <form id="form1" runat="server">
+            <!-- Inquiry Statistics Overview -->
             <div class="row g-3 mb-4">
                 <div class="col-md-3">
                     <div class="stats-card">
                         <div class="stats-icon primary"><i class="fas fa-inbox"></i></div>
                         <div class="stats-content">
-                            <div class="stats-label">Total Inquiries</div>
-                            <div class="stats-value">284</div>
-                            <div class="stats-change positive"><i class="fas fa-arrow-up"></i><span>+12% this month</span></div>
+                            <div class="stats-label">Assigned Inquiries</div>
+                            <div class="stats-value"><asp:Literal ID="litTotalAssigned" runat="server" Text="0" /></div>
+                            <div class="stats-change positive"><i class="fas fa-user-check"></i><span>Assigned to you</span></div>
                         </div>
                     </div>
                 </div>
@@ -363,9 +364,9 @@
                     <div class="stats-card">
                         <div class="stats-icon info"><i class="fas fa-star"></i></div>
                         <div class="stats-content">
-                            <div class="stats-label">New Today</div>
-                            <div class="stats-value">42</div>
-                            <div class="stats-change positive"><i class="fas fa-clock"></i><span>8 added last 2 hrs</span></div>
+                            <div class="stats-label">New / Contacted</div>
+                            <div class="stats-value"><asp:Literal ID="litNewInquiries" runat="server" Text="0" /></div>
+                            <div class="stats-change positive"><i class="fas fa-clock"></i><span>Active leads</span></div>
                         </div>
                     </div>
                 </div>
@@ -373,9 +374,9 @@
                     <div class="stats-card">
                         <div class="stats-icon warning"><i class="fas fa-hourglass-half"></i></div>
                         <div class="stats-content">
-                            <div class="stats-label">Counseling Pending</div>
-                            <div class="stats-value">58</div>
-                            <div class="stats-change negative"><i class="fas fa-user-clock"></i><span>Requires assignment</span></div>
+                            <div class="stats-label">Qualified</div>
+                            <div class="stats-value"><asp:Literal ID="litQualifiedInquiries" runat="server" Text="0" /></div>
+                            <div class="stats-change positive"><i class="fas fa-check"></i><span>Ready for counseling</span></div>
                         </div>
                     </div>
                 </div>
@@ -383,9 +384,9 @@
                     <div class="stats-card">
                         <div class="stats-icon success"><i class="fas fa-check-circle"></i></div>
                         <div class="stats-content">
-                            <div class="stats-label">Converted Admissions</div>
-                            <div class="stats-value">156</div>
-                            <div class="stats-change positive"><i class="fas fa-chart-line"></i><span>55% Conversion Rate</span></div>
+                            <div class="stats-label">Converted</div>
+                            <div class="stats-value"><asp:Literal ID="litConvertedInquiries" runat="server" Text="0" /></div>
+                            <div class="stats-change positive"><i class="fas fa-chart-line"></i><span>Admissions</span></div>
                         </div>
                     </div>
                 </div>
@@ -394,60 +395,47 @@
             <!-- Filters Section -->
             <div class="filter-section">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h3 class="headline-sm mb-0">Search & Filter Inquiries</h3>
-                    <button class="btn btn-sm btn-secondary" id="resetFilters"><i class="fas fa-redo"></i>Reset Filters</button>
+                    <h3 class="headline-sm mb-0">Search &amp; Filter Assigned Inquiries</h3>
+                    <asp:Button ID="btnResetFilters" runat="server" CssClass="btn btn-sm btn-secondary" Text="Reset Filters" OnClick="btnResetFilters_Click" />
                 </div>
                 <div class="filter-row">
                     <div class="filter-group">
                         <label class="filter-label">Status</label>
-                        <select class="filter-select" id="filterStatus">
-                            <option value="">All Status</option>
-                            <option value="new">New</option>
-                            <option value="contacted">Contacted</option>
-                            <option value="qualified">Qualified</option>
-                            <option value="converted">Converted</option>
-                            <option value="lost">Lost</option>
-                        </select>
+                        <asp:DropDownList ID="ddlFilterStatus" runat="server" CssClass="filter-select" AutoPostBack="true" OnSelectedIndexChanged="Filter_Changed">
+                            <asp:ListItem Value="">All Status</asp:ListItem>
+                            <asp:ListItem Value="New">New</asp:ListItem>
+                            <asp:ListItem Value="Contacted">Contacted</asp:ListItem>
+                            <asp:ListItem Value="Qualified">Qualified</asp:ListItem>
+                            <asp:ListItem Value="Converted">Converted</asp:ListItem>
+                            <asp:ListItem Value="Lost">Lost</asp:ListItem>
+                        </asp:DropDownList>
                     </div>
                     <div class="filter-group">
                         <label class="filter-label">Course Interest</label>
-                        <select class="filter-select" id="filterCourse">
-                            <option value="">All Courses</option>
-                            <option value="btech">B.Tech CSE</option>
-                            <option value="mba">MBA Finance</option>
-                            <option value="bca">BCA</option>
-                            <option value="bsc">B.Sc Data Science</option>
-                        </select>
+                        <asp:DropDownList ID="ddlFilterCourse" runat="server" CssClass="filter-select" AutoPostBack="true" OnSelectedIndexChanged="Filter_Changed" />
                     </div>
                     <div class="filter-group">
-                        <label class="filter-label">Source</label>
-                        <select class="filter-select" id="filterSource">
-                            <option value="">All Sources</option>
-                            <option value="website">Website</option>
-                            <option value="referral">Referral</option>
-                            <option value="social">Social Media</option>
-                            <option value="walkin">Walk-in</option>
-                        </select>
+                        <label class="filter-label">Priority</label>
+                        <asp:DropDownList ID="ddlFilterPriority" runat="server" CssClass="filter-select" AutoPostBack="true" OnSelectedIndexChanged="Filter_Changed">
+                            <asp:ListItem Value="">All Priorities</asp:ListItem>
+                            <asp:ListItem Value="High">High</asp:ListItem>
+                            <asp:ListItem Value="Medium">Medium</asp:ListItem>
+                            <asp:ListItem Value="Low">Low</asp:ListItem>
+                        </asp:DropDownList>
                     </div>
                     <div class="filter-group">
-                        <label class="filter-label">Date Range</label>
-                        <input type="date" class="filter-input" id="filterDate">
+                        <label class="filter-label">Search</label>
+                        <asp:TextBox ID="txtSearch" runat="server" CssClass="filter-input" placeholder="Search name, email, phone..." AutoPostBack="true" OnTextChanged="Filter_Changed" />
                     </div>
                 </div>
             </div>
 
-            <!-- Inquiry Table Card (Initial Table View) -->
+            <!-- Inquiry Table Card -->
             <div class="inquiry-table-card">
                 <div class="table-header">
-
-                    <div class="search-box">
-                        <i class="fas fa-search"></i>
-                        <input type="text" placeholder="Search by name, email, phone..." id="tableSearch">
+                    <div>
+                        <h4 class="headline-sm mb-0">Inquiries Assigned by Admission Manager</h4>
                     </div>
-
-
-
-
                 </div>
 
                 <div style="overflow-x: auto;">
@@ -466,142 +454,59 @@
                             </tr>
                         </thead>
                         <tbody id="inquiryTableBody">
-                            <tr>
-
-                                <td><a class="inquiry-id" href="<%= ResolveUrl("~/Counselor/Inquiry-Details.aspx") %>">#INQ-2024-001</a></td>
-                                <td>
-                                    <div class="student-info">
-                                        <div class="student-avatar">RK</div>
-                                        <div class="student-details">
-                                            <p class="student-name">Rajesh Kumar</p>
-                                            <p class="student-contact">+91 98765 43210</p>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>B.Tech CSE</td>
-                                <td>Website</td>
-                                <td><span class="status-badge new"><i class="fas fa-circle"></i>New</span></td>
-                                <td><span class="priority-indicator high"></span>High</td>
-                                <td>Sarah Patel</td>
-                                <td>Dec 15, 2024</td>
-                                <td>
-                                    <a class="action-btn" title="View Details" href="<%= ResolveUrl("~/Counselor/Inquiry-Details.aspx") %>"><i class="fas fa-eye"></i></a>
-                                </td>
-                            </tr>
-                            <tr>
-
-                                <td><a class="inquiry-id" href="<%= ResolveUrl("~/Counselor/Inquiry-Details.aspx") %>">#INQ-2024-002</a></td>
-                                <td>
-                                    <div class="student-info">
-                                        <div class="student-avatar">PS</div>
-                                        <div class="student-details">
-                                            <p class="student-name">Priya Sharma</p>
-                                            <p class="student-contact">+91 98765 43211</p>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>MBA Finance</td>
-                                <td>Referral</td>
-                                <td><span class="status-badge contacted"><i class="fas fa-circle"></i>Contacted</span></td>
-                                <td><span class="priority-indicator medium"></span>Medium</td>
-                                <td>Rahul Gupta</td>
-                                <td>Dec 14, 2024</td>
-                                <td>
-                                    <a class="action-btn" title="View Details" href="<%= ResolveUrl("~/Counselor/Inquiry-Details.aspx") %>"><i class="fas fa-eye"></i></a>
-                                </td>
-
-                            </tr>
-                            <tr>
-
-                                <td><a class="inquiry-id" href="<%= ResolveUrl("~/Counselor/Inquiry-Details.aspx") %>">#INQ-2024-003</a></td>
-                                <td>
-                                    <div class="student-info">
-                                        <div class="student-avatar">AV</div>
-                                        <div class="student-details">
-                                            <p class="student-name">Amit Verma</p>
-                                            <p class="student-contact">+91 98765 43212</p>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>BCA</td>
-                                <td>Social Media</td>
-                                <td><span class="status-badge qualified"><i class="fas fa-circle"></i>Qualified</span></td>
-                                <td><span class="priority-indicator high"></span>High</td>
-                                <td>Meera Patil</td>
-                                <td>Dec 14, 2024</td>
-                                <td>
-                                    <a class="action-btn" title="View Details" href="<%= ResolveUrl("~/Counselor/Inquiry-Details.aspx") %>"><i class="fas fa-eye"></i></a>
-                                </td>
-                            </tr>
-                            <tr>
-
-                                <td><a class="inquiry-id" href="<%= ResolveUrl("~/Counselor/Inquiry-Details.aspx") %>">#INQ-2024-004</a></td>
-                                <td>
-                                    <div class="student-info">
-                                        <div class="student-avatar">SK</div>
-                                        <div class="student-details">
-                                            <p class="student-name">Sneha Kapoor</p>
-                                            <p class="student-contact">+91 98765 43213</p>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>B.Sc Data Science</td>
-                                <td>Walk-in</td>
-                                <td><span class="status-badge converted"><i class="fas fa-circle"></i>Converted</span></td>
-                                <td><span class="priority-indicator low"></span>Low</td>
-                                <td>Sarah Patel</td>
-                                <td>Dec 13, 2024</td>
-                                <td>
-                                    <a class="action-btn" title="View Details" href="<%= ResolveUrl("~/Counselor/Inquiry-Details.aspx") %>"><i class="fas fa-eye"></i></a>
-                                </td>
-                            </tr>
+                            <asp:Repeater ID="rptInquiries" runat="server">
+                                <ItemTemplate>
+                                    <tr>
+                                        <td><a class="inquiry-id" href='Inquiry-Details.aspx?id=<%# Eval("id") %>'>#<%# Eval("inquiry_no") %></a></td>
+                                        <td>
+                                            <div class="student-info">
+                                                <div class="student-avatar"><%# GetInitials(Eval("full_name")) %></div>
+                                                <div class="student-details">
+                                                    <p class="student-name"><%# Eval("full_name") %></p>
+                                                    <p class="student-contact"><%# Eval("phone") %> | <%# Eval("email") %></p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td><%# Eval("course_name") %></td>
+                                        <td><%# Eval("inquiry_source") %></td>
+                                        <td><span class='status-badge <%# Convert.ToString(Eval("status")).ToLowerInvariant() %>'><i class="fas fa-circle"></i><%# Eval("status") %></span></td>
+                                        <td><span class='priority-indicator <%# Convert.ToString(Eval("priority")).ToLowerInvariant() %>'></span><%# Eval("priority") %></td>
+                                        <td><%# Eval("counselor_name") %></td>
+                                        <td><%# FormatDate(Eval("created_at")) %></td>
+                                        <td>
+                                            <div class="d-inline-flex gap-1">
+                                                <a class="action-btn" title="View &amp; Update Inquiry" href='Inquiry-Details.aspx?id=<%# Eval("id") %>'><i class="fas fa-eye"></i></a>
+                                                <a class="action-btn" title="Counseling Session" href='Counseling.aspx?inquiry_id=<%# Eval("id") %>'><i class="fas fa-user-tie"></i></a>
+                                                <a class="action-btn" title="Schedule Follow-up" href='Followups.aspx?inquiry_id=<%# Eval("id") %>'><i class="fas fa-clock"></i></a>
+                                                <a class="action-btn" title="Convert to Application" href='Convert_Application.aspx?inquiry_id=<%# Eval("id") %>'><i class="fas fa-file-export text-success"></i></a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </ItemTemplate>
+                            </asp:Repeater>
                         </tbody>
                     </table>
+                    <asp:Panel ID="pnlEmpty" runat="server" Visible="false" CssClass="p-4 text-center text-muted">
+                        No inquiries assigned to you match the selected filters.
+                    </asp:Panel>
                 </div>
 
                 <div class="pagination">
-                    <div class="pagination-info">Showing <strong>1-4</strong> of <strong>284</strong> inquiries</div>
-                    <div class="pagination-controls">
-                        <button class="page-btn" disabled><i class="fas fa-chevron-left"></i></button>
-                        <button class="page-btn active">1</button>
-                        <button class="page-btn">2</button>
-                        <button class="page-btn">3</button>
-                        <button class="page-btn"><i class="fas fa-chevron-right"></i></button>
-                    </div>
+                    <div class="pagination-info"><asp:Literal ID="litCountInfo" runat="server" Text="Showing 0 inquiries" /></div>
                 </div>
             </div>
+            </form>
         </div>
     </main>
     <script>
-        // Sidebar Toggle
-        document.getElementById('sidebarToggle').addEventListener('click', function () {
-            document.getElementById('sidebar').classList.toggle('collapsed');
-            document.getElementById('mainContent').classList.toggle('sidebar-collapsed');
-        });
-
-        // Search Box Live Filter
-        document.getElementById('tableSearch').addEventListener('input', function () {
-            const query = this.value.toLowerCase();
-            document.querySelectorAll('#inquiryTableBody tr').forEach(row => {
-                const text = row.innerText.toLowerCase();
-                row.style.display = text.includes(query) ? '' : 'none';
+        var sidebarToggle = document.getElementById('sidebarToggle');
+        if (sidebarToggle) {
+            sidebarToggle.addEventListener('click', function () {
+                var sb = document.getElementById('sidebar');
+                var mc = document.getElementById('mainContent');
+                if (sb) sb.classList.toggle('collapsed');
+                if (mc) mc.classList.toggle('sidebar-collapsed');
             });
-        });
-
-        // Select All Checkbox
-        document.getElementById('selectAllHeader').addEventListener('change', function () {
-            const isChecked = this.checked;
-            document.querySelectorAll('.row-checkbox').forEach(cb => cb.checked = isChecked);
-        });
-
-        // Reset Filters
-        document.getElementById('resetFilters').addEventListener('click', function () {
-            document.getElementById('filterStatus').value = '';
-            document.getElementById('filterCourse').value = '';
-            document.getElementById('filterSource').value = '';
-            document.getElementById('filterDate').value = '';
-            document.getElementById('tableSearch').value = '';
-            document.querySelectorAll('#inquiryTableBody tr').forEach(row => row.style.display = '');
-        });
+        }
     </script>
 </asp:Content>

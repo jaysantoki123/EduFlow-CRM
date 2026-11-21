@@ -22,6 +22,23 @@ namespace EduFlow.Counselor
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.HtmlControls.HtmlForm profileForm;
+        protected global::System.Web.UI.WebControls.Literal litAvatarInitials;
+        protected global::System.Web.UI.WebControls.Literal litProfileName;
+        protected global::System.Web.UI.WebControls.Literal litProfileRole;
+        protected global::System.Web.UI.WebControls.Literal litEmployeeId;
+        protected global::System.Web.UI.WebControls.Literal litProfileEmail;
+        protected global::System.Web.UI.WebControls.Literal litProfilePhone;
+        protected global::System.Web.UI.WebControls.Literal litJoinedDate;
+        protected global::System.Web.UI.WebControls.Literal litAlertMessage;
+        protected global::System.Web.UI.WebControls.Literal litViewFullName;
+        protected global::System.Web.UI.WebControls.Literal litViewEmail;
+        protected global::System.Web.UI.WebControls.Literal litViewPhone;
+        protected global::System.Web.UI.WebControls.Literal litViewDesignation;
+        protected global::System.Web.UI.WebControls.Literal litViewEmployeeId;
+        protected global::System.Web.UI.WebControls.Literal litViewDob;
+        protected global::System.Web.UI.WebControls.Literal litViewGender;
+        protected global::System.Web.UI.WebControls.Literal litViewAddress;
+        protected global::System.Web.UI.WebControls.Literal litViewBio;
 
         /// <summary>
         /// editFirstName control.
