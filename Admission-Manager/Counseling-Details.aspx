@@ -425,9 +425,10 @@
         </header>
 
         <div class="content-area">
-            <!-- Back -->
-            <div class="mb-3">
+            <!-- Back & Assign -->
+            <div class="mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <a href="<%= ResolveUrl("~/Admission-Manager/Counseling_List.aspx") %>" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left"></i>Back to Sessions</a>
+                <a href='<%= ResolveUrl("~/Admission-Manager/Assign_Counselor.aspx?type=counseling&id=" + CurrentSessionId) %>' class="btn btn-primary btn-sm"><i class="fas fa-user-check"></i> Assign / Reassign Counselor</a>
             </div>
 
             <!-- Detail Header -->
@@ -438,28 +439,28 @@
                     <div class="header-section">
                         <h3>Student</h3>
                         <div class="header-person">
-                            <div class="header-avatar">RK</div>
+                            <div class="header-avatar"><asp:Literal ID="litStudentAvatar" runat="server" Text="RK" /></div>
                             <div>
-                                <p class="header-person-name">Rajesh Kumar</p>
-                                <p class="header-person-role">B.Tech Computer Science</p>
+                                <p class="header-person-name"><asp:Literal ID="litStudentName" runat="server" Text="Student Name" /></p>
+                                <p class="header-person-role"><asp:Literal ID="litCourse" runat="server" Text="Program" /></p>
                             </div>
                         </div>
                     </div>
                     <div class="header-section">
                         <h3>Counselor</h3>
                         <div class="header-person">
-                            <div class="header-avatar">SP</div>
+                            <div class="header-avatar"><asp:Literal ID="litCounselorAvatar" runat="server" Text="AM" /></div>
                             <div>
-                                <p class="header-person-name">Sarah Patel</p>
-                                <p class="header-person-role">Senior Counselor</p>
+                                <p class="header-person-name"><asp:Literal ID="litCounselorName" runat="server" Text="Counselor" /></p>
+                                <p class="header-person-role">Admission Counselor</p>
                             </div>
                         </div>
                     </div>
                     <div class="header-section">
                         <h3>Schedule</h3>
-                        <div class="header-schedule-item"><i class="far fa-calendar"></i><span>December 18, 2024</span></div>
-                        <div class="header-schedule-item"><i class="far fa-clock"></i><span>10:00 AM - 11:00 AM</span></div>
-                        <div class="header-schedule-item"><i class="fas fa-video"></i><span>Online (Zoom)</span></div>
+                        <div class="header-schedule-item"><i class="far fa-calendar"></i><span><asp:Literal ID="litDate" runat="server" Text="Date" /></span></div>
+                        <div class="header-schedule-item"><i class="far fa-clock"></i><span><asp:Literal ID="litTime" runat="server" Text="Time" /></span></div>
+                        <div class="header-schedule-item"><i class="fas fa-video"></i><span><asp:Literal ID="litMode" runat="server" Text="Mode" /></span></div>
                     </div>
                 </div>
             </div>
@@ -480,28 +481,28 @@
 
                         <div class="info-grid">
                             <div class="info-item">
-                                <span class="info-label">Session Type</span>
-                                <span class="info-value">First Counseling</span>
+                                <span class="info-label">Session ID</span>
+                                <span class="info-value"><asp:Literal ID="litSessionNo" runat="server" Text="COU-2026-001" /></span>
                             </div>
                             <div class="info-item">
-                                <span class="info-label">Duration</span>
-                                <span class="info-value">60 Minutes</span>
+                                <span class="info-label">Mode / Location</span>
+                                <span class="info-value"><asp:Literal ID="litSessionMode" runat="server" Text="Online" /></span>
                             </div>
                             <div class="info-item">
                                 <span class="info-label">Status</span>
-                                <span class="badge badge-primary" style="width: fit-content; padding: 6px 14px">Scheduled</span>
+                                <span class="badge badge-primary" style="width: fit-content; padding: 6px 14px"><asp:Literal ID="litStatus" runat="server" Text="Scheduled" /></span>
                             </div>
                             <div class="info-item">
-                                <span class="info-label">Related Inquiry</span>
-                                <span class="info-value" style="color: var(--primary); cursor: pointer">#INQ-2024-001</span>
+                                <span class="info-label">Related Lead</span>
+                                <span class="info-value" style="color: var(--primary); cursor: pointer"><asp:Literal ID="litInquiryRef" runat="server" Text="#INQ-2026-001" /></span>
                             </div>
                             <div class="info-item">
-                                <span class="info-label">Meeting Link</span>
-                                <a href="#" style="color: var(--primary); font-size: 14px; font-weight: 500">https://zoom.us/j/meeting123</a>
+                                <span class="info-label">Meeting Link / Room</span>
+                                <span class="info-value"><asp:Literal ID="litMeetingLink" runat="server" Text="https://zoom.us/j/crm" /></span>
                             </div>
                             <div class="info-item">
-                                <span class="info-label">Created On</span>
-                                <span class="info-value">Dec 15, 2024 at 10:30 AM</span>
+                                <span class="info-label">Scheduled Date</span>
+                                <span class="info-value"><asp:Literal ID="litScheduledOn" runat="server" Text="Today" /></span>
                             </div>
                         </div>
                     </div>
@@ -513,19 +514,14 @@
                                 <div class="section-icon-circle"><i class="fas fa-list-check"></i></div>
                                 <div class="section-title-text">
                                     <h3>Session Agenda</h3>
-                                    <p>Topics to be covered</p>
+                                    <p>Topics and objectives</p>
                                 </div>
                             </div>
                         </div>
 
-                        <ul style="padding-left: 20px; margin: 0; display: flex; flex-direction: column; gap: 12px">
-                            <li style="font-size: 14px; color: var(--on-surface)">Introduction and understanding student's academic background</li>
-                            <li style="font-size: 14px; color: var(--on-surface)">Discuss B.Tech CSE program curriculum and specializations</li>
-                            <li style="font-size: 14px; color: var(--on-surface)">Explain admission process and requirements</li>
-                            <li style="font-size: 14px; color: var(--on-surface)">Fee structure and scholarship opportunities</li>
-                            <li style="font-size: 14px; color: var(--on-surface)">Campus facilities and placement statistics</li>
-                            <li style="font-size: 14px; color: var(--on-surface)">Q&A and next steps</li>
-                        </ul>
+                        <div class="p-3 bg-light rounded" style="font-size: 14px; color: var(--on-surface); line-height: 1.6;">
+                            <asp:Literal ID="litAgenda" runat="server" Text="Counseling session on curriculum, fee structure, and eligibility requirements." />
+                        </div>
                     </div>
 
                     <!-- Outcome (shown for completed sessions) -->
@@ -545,25 +541,25 @@
                         </div>
 
                         <div class="d-flex align-items-center gap-3 mb-3">
-                            <div class="session-avatar" style="width: 56px; height: 56px; font-size: 20px">RK</div>
+                            <div class="session-avatar" style="width: 56px; height: 56px; font-size: 20px"><asp:Literal ID="litSideAvatar" runat="server" Text="RK" /></div>
                             <div>
-                                <p style="margin: 0; font-size: 18px; font-weight: 600">Rajesh Kumar</p>
-                                <p style="margin: 0; font-size: 13px; color: var(--on-surface-variant)">B.Tech Computer Science</p>
+                                <p style="margin: 0; font-size: 18px; font-weight: 600"><asp:Literal ID="litSideName" runat="server" Text="Student Name" /></p>
+                                <p style="margin: 0; font-size: 13px; color: var(--on-surface-variant)"><asp:Literal ID="litSideCourse" runat="server" Text="Course" /></p>
                             </div>
                         </div>
 
                         <div class="d-flex flex-column gap-3">
                             <div style="display: flex; align-items: center; gap: 10px; font-size: 13px">
                                 <i class="fas fa-envelope" style="color: var(--primary); width: 16px"></i>
-                                <span>rajesh.kumar@email.com</span>
+                                <span><asp:Literal ID="litSideEmail" runat="server" Text="—" /></span>
                             </div>
                             <div style="display: flex; align-items: center; gap: 10px; font-size: 13px">
                                 <i class="fas fa-phone" style="color: var(--primary); width: 16px"></i>
-                                <span>+91 98765 43210</span>
+                                <span><asp:Literal ID="litSidePhone" runat="server" Text="—" /></span>
                             </div>
                             <div style="display: flex; align-items: center; gap: 10px; font-size: 13px">
                                 <i class="fas fa-map-marker-alt" style="color: var(--primary); width: 16px"></i>
-                                <span>Mumbai, Maharashtra</span>
+                                <span><asp:Literal ID="litSideCity" runat="server" Text="—" /></span>
                             </div>
                         </div>
 

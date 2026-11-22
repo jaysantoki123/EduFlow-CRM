@@ -590,6 +590,7 @@
 </asp:Content>
 
 <asp:Content ID="Content3" ContentPlaceHolderID="MainContent" runat="server">
+<form id="formCounselingHistory" runat="server">
 <main class="main-content" id="mainContent">
             <header class="topbar">
              <div class="topbar-search">
@@ -620,27 +621,27 @@
                 <div class="summary-card">
                     <div class="summary-grid">
                         <div class="summary-stat">
-                            <p class="summary-stat-value" style="color: var(--primary)">248</p>
+                            <p class="summary-stat-value" style="color: var(--primary)"><asp:Literal ID="litTotalSessions" runat="server" Text="0" /></p>
                             <p class="summary-stat-label">Total Sessions</p>
                         </div>
                         <div class="summary-stat">
-                            <p class="summary-stat-value" style="color: var(--success)">198</p>
+                            <p class="summary-stat-value" style="color: var(--success)"><asp:Literal ID="litCompletedSessions" runat="server" Text="0" /></p>
                             <p class="summary-stat-label">Completed</p>
                         </div>
                         <div class="summary-stat">
-                            <p class="summary-stat-value" style="color: var(--danger)">18</p>
+                            <p class="summary-stat-value" style="color: var(--danger)"><asp:Literal ID="litCancelledSessions" runat="server" Text="0" /></p>
                             <p class="summary-stat-label">Cancelled</p>
                         </div>
                         <div class="summary-stat">
-                            <p class="summary-stat-value" style="color: var(--warning)">12</p>
+                            <p class="summary-stat-value" style="color: var(--warning)"><asp:Literal ID="litNoShowSessions" runat="server" Text="0" /></p>
                             <p class="summary-stat-label">No-Show</p>
                         </div>
                         <div class="summary-stat">
-                            <p class="summary-stat-value" style="color: var(--info)">85%</p>
+                            <p class="summary-stat-value" style="color: var(--info)"><asp:Literal ID="litSuccessRate" runat="server" Text="0%" /></p>
                             <p class="summary-stat-label">Success Rate</p>
                         </div>
                         <div class="summary-stat">
-                            <p class="summary-stat-value" style="color: var(--tertiary)">4.6</p>
+                            <p class="summary-stat-value" style="color: var(--tertiary)"><asp:Literal ID="litAvgRating" runat="server" Text="4.8" /></p>
                             <p class="summary-stat-label">Avg Rating</p>
                         </div>
                     </div>
@@ -699,352 +700,44 @@
 
                         <!-- History Timeline -->
                         <div class="history-timeline">
-                            <!-- December 2024 -->
-                            <div class="month-section">
-                                <div class="month-header">
-                                    <span class="month-label">
-                                        <i class="far fa-calendar-alt"></i>
-                                        December 2024
-                                        <span class="month-count">8 sessions</span>
-                                    </span>
-                                </div>
-
-                                <!-- History Card 1 -->
-                                <div class="history-card" data-card-id="1">
-                                    <div class="history-card-inner">
-                                        <div class="history-date-column">
-                                            <div class="history-day">15</div>
-                                            <div class="history-month-year">Dec 2024</div>
-                                            <div class="history-weekday">Sunday</div>
-                                        </div>
-                                        <div class="history-card-content">
-                                            <div class="history-card-top">
-                                                <span class="history-session-id">#COU-2024-0043</span>
-                                                <span class="history-status completed"><i
-                                                        class="fas fa-check-circle"></i> Completed</span>
+                            <asp:Repeater ID="rptHistoryCards" runat="server">
+                                <ItemTemplate>
+                                    <div class="history-card">
+                                        <div class="history-card-inner">
+                                            <div class="history-date-column">
+                                                <div class="history-day"><%# Eval("session_date") != DBNull.Value ? Convert.ToDateTime(Eval("session_date")).ToString("dd") : "" %></div>
+                                                <div class="history-month-year"><%# Eval("session_date") != DBNull.Value ? Convert.ToDateTime(Eval("session_date")).ToString("MMM yyyy") : "" %></div>
+                                                <div class="history-weekday"><%# Eval("session_date") != DBNull.Value ? Convert.ToDateTime(Eval("session_date")).ToString("dddd") : "" %></div>
                                             </div>
-                                            <div class="history-student-row">
-                                                <div class="history-avatar">AV</div>
-                                                <div>
-                                                    <p class="history-student-name">Amit Verma</p>
-                                                    <p class="history-student-course">BCA — Follow-up Session</p>
+                                            <div class="history-card-content">
+                                                <div class="history-card-top">
+                                                    <span class="history-session-id">#<%# Eval("session_no") %></span>
+                                                    <span class="history-status <%# Convert.ToString(Eval("status")).ToLower() %>">
+                                                        <i class="fas fa-check-circle"></i> <%# Eval("status") %>
+                                                    </span>
+                                                </div>
+                                                <div class="history-student-row">
+                                                    <div class="history-avatar"><%# GetInitials(Convert.ToString(Eval("student_name"))) %></div>
+                                                    <div>
+                                                        <p class="history-student-name"><%# Eval("student_name") %></p>
+                                                        <p class="history-student-course"><%# Eval("agenda") %></p>
+                                                    </div>
+                                                </div>
+                                                <div class="history-meta">
+                                                    <div class="history-meta-item"><i class="far fa-clock"></i> <%# Eval("session_time") != DBNull.Value ? DateTime.Today.Add((TimeSpan)Eval("session_time")).ToString("hh:mm tt") : "10:00 AM" %></div>
+                                                    <div class="history-meta-item"><i class="fas fa-video"></i> <%# Eval("mode") %></div>
+                                                    <div class="history-meta-item"><i class="fas fa-user-tie"></i> <%# Eval("counselor_name") %></div>
                                                 </div>
                                             </div>
-                                            <div class="history-meta">
-                                                <div class="history-meta-item"><i class="far fa-clock"></i> 11:00 AM -
-                                                    12:00 PM</div>
-                                                <div class="history-meta-item"><i class="fas fa-video"></i> Online</div>
-                                                <div class="history-meta-item"><i class="fas fa-user-tie"></i> Meera
-                                                    Patil</div>
-                                                <div class="history-meta-item"><i class="fas fa-star"
-                                                        style="color:var(--warning)"></i> 4.5</div>
-                                            </div>
-                                        </div>
-                                        <div class="history-card-actions">
-                                            <button class="history-action-btn" title="View Details"
-                                                onclick="window.location.href="<%= ResolveUrl("~/Admission-Manager/Counseling-Details.aspx") %>""><i
-                                                    class="fas fa-eye"></i></button>
-                                            <button class="history-action-btn expand-btn" title="Expand"
-                                                data-target="1"><i class="fas fa-chevron-down"></i></button>
-                                            <button class="history-action-btn" title="Re-schedule"><i
-                                                    class="fas fa-redo"></i></button>
-                                        </div>
-                                    </div>
-                                    <div class="history-card-expanded" id="expanded-1">
-                                        <div class="expanded-grid">
-                                            <div>
-                                                <p class="expanded-item-label">Outcome</p>
-                                                <span class="outcome-badge positive"><i class="fas fa-check-circle"></i>
-                                                    Positive - Likely to Apply</span>
-                                            </div>
-                                            <div>
-                                                <p class="expanded-item-label">Duration</p>
-                                                <p class="expanded-item-value">55 minutes</p>
-                                            </div>
-                                            <div>
-                                                <p class="expanded-item-label">Rating</p>
-                                                <div class="rating-display">
-                                                    <i class="fas fa-star filled"></i>
-                                                    <i class="fas fa-star filled"></i>
-                                                    <i class="fas fa-star filled"></i>
-                                                    <i class="fas fa-star filled"></i>
-                                                    <i class="fas fa-star-half-alt filled"></i>
-                                                </div>
-                                            </div>
-                                            <div style="grid-column: 1 / -1;">
-                                                <p class="expanded-item-label">Session Notes</p>
-                                                <p class="expanded-item-value">Student is very keen on pursuing BCA.
-                                                    Discussed lab facilities, project opportunities, and placement
-                                                    statistics. Student will submit application by end of this week.
-                                                    Parents are supportive.</p>
+                                            <div class="history-card-actions">
+                                                <a class="history-action-btn" title="View Details" href='<%# ResolveUrl("~/Admission-Manager/Counseling-Details.aspx?id=" + Eval("id")) %>'>
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
                                             </div>
                                         </div>
                                     </div>
-                                </div>
-
-                                <!-- History Card 2 -->
-                                <div class="history-card" data-card-id="2">
-                                    <div class="history-card-inner">
-                                        <div class="history-date-column">
-                                            <div class="history-day">14</div>
-                                            <div class="history-month-year">Dec 2024</div>
-                                            <div class="history-weekday">Saturday</div>
-                                        </div>
-                                        <div class="history-card-content">
-                                            <div class="history-card-top">
-                                                <span class="history-session-id">#COU-2024-0042</span>
-                                                <span class="history-status cancelled"><i
-                                                        class="fas fa-times-circle"></i> Cancelled</span>
-                                            </div>
-                                            <div class="history-student-row">
-                                                <div class="history-avatar">SK</div>
-                                                <div>
-                                                    <p class="history-student-name">Sneha Kapoor</p>
-                                                    <p class="history-student-course">B.Sc Physics — Course Guidance</p>
-                                                </div>
-                                            </div>
-                                            <div class="history-meta">
-                                                <div class="history-meta-item"><i class="far fa-clock"></i> 3:00 PM -
-                                                    4:00 PM</div>
-                                                <div class="history-meta-item"><i class="fas fa-building"></i> Office
-                                                </div>
-                                                <div class="history-meta-item"><i class="fas fa-user-tie"></i> Vikram
-                                                    Kumar</div>
-                                            </div>
-                                        </div>
-                                        <div class="history-card-actions">
-                                            <button class="history-action-btn" title="View Details"
-                                                onclick="window.location.href="<%= ResolveUrl("~/Admission-Manager/Counseling-Details.aspx") %>""><i
-                                                    class="fas fa-eye"></i></button>
-                                            <button class="history-action-btn expand-btn" title="Expand"
-                                                data-target="2"><i class="fas fa-chevron-down"></i></button>
-                                            <button class="history-action-btn" title="Re-schedule"><i
-                                                    class="fas fa-redo"></i></button>
-                                        </div>
-                                    </div>
-                                    <div class="history-card-expanded" id="expanded-2">
-                                        <div class="expanded-grid">
-                                            <div>
-                                                <p class="expanded-item-label">Cancellation Reason</p>
-                                                <p class="expanded-item-value">Student requested cancellation due to
-                                                    personal emergency. Rescheduled for Dec 20.</p>
-                                            </div>
-                                            <div>
-                                                <p class="expanded-item-label">Cancelled By</p>
-                                                <p class="expanded-item-value">Student</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- History Card 3 -->
-                                <div class="history-card" data-card-id="3">
-                                    <div class="history-card-inner">
-                                        <div class="history-date-column">
-                                            <div class="history-day">13</div>
-                                            <div class="history-month-year">Dec 2024</div>
-                                            <div class="history-weekday">Friday</div>
-                                        </div>
-                                        <div class="history-card-content">
-                                            <div class="history-card-top">
-                                                <span class="history-session-id">#COU-2024-0040</span>
-                                                <span class="history-status completed"><i
-                                                        class="fas fa-check-circle"></i> Completed</span>
-                                            </div>
-                                            <div class="history-student-row">
-                                                <div class="history-avatar">PS</div>
-                                                <div>
-                                                    <p class="history-student-name">Priya Sharma</p>
-                                                    <p class="history-student-course">MBA Finance — Career Guidance</p>
-                                                </div>
-                                            </div>
-                                            <div class="history-meta">
-                                                <div class="history-meta-item"><i class="far fa-clock"></i> 2:00 PM -
-                                                    3:00 PM</div>
-                                                <div class="history-meta-item"><i class="fas fa-building"></i> Room 205
-                                                </div>
-                                                <div class="history-meta-item"><i class="fas fa-user-tie"></i> Rahul
-                                                    Gupta</div>
-                                                <div class="history-meta-item"><i class="fas fa-star"
-                                                        style="color:var(--warning)"></i> 5.0</div>
-                                            </div>
-                                        </div>
-                                        <div class="history-card-actions">
-                                            <button class="history-action-btn" title="View Details"><i
-                                                    class="fas fa-eye"></i></button>
-                                            <button class="history-action-btn expand-btn" title="Expand"
-                                                data-target="3"><i class="fas fa-chevron-down"></i></button>
-                                            <button class="history-action-btn" title="Re-schedule"><i
-                                                    class="fas fa-redo"></i></button>
-                                        </div>
-                                    </div>
-                                    <div class="history-card-expanded" id="expanded-3">
-                                        <div class="expanded-grid">
-                                            <div>
-                                                <p class="expanded-item-label">Outcome</p>
-                                                <span class="outcome-badge positive"><i class="fas fa-check-circle"></i>
-                                                    Positive</span>
-                                            </div>
-                                            <div>
-                                                <p class="expanded-item-label">Duration</p>
-                                                <p class="expanded-item-value">60 minutes</p>
-                                            </div>
-                                            <div>
-                                                <p class="expanded-item-label">Rating</p>
-                                                <div class="rating-display">
-                                                    <i class="fas fa-star filled"></i><i
-                                                        class="fas fa-star filled"></i><i
-                                                        class="fas fa-star filled"></i><i
-                                                        class="fas fa-star filled"></i><i
-                                                        class="fas fa-star filled"></i>
-                                                </div>
-                                            </div>
-                                            <div style="grid-column: 1 / -1;">
-                                                <p class="expanded-item-label">Session Notes</p>
-                                                <p class="expanded-item-value">Excellent session. Student has clear
-                                                    career goals. Discussed ROI of MBA, salary expectations, and
-                                                    industry connections. Application submitted.</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- History Card 4 - No Show -->
-                                <div class="history-card" data-card-id="4">
-                                    <div class="history-card-inner">
-                                        <div class="history-date-column">
-                                            <div class="history-day">12</div>
-                                            <div class="history-month-year">Dec 2024</div>
-                                            <div class="history-weekday">Thursday</div>
-                                        </div>
-                                        <div class="history-card-content">
-                                            <div class="history-card-top">
-                                                <span class="history-session-id">#COU-2024-0039</span>
-                                                <span class="history-status no-show"><i
-                                                        class="fas fa-exclamation-circle"></i> No-Show</span>
-                                            </div>
-                                            <div class="history-student-row">
-                                                <div class="history-avatar">NK</div>
-                                                <div>
-                                                    <p class="history-student-name">Nikhil Kumar</p>
-                                                    <p class="history-student-course">M.Tech AI — First Counseling</p>
-                                                </div>
-                                            </div>
-                                            <div class="history-meta">
-                                                <div class="history-meta-item"><i class="far fa-clock"></i> 10:00 AM -
-                                                    11:00 AM</div>
-                                                <div class="history-meta-item"><i class="fas fa-video"></i> Online</div>
-                                                <div class="history-meta-item"><i class="fas fa-user-tie"></i> Sarah
-                                                    Patel</div>
-                                            </div>
-                                        </div>
-                                        <div class="history-card-actions">
-                                            <button class="history-action-btn" title="View Details"><i
-                                                    class="fas fa-eye"></i></button>
-                                            <button class="history-action-btn expand-btn" title="Expand"
-                                                data-target="4"><i class="fas fa-chevron-down"></i></button>
-                                            <button class="history-action-btn" title="Re-schedule"><i
-                                                    class="fas fa-redo"></i></button>
-                                        </div>
-                                    </div>
-                                    <div class="history-card-expanded" id="expanded-4">
-                                        <div class="expanded-grid">
-                                            <div>
-                                                <p class="expanded-item-label">Outcome</p>
-                                                <span class="outcome-badge followup"><i class="fas fa-clock"></i>
-                                                    Follow-up Required</span>
-                                            </div>
-                                            <div style="grid-column: 1 / -1;">
-                                                <p class="expanded-item-label">Notes</p>
-                                                <p class="expanded-item-value">Student didn't join the meeting.
-                                                    Attempted to call 3 times with no response. Will try again tomorrow.
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- November 2024 -->
-                            <div class="month-section">
-                                <div class="month-header">
-                                    <span class="month-label">
-                                        <i class="far fa-calendar-alt"></i>
-                                        November 2024
-                                        <span class="month-count">22 sessions</span>
-                                    </span>
-                                </div>
-
-                                <div class="history-card" data-card-id="5">
-                                    <div class="history-card-inner">
-                                        <div class="history-date-column">
-                                            <div class="history-day">28</div>
-                                            <div class="history-month-year">Nov 2024</div>
-                                            <div class="history-weekday">Thursday</div>
-                                        </div>
-                                        <div class="history-card-content">
-                                            <div class="history-card-top">
-                                                <span class="history-session-id">#COU-2024-0035</span>
-                                                <span class="history-status completed"><i
-                                                        class="fas fa-check-circle"></i> Completed</span>
-                                            </div>
-                                            <div class="history-student-row">
-                                                <div class="history-avatar">RK</div>
-                                                <div>
-                                                    <p class="history-student-name">Rajesh Kumar</p>
-                                                    <p class="history-student-course">B.Tech CSE — Admission Guidance
-                                                    </p>
-                                                </div>
-                                            </div>
-                                            <div class="history-meta">
-                                                <div class="history-meta-item"><i class="far fa-clock"></i> 10:00 AM -
-                                                    11:00 AM</div>
-                                                <div class="history-meta-item"><i class="fas fa-phone"></i> Phone</div>
-                                                <div class="history-meta-item"><i class="fas fa-user-tie"></i> Sarah
-                                                    Patel</div>
-                                                <div class="history-meta-item"><i class="fas fa-star"
-                                                        style="color:var(--warning)"></i> 4.0</div>
-                                            </div>
-                                        </div>
-                                        <div class="history-card-actions">
-                                            <button class="history-action-btn" title="View Details"><i
-                                                    class="fas fa-eye"></i></button>
-                                            <button class="history-action-btn expand-btn" title="Expand"
-                                                data-target="5"><i class="fas fa-chevron-down"></i></button>
-                                            <button class="history-action-btn" title="Re-schedule"><i
-                                                    class="fas fa-redo"></i></button>
-                                        </div>
-                                    </div>
-                                    <div class="history-card-expanded" id="expanded-5">
-                                        <div class="expanded-grid">
-                                            <div>
-                                                <p class="expanded-item-label">Outcome</p>
-                                                <span class="outcome-badge neutral"><i class="fas fa-minus-circle"></i>
-                                                    Neutral — Needs More Info</span>
-                                            </div>
-                                            <div>
-                                                <p class="expanded-item-label">Duration</p>
-                                                <p class="expanded-item-value">45 minutes</p>
-                                            </div>
-                                            <div>
-                                                <p class="expanded-item-label">Rating</p>
-                                                <div class="rating-display">
-                                                    <i class="fas fa-star filled"></i><i
-                                                        class="fas fa-star filled"></i><i
-                                                        class="fas fa-star filled"></i><i
-                                                        class="fas fa-star filled"></i><i class="fas fa-star empty"></i>
-                                                </div>
-                                            </div>
-                                            <div style="grid-column: 1/-1;">
-                                                <p class="expanded-item-label">Notes</p>
-                                                <p class="expanded-item-value">Student asked for detailed info on fee
-                                                    structure, hostel, and placements. Follow-up session needed to share
-                                                    documents and resolve queries.</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                                </ItemTemplate>
+                            </asp:Repeater>
                         </div>
                     </div>
 
@@ -1165,4 +858,5 @@
 
         // Mobile);
     </script>
+</form>
 </asp:Content>

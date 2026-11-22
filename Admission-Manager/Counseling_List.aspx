@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Counseling_List.aspx.cs" Inherits="EduFlow.Admission_Manager.Counseling_list" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Counseling_List.aspx.cs" Inherits="EduFlow.Admission_Manager.Counseling_list" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="TitleContent" runat="server">
     Counseling List - EduFlow
@@ -381,11 +381,12 @@
     </style>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="MainContent" runat="server">
+    <form id="formCounseling" runat="server">
     <main class="main-content" id="mainContent">
         <header class="topbar">
-            <div class="topbar-search">
-                <i class="fas fa-search"></i>
-                <input type="text" placeholder="Search applications, students...">
+            <div class="topbar-search d-flex align-items-center">
+                <i class="fas fa-search me-2"></i>
+                <asp:TextBox ID="txtSearch" runat="server" placeholder="Search sessions, students..." AutoPostBack="true" OnTextChanged="txtSearch_TextChanged" CssClass="form-control form-control-sm border-0 bg-transparent text-white" />
             </div>
         </header>
 
@@ -400,8 +401,10 @@
                     <div class="view-toggle">
                         <button type="button" class="view-toggle-btn active" id="cardViewBtn"><i class="fas fa-th-large"></i>Cards</button>
                         <button type="button" class="view-toggle-btn" id="tableViewBtn"><i class="fas fa-list"></i>Table</button>
-
                     </div>
+                    <a href="<%= ResolveUrl("~/Admission-Manager/Schedule_Counseling.aspx") %>" class="btn btn-outline-secondary">
+                        <i class="fas fa-plus me-1"></i>Schedule Session
+                    </a>
                     <a href="<%= ResolveUrl("~/Admission-Manager/Counseling_Calendar.aspx") %>" class="btn btn-primary">
                         <i class="far fa-calendar-alt me-1"></i>Counseling Calendar
                     </a>
@@ -415,8 +418,8 @@
                         <div class="stats-icon primary"><i class="fas fa-calendar-check"></i></div>
                         <div class="stats-content">
                             <div class="stats-label">Today's Sessions</div>
-                            <div class="stats-value">8</div>
-                            <div class="stats-change positive"><i class="fas fa-arrow-up"></i>3 scheduled today</div>
+                            <div class="stats-value"><asp:Literal ID="litTodaySessions" runat="server" Text="0" /></div>
+                            <div class="stats-change positive"><i class="fas fa-arrow-up"></i>Active pipeline</div>
                         </div>
                     </div>
                 </div>
@@ -425,18 +428,18 @@
                         <div class="stats-icon success"><i class="fas fa-check"></i></div>
                         <div class="stats-content">
                             <div class="stats-label">Completed Sessions</div>
-                            <div class="stats-value">124</div>
-                            <div class="stats-change positive"><i class="fas fa-chart-line"></i>85% completion rate</div>
+                            <div class="stats-value"><asp:Literal ID="litCompletedSessions" runat="server" Text="0" /></div>
+                            <div class="stats-change positive"><i class="fas fa-chart-line"></i>Total completed</div>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="stats-card">
-                        <div class="stats-icon warning"><i class="fas fa-star"></i></div>
+                        <div class="stats-icon warning"><i class="fas fa-hourglass-half"></i></div>
                         <div class="stats-content">
-                            <div class="stats-label">Avg Counselor Rating</div>
-                            <div class="stats-value">4.8 / 5.0</div>
-                            <div class="stats-change positive"><i class="fas fa-smile"></i>High student feedback</div>
+                            <div class="stats-label">Scheduled Sessions</div>
+                            <div class="stats-value"><asp:Literal ID="litScheduledSessions" runat="server" Text="0" /></div>
+                            <div class="stats-change positive"><i class="fas fa-clock"></i>Upcoming appointments</div>
                         </div>
                     </div>
                 </div>
@@ -445,8 +448,8 @@
                         <div class="stats-icon info"><i class="fas fa-user-friends"></i></div>
                         <div class="stats-content">
                             <div class="stats-label">Active Counselors</div>
-                            <div class="stats-value">8 Counselors</div>
-                            <div class="stats-change positive"><i class="fas fa-check-circle"></i>100% capacity</div>
+                            <div class="stats-value"><asp:Literal ID="litActiveCounselors" runat="server" Text="0" /> Counselors</div>
+                            <div class="stats-change positive"><i class="fas fa-check-circle"></i>Capacity available</div>
                         </div>
                     </div>
                 </div>
@@ -454,116 +457,52 @@
 
             <!-- Session Filters Tabs -->
             <div class="tabs-nav" id="sessionsTabs">
-                <button class="tab-btn active" data-tab="all">All Sessions <span class="tab-count">148</span></button>
-                <button class="tab-btn" data-tab="scheduled">Scheduled <span class="tab-count">18</span></button>
-                <button class="tab-btn" data-tab="ongoing">Ongoing <span class="tab-count">3</span></button>
-                <button class="tab-btn" data-tab="completed">Completed <span class="tab-count">124</span></button>
-                <button class="tab-btn" data-tab="rescheduled">Rescheduled <span class="tab-count">5</span></button>
+                <button class="tab-btn active" data-tab="all">All Sessions <span class="tab-count"><asp:Literal ID="litCountAll" runat="server" Text="0" /></span></button>
+                <button class="tab-btn" data-tab="scheduled">Scheduled <span class="tab-count"><asp:Literal ID="litCountScheduled" runat="server" Text="0" /></span></button>
+                <button class="tab-btn" data-tab="completed">Completed <span class="tab-count"><asp:Literal ID="litCountCompleted" runat="server" Text="0" /></span></button>
             </div>
 
             <!-- 1. Card View -->
             <div class="sessions-grid active" id="cardView">
-                <!-- Session Card 1 -->
-                <div class="session-card">
-                    <div class="session-card-stripe scheduled"></div>
-                    <div class="session-card-body">
-                        <div class="session-top">
-                            <span class="session-id">#COU-2024-0045</span>
-                            <span class="session-status scheduled"><i class="fas fa-circle" style="font-size: 8px"></i>Scheduled</span>
-                        </div>
-                        <div class="session-student">
-                            <div class="session-avatar">RK</div>
-                            <div>
-                                <p class="session-student-name">Rajesh Kumar</p>
-                                <p class="session-student-course">B.Tech Computer Science</p>
+                <asp:Repeater ID="rptSessionCards" runat="server">
+                    <ItemTemplate>
+                        <div class="session-card">
+                            <div class='session-card-stripe <%# Convert.ToString(Eval("status")).ToLower() %>'></div>
+                            <div class="session-card-body">
+                                <div class="session-top">
+                                    <span class="session-id">#<%# Eval("session_no") %></span>
+                                    <span class='session-status <%# Convert.ToString(Eval("status")).ToLower() %>'><i class="fas fa-circle" style="font-size: 8px"></i><%# Eval("status") %></span>
+                                </div>
+                                <div class="session-student">
+                                    <div class="session-avatar"><%# GetInitials(Eval("student_name")) %></div>
+                                    <div>
+                                        <p class="session-student-name"><%# Eval("student_name") %></p>
+                                        <p class="session-student-course"><%# Eval("agenda") %></p>
+                                    </div>
+                                </div>
+                                <div class="session-details-row">
+                                    <div class="session-detail"><i class="far fa-calendar"></i><span><%# FormatDate(Eval("session_date")) %></span></div>
+                                    <div class="session-detail"><i class="far fa-clock"></i><span><%# Eval("session_time") %></span></div>
+                                    <div class="session-detail"><i class="fas fa-video"></i><span><%# Eval("mode") %></span></div>
+                                    <div class="session-detail"><i class="fas fa-tag"></i><span><%# Eval("status") %></span></div>
+                                </div>
+                                <div class="session-counselor">
+                                    <div class="counselor-avatar-sm"><%# GetInitials(Eval("counselor_name")) %></div>
+                                    <div>
+                                        <p class="counselor-name-sm"><%# Eval("counselor_name") %></p>
+                                        <p class="counselor-role-sm">Counselor</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="session-card-footer">
+                                <a class="btn btn-sm btn-primary w-100" href='Counseling-Details.aspx?id=<%# Eval("id") %>'><i class="fas fa-eye me-1"></i>View Session Details</a>
                             </div>
                         </div>
-                        <div class="session-details-row">
-                            <div class="session-detail"><i class="far fa-calendar"></i><span>Dec 18, 2024</span></div>
-                            <div class="session-detail"><i class="far fa-clock"></i><span>10:00 AM - 11:00 AM</span></div>
-                            <div class="session-detail"><i class="fas fa-video"></i><span>Online (Zoom)</span></div>
-                            <div class="session-detail"><i class="fas fa-tag"></i><span>First Counseling</span></div>
-                        </div>
-                        <div class="session-counselor">
-                            <div class="counselor-avatar-sm">SP</div>
-                            <div>
-                                <p class="counselor-name-sm">Sarah Patel</p>
-                                <p class="counselor-role-sm">Senior Counselor</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="session-card-footer">
-                        <a class="btn btn-sm btn-primary w-100" href="<%= ResolveUrl("~/Admission-Manager/Counseling-Details.aspx") %>"><i class="fas fa-eye me-1"></i>View Session Details</a>
-                    </div>
-                </div>
-
-                <!-- Session Card 2 -->
-                <div class="session-card">
-                    <div class="session-card-stripe ongoing"></div>
-                    <div class="session-card-body">
-                        <div class="session-top">
-                            <span class="session-id">#COU-2024-0044</span>
-                            <span class="session-status ongoing"><i class="fas fa-circle" style="font-size: 8px"></i>Ongoing</span>
-                        </div>
-                        <div class="session-student">
-                            <div class="session-avatar">PS</div>
-                            <div>
-                                <p class="session-student-name">Priya Sharma</p>
-                                <p class="session-student-course">MBA Finance</p>
-                            </div>
-                        </div>
-                        <div class="session-details-row">
-                            <div class="session-detail"><i class="far fa-calendar"></i><span>Dec 16, 2024</span></div>
-                            <div class="session-detail"><i class="far fa-clock"></i><span>2:00 PM - 3:00 PM</span></div>
-                            <div class="session-detail"><i class="fas fa-building"></i><span>Office - Room 205</span></div>
-                            <div class="session-detail"><i class="fas fa-tag"></i><span>Career Guidance</span></div>
-                        </div>
-                        <div class="session-counselor">
-                            <div class="counselor-avatar-sm">RG</div>
-                            <div>
-                                <p class="counselor-name-sm">Rahul Gupta</p>
-                                <p class="counselor-role-sm">Counselor</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="session-card-footer">
-                        <a class="btn btn-sm btn-primary w-100" href="<%= ResolveUrl("~/Admission-Manager/Counseling-Details.aspx") %>"><i class="fas fa-eye me-1"></i>View Session Details</a>
-                    </div>
-                </div>
-
-                <!-- Session Card 3 -->
-                <div class="session-card">
-                    <div class="session-card-stripe completed"></div>
-                    <div class="session-card-body">
-                        <div class="session-top">
-                            <span class="session-id">#COU-2024-0043</span>
-                            <span class="session-status completed"><i class="fas fa-circle" style="font-size: 8px"></i>Completed</span>
-                        </div>
-                        <div class="session-student">
-                            <div class="session-avatar">AV</div>
-                            <div>
-                                <p class="session-student-name">Amit Verma</p>
-                                <p class="session-student-course">BCA</p>
-                            </div>
-                        </div>
-                        <div class="session-details-row">
-                            <div class="session-detail"><i class="far fa-calendar"></i><span>Dec 15, 2024</span></div>
-                            <div class="session-detail"><i class="far fa-clock"></i><span>11:00 AM - 12:00 PM</span></div>
-                            <div class="session-detail"><i class="fas fa-video"></i><span>Online (Meet)</span></div>
-                            <div class="session-detail"><i class="fas fa-tag"></i><span>Follow-up</span></div>
-                        </div>
-                        <div class="session-counselor">
-                            <div class="counselor-avatar-sm">MP</div>
-                            <div>
-                                <p class="counselor-name-sm">Meera Patil</p>
-                                <p class="counselor-role-sm">Senior Counselor</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="session-card-footer">
-                        <a class="btn btn-sm btn-primary w-100" href="<%= ResolveUrl("~/Admission-Manager/Counseling-Details.aspx") %>"><i class="fas fa-eye me-1"></i>View Session Details</a>
-                    </div>
-                </div>
+                    </ItemTemplate>
+                    <FooterTemplate>
+                        <%# (rptSessionCards.Items.Count == 0) ? "<div class='text-muted p-4'>No counseling sessions scheduled.</div>" : "" %>
+                    </FooterTemplate>
+                </asp:Repeater>
             </div>
 
             <!-- 2. Table View -->
@@ -584,48 +523,33 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr>
-                                    <td><span style="color: var(--primary); font-weight: 600; cursor: pointer">#COU-2024-0045</span></td>
-                                    <td>
-                                        <div class="d-flex align-items-center gap-2">
-                                            <div class="session-avatar" style="width: 32px; height: 32px; font-size: 12px">RK</div>
-                                            <span>Rajesh Kumar</span></div>
-                                    </td>
-                                    <td>Sarah Patel</td>
-                                    <td>Dec 18 • 10:00 AM</td>
-                                    <td>Online (Zoom)</td>
-                                    <td>First Counseling</td>
-                                    <td><span class="session-status scheduled"><i class="fas fa-circle" style="font-size: 8px"></i>Scheduled</span></td>
-                                    <td><a class="action-btn" href="<%= ResolveUrl("~/Admission-Manager/Counseling-Details.aspx") %>"><i class="fas fa-eye"></i></a></td>
-                                </tr>
-                                <tr>
-                                    <td><span style="color: var(--primary); font-weight: 600; cursor: pointer">#COU-2024-0044</span></td>
-                                    <td>
-                                        <div class="d-flex align-items-center gap-2">
-                                            <div class="session-avatar" style="width: 32px; height: 32px; font-size: 12px">PS</div>
-                                            <span>Priya Sharma</span></div>
-                                    </td>
-                                    <td>Rahul Gupta</td>
-                                    <td>Dec 16 • 2:00 PM</td>
-                                    <td>Office - Room 205</td>
-                                    <td>Career Guidance</td>
-                                    <td><span class="session-status ongoing"><i class="fas fa-circle" style="font-size: 8px"></i>Ongoing</span></td>
-                                    <td><a class="action-btn" href="<%= ResolveUrl("~/Admission-Manager/Counseling-Details.aspx") %>"><i class="fas fa-eye"></i></a></td>
-                                </tr>
-                                <tr>
-                                    <td><span style="color: var(--primary); font-weight: 600; cursor: pointer">#COU-2024-0043</span></td>
-                                    <td>
-                                        <div class="d-flex align-items-center gap-2">
-                                            <div class="session-avatar" style="width: 32px; height: 32px; font-size: 12px">AV</div>
-                                            <span>Amit Verma</span></div>
-                                    </td>
-                                    <td>Meera Patil</td>
-                                    <td>Dec 15 • 11:00 AM</td>
-                                    <td>Online (Meet)</td>
-                                    <td>Follow-up</td>
-                                    <td><span class="session-status completed"><i class="fas fa-circle" style="font-size: 8px"></i>Completed</span></td>
-                                    <td><a class="action-btn" href="<%= ResolveUrl("~/Admission-Manager/Counseling-Details.aspx") %>"><i class="fas fa-eye"></i></a></td>
-                                </tr>
+                                <asp:Repeater ID="rptSessionsTable" runat="server">
+                                    <ItemTemplate>
+                                        <tr>
+                                            <td><a href='Counseling-Details.aspx?id=<%# Eval("id") %>' style="color: var(--primary); font-weight: 600; cursor: pointer">#<%# Eval("session_no") %></a></td>
+                                            <td>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <div class="session-avatar" style="width: 32px; height: 32px; font-size: 12px"><%# GetInitials(Eval("student_name")) %></div>
+                                                    <span><%# Eval("student_name") %></span>
+                                                </div>
+                                            </td>
+                                            <td><%# Eval("counselor_name") %></td>
+                                            <td><%# FormatDate(Eval("session_date")) %> • <%# Eval("session_time") %></td>
+                                            <td><%# Eval("mode") %></td>
+                                            <td><%# Eval("agenda") %></td>
+                                            <td><span class='session-status <%# Convert.ToString(Eval("status")).ToLower() %>'><i class="fas fa-circle" style="font-size: 8px"></i><%# Eval("status") %></span></td>
+                                            <td style="white-space: nowrap;">
+                                                <div class="d-inline-flex align-items-center gap-1">
+                                                    <a class="action-btn" title="View Details" href='Counseling-Details.aspx?id=<%# Eval("id") %>'><i class="fas fa-eye"></i></a>
+                                                    <a class="action-btn" title="Assign Counselor" href='Assign_Counselor.aspx?type=counseling&id=<%# Eval("id") %>&return=list'><i class="fas fa-user-check"></i></a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </ItemTemplate>
+                                    <FooterTemplate>
+                                        <%# (rptSessionsTable.Items.Count == 0) ? "<tr><td colspan='8' class='text-center py-4 text-muted'>No counseling sessions found.</td></tr>" : "" %>
+                                    </FooterTemplate>
+                                </asp:Repeater>
                             </tbody>
                         </table>
                     </div>
@@ -678,4 +602,5 @@
             });
         });
     </script>
+    </form>
 </asp:Content>

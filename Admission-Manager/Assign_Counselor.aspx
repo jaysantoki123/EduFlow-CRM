@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Assign_Counselor.aspx.cs" Inherits="EduFlow.Admission_Manager.Assign_Counselor" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Assign_Counselor.aspx.cs" Inherits="EduFlow.Admission_Manager.Assign_Counselor" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="TitleContent" runat="server">
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="HeadContent" runat="server">
@@ -371,30 +371,34 @@
                 <div class="assign-container">
                     <!-- Back Button -->
                     <div class="mb-3">
-                        <a href="<%= ResolveUrl("~/Admission-Manager/Inquiry-Details.aspx") %>" class="btn btn-secondary btn-sm">
+                        <a href="<%= BackUrl %>" class="btn btn-secondary btn-sm">
                             <i class="fas fa-arrow-left"></i>
-                            Back to Details
+                            Back
                         </a>
                     </div>
 
-                    <!-- Inquiry Summary -->
+                    <!-- Target Summary -->
                     <div class="inquiry-summary">
                         <div class="summary-content">
-                            <div class="summary-avatar">RK</div>
+                            <div class="summary-avatar"><%= AvatarInitials %></div>
                             <div class="summary-details">
-                                <h2 class="summary-name">Assign Counselor to Rajesh Kumar</h2>
+                                <h2 class="summary-name"><%= PageHeading %>: <%= FullName %></h2>
                                 <div class="summary-meta">
                                     <div class="summary-meta-item">
                                         <i class="fas fa-hashtag"></i>
-                                        <span>INQ-2024-001</span>
+                                        <span>#<%= RecordNo %></span>
                                     </div>
                                     <div class="summary-meta-item">
-                                        <i class="fas fa-book"></i>
-                                        <span>B.Tech CSE</span>
+                                        <i class="fas fa-info-circle"></i>
+                                        <span><%= MetaLabel1 %></span>
                                     </div>
                                     <div class="summary-meta-item">
                                         <i class="fas fa-exclamation-circle"></i>
-                                        <span>High Priority</span>
+                                        <span><%= MetaLabel2 %></span>
+                                    </div>
+                                    <div class="summary-meta-item">
+                                        <i class="fas fa-user-tie"></i>
+                                        <span>Current: <%= CurrentCounselorName %></span>
                                     </div>
                                 </div>
                             </div>
@@ -402,192 +406,79 @@
                     </div>
 
                     <!-- Assignment Card -->
+                    <form id="form1" runat="server">
                     <div class="assign-card">
                         <div class="assign-header">
                             <h3 class="assign-title">Select Counselor</h3>
-                            <p class="assign-subtitle">Choose the best counselor based on availability and expertise</p>
+                            <p class="assign-subtitle">Choose a counselor based on active leads, counseling sessions, and pending follow-ups</p>
                         </div>
 
-                        <!-- Search Box -->
-                        <div class="search-box">
-                            <i class="fas fa-search"></i>
-                            <input type="text" placeholder="Search counselors by name or expertise..." id="counselorSearch">
-                        </div>
-
-                        <!-- Filter Tabs -->
-                        <div class="filter-tabs">
-                            <button class="filter-tab active" data-filter="all">All Counselors</button>
-                            <button class="filter-tab" data-filter="available">Available</button>
-                            <button class="filter-tab" data-filter="experienced">Most Experienced</button>
-                            <button class="filter-tab" data-filter="highest-rated">Highest Rated</button>
-                        </div>
+                        <asp:HiddenField ID="hfSelectedCounselorId" runat="server" ClientIDMode="Static" />
 
                         <!-- Counselor List -->
                         <div class="counselor-list" id="counselorList">
-                            <div class="counselor-card" data-counselor-id="1">
-                                <div class="counselor-header">
-                                    <div class="counselor-avatar">SP</div>
-                                    <div class="counselor-info">
-                                        <h4 class="counselor-name">Sarah Patel</h4>
-                                        <p class="counselor-role">Senior Counselor • 5 years experience</p>
-                                    </div>
-                                    <span class="counselor-availability">
-                                        <i class="fas fa-circle"></i> Available
-                                    </span>
-                                </div>
+                            <asp:Repeater ID="rptCounselors" runat="server">
+                                <ItemTemplate>
+                                    <div class='counselor-card <%# Convert.ToInt32(Eval("id")) == CurrentCounselorId ? "selected" : "" %>' data-counselor-id='<%# Eval("id") %>' onclick="selectCounselor(this, '<%# Eval("id") %>')">
+                                        <div class="counselor-header">
+                                            <div class="counselor-avatar"><%# GetInitials(Eval("name")) %></div>
+                                            <div class="counselor-info">
+                                                <h4 class="counselor-name"><%# Eval("name") %></h4>
+                                                <p class="counselor-role"><%# Eval("email") %> • <%# Eval("phone") %></p>
+                                            </div>
+                                            <span class="counselor-availability">
+                                                <i class="fas fa-circle"></i> Active
+                                            </span>
+                                        </div>
 
-                                <div class="counselor-tags">
-                                    <span class="counselor-tag">Engineering</span>
-                                    <span class="counselor-tag">Technology</span>
-                                    <span class="counselor-tag">Career Guidance</span>
-                                </div>
-
-                                <div class="counselor-stats">
-                                    <div class="stat-item">
-                                        <span class="stat-value">45</span>
-                                        <span class="stat-label">Conversions</span>
+                                        <div class="counselor-stats">
+                                            <div class="stat-item">
+                                                <span class="stat-value"><%# Eval("total_inquiries") %></span>
+                                                <span class="stat-label">Assigned Leads</span>
+                                            </div>
+                                            <div class="stat-item">
+                                                <span class="stat-value"><%# Eval("conversions") %></span>
+                                                <span class="stat-label">Conversions</span>
+                                            </div>
+                                            <div class="stat-item">
+                                                <span class="stat-value"><%# Eval("scheduled_counseling") %></span>
+                                                <span class="stat-label">Counseling Sessions</span>
+                                            </div>
+                                            <div class="stat-item">
+                                                <span class="stat-value"><%# Eval("pending_followups") %></span>
+                                                <span class="stat-label">Pending Follow-ups</span>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div class="stat-item">
-                                        <span class="stat-value">72%</span>
-                                        <span class="stat-label">Success Rate</span>
-                                    </div>
-                                    <div class="stat-item">
-                                        <span class="stat-value">18</span>
-                                        <span class="stat-label">Active Leads</span>
-                                    </div>
-                                    <div class="stat-item">
-                                        <span class="stat-value">4.8</span>
-                                        <span class="stat-label">Rating</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="counselor-card" data-counselor-id="2">
-                                <div class="counselor-header">
-                                    <div class="counselor-avatar">RG</div>
-                                    <div class="counselor-info">
-                                        <h4 class="counselor-name">Rahul Gupta</h4>
-                                        <p class="counselor-role">Counselor • 3 years experience</p>
-                                    </div>
-                                    <span class="counselor-availability">
-                                        <i class="fas fa-circle"></i> Available
-                                    </span>
-                                </div>
-
-                                <div class="counselor-tags">
-                                    <span class="counselor-tag">Business</span>
-                                    <span class="counselor-tag">Management</span>
-                                    <span class="counselor-tag">MBA</span>
-                                </div>
-
-                                <div class="counselor-stats">
-                                    <div class="stat-item">
-                                        <span class="stat-value">38</span>
-                                        <span class="stat-label">Conversions</span>
-                                    </div>
-                                    <div class="stat-item">
-                                        <span class="stat-value">68%</span>
-                                        <span class="stat-label">Success Rate</span>
-                                    </div>
-                                    <div class="stat-item">
-                                        <span class="stat-value">22</span>
-                                        <span class="stat-label">Active Leads</span>
-                                    </div>
-                                    <div class="stat-item">
-                                        <span class="stat-value">4.6</span>
-                                        <span class="stat-label">Rating</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="counselor-card" data-counselor-id="3">
-                                <div class="counselor-header">
-                                    <div class="counselor-avatar">MP</div>
-                                    <div class="counselor-info">
-                                        <h4 class="counselor-name">Meera Patil</h4>
-                                        <p class="counselor-role">Senior Counselor • 4 years experience</p>
-                                    </div>
-                                    <span class="counselor-availability busy">
-                                        <i class="fas fa-circle"></i> Busy
-                                    </span>
-                                </div>
-
-                                <div class="counselor-tags">
-                                    <span class="counselor-tag">Science</span>
-                                    <span class="counselor-tag">Research</span>
-                                    <span class="counselor-tag">Scholarships</span>
-                                </div>
-
-                                <div class="counselor-stats">
-                                    <div class="stat-item">
-                                        <span class="stat-value">32</span>
-                                        <span class="stat-label">Conversions</span>
-                                    </div>
-                                    <div class="stat-item">
-                                        <span class="stat-value">70%</span>
-                                        <span class="stat-label">Success Rate</span>
-                                    </div>
-                                    <div class="stat-item">
-                                        <span class="stat-value">28</span>
-                                        <span class="stat-label">Active Leads</span>
-                                    </div>
-                                    <div class="stat-item">
-                                        <span class="stat-value">4.7</span>
-                                        <span class="stat-label">Rating</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="counselor-card" data-counselor-id="4">
-                                <div class="counselor-header">
-                                    <div class="counselor-avatar">VK</div>
-                                    <div class="counselor-info">
-                                        <h4 class="counselor-name">Vikram Kumar</h4>
-                                        <p class="counselor-role">Counselor • 2 years experience</p>
-                                    </div>
-                                    <span class="counselor-availability">
-                                        <i class="fas fa-circle"></i> Available
-                                    </span>
-                                </div>
-
-                                <div class="counselor-tags">
-                                    <span class="counselor-tag">Arts</span>
-                                    <span class="counselor-tag">Humanities</span>
-                                    <span class="counselor-tag">Design</span>
-                                </div>
-
-                                <div class="counselor-stats">
-                                    <div class="stat-item">
-                                        <span class="stat-value">28</span>
-                                        <span class="stat-label">Conversions</span>
-                                    </div>
-                                    <div class="stat-item">
-                                        <span class="stat-value">65%</span>
-                                        <span class="stat-label">Success Rate</span>
-                                    </div>
-                                    <div class="stat-item">
-                                        <span class="stat-value">15</span>
-                                        <span class="stat-label">Active Leads</span>
-                                    </div>
-                                    <div class="stat-item">
-                                        <span class="stat-value">4.5</span>
-                                        <span class="stat-label">Rating</span>
-                                    </div>
-                                </div>
-                            </div>
+                                </ItemTemplate>
+                            </asp:Repeater>
                         </div>
 
                         <!-- Actions -->
                         <div class="assign-actions">
-                            <a href="<%= ResolveUrl("~/Admission-Manager/Inquiry-Details.aspx") %>" class="btn btn-secondary">
+                            <a href="<%= BackUrl %>" class="btn btn-secondary">
                                 <i class="fas fa-times"></i> Cancel
                             </a>
-                            <button class="btn btn-primary" id="assignButton" disabled>
-                                <i class="fas fa-check"></i> Assign Counselor
-                            </button>
+                            <asp:Button ID="btnAssign" runat="server" CssClass="btn btn-primary" Text="Assign Counselor" OnClick="btnAssign_Click" />
                         </div>
                     </div>
+                    </form>
                 </div>
             </div>
         </main>
+
+        <script>
+            function selectCounselor(cardElem, id) {
+                document.querySelectorAll('.counselor-card').forEach(function (c) {
+                    c.classList.remove('selected');
+                });
+                if (cardElem && cardElem.classList) {
+                    cardElem.classList.add('selected');
+                }
+                var hf = document.getElementById('hfSelectedCounselorId');
+                if (hf) {
+                    hf['value'] = id;
+                }
+            }
+        </script>
 </asp:Content>
