@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Web;
 using System.Web.UI;
@@ -20,13 +21,12 @@ public static class AdminDatabase
                 ConfigurationManager.ConnectionStrings["EduCRMConnection"]
                 ?? ConfigurationManager.ConnectionStrings["EduFlowDB"];
 
-            if (settings == null || string.IsNullOrWhiteSpace(settings.ConnectionString))
+            if (settings != null && !string.IsNullOrWhiteSpace(settings.ConnectionString))
             {
-                throw new InvalidOperationException(
-                    "Database connection string 'EduCRMConnection' was not found in Web.config.");
+                return settings.ConnectionString;
             }
 
-            return settings.ConnectionString;
+            return "Server=localhost;Port=3306;Database=educrm;Uid=root;Pwd=;SslMode=Disabled;";
         }
     }
 
@@ -274,18 +274,241 @@ namespace EduFlow.Admin.Backend
         public DataTable GetRolesWithUserCounts()
         {
             return ExecuteDataTable(@"
-                SELECT r.id, r.role_name, COUNT(u.id) AS user_count
+                SELECT r.id, r.role_name,
+                       COALESCE(r.description, '') AS description,
+                       COALESCE(r.color, 'primary') AS color,
+                       COALESCE(r.is_system, 0) AS is_system,
+                       COUNT(DISTINCT u.id) AS user_count,
+                       COUNT(DISTINCT rp.permission_code) AS permission_count
                 FROM roles r
                 LEFT JOIN users u ON r.id = u.role_id
-                GROUP BY r.id, r.role_name
+                LEFT JOIN role_permissions rp ON r.id = rp.role_id
+                GROUP BY r.id, r.role_name, r.description, r.color, r.is_system
                 ORDER BY r.id ASC");
         }
 
         public int CreateRole(string roleName)
         {
-            return ExecuteNonQuery(
-                "INSERT INTO roles (role_name) VALUES (@roleName)",
-                new MySqlParameter("@roleName", roleName));
+            return CreateRole(roleName, null, "primary", null);
+        }
+
+        public int CreateRole(string roleName, string description, string color, List<string> permissions = null)
+        {
+            using (var conn = AdminDatabase.GetConnection())
+            {
+                conn.Open();
+                using (var cmd = new MySqlCommand(
+                    "INSERT INTO roles (role_name, description, color, is_system) VALUES (@name, @desc, @color, 0); SELECT LAST_INSERT_ID();", conn))
+                {
+                    cmd.Parameters.AddWithValue("@name", roleName.Trim());
+                    cmd.Parameters.AddWithValue("@desc", string.IsNullOrWhiteSpace(description) ? (object)DBNull.Value : description.Trim());
+                    cmd.Parameters.AddWithValue("@color", string.IsNullOrWhiteSpace(color) ? "primary" : color.Trim());
+                    int roleId = Convert.ToInt32(cmd.ExecuteScalar());
+
+                    if (permissions != null && permissions.Count > 0)
+                    {
+                        SaveRolePermissions(roleId, permissions, conn);
+                    }
+                    return roleId;
+                }
+            }
+        }
+
+        public bool UpdateRole(int roleId, string roleName, string description, string color, List<string> permissions = null)
+        {
+            using (var conn = AdminDatabase.GetConnection())
+            {
+                conn.Open();
+                using (var cmd = new MySqlCommand(
+                    "UPDATE roles SET role_name = @name, description = @desc, color = @color WHERE id = @id", conn))
+                {
+                    cmd.Parameters.AddWithValue("@name", roleName.Trim());
+                    cmd.Parameters.AddWithValue("@desc", string.IsNullOrWhiteSpace(description) ? (object)DBNull.Value : description.Trim());
+                    cmd.Parameters.AddWithValue("@color", string.IsNullOrWhiteSpace(color) ? "primary" : color.Trim());
+                    cmd.Parameters.AddWithValue("@id", roleId);
+                    int rows = cmd.ExecuteNonQuery();
+
+                    if (permissions != null)
+                    {
+                        SaveRolePermissions(roleId, permissions, conn);
+                    }
+                    return rows > 0;
+                }
+            }
+        }
+
+        public bool DeleteRole(int roleId, out string errorMessage)
+        {
+            errorMessage = null;
+            if (roleId == 1)
+            {
+                errorMessage = "Cannot delete the Super Admin role.";
+                return false;
+            }
+
+            using (var conn = AdminDatabase.GetConnection())
+            {
+                conn.Open();
+
+                // Check if any users have this role
+                using (var checkCmd = new MySqlCommand("SELECT COUNT(*) FROM users WHERE role_id = @id", conn))
+                {
+                    checkCmd.Parameters.AddWithValue("@id", roleId);
+                    int userCount = Convert.ToInt32(checkCmd.ExecuteScalar());
+                    if (userCount > 0)
+                    {
+                        errorMessage = string.Format("Cannot delete this role because {0} user(s) are currently assigned to it. Please reassign those users to another role first.", userCount);
+                        return false;
+                    }
+                }
+
+                // Delete role_permissions first (or cascade)
+                using (var delPerms = new MySqlCommand("DELETE FROM role_permissions WHERE role_id = @id", conn))
+                {
+                    delPerms.Parameters.AddWithValue("@id", roleId);
+                    delPerms.ExecuteNonQuery();
+                }
+
+                // Delete the role
+                using (var delRole = new MySqlCommand("DELETE FROM roles WHERE id = @id", conn))
+                {
+                    delRole.Parameters.AddWithValue("@id", roleId);
+                    int rows = delRole.ExecuteNonQuery();
+                    return rows > 0;
+                }
+            }
+        }
+
+        public List<string> GetRolePermissions(int roleId)
+        {
+            List<string> list = new List<string>();
+            using (var conn = AdminDatabase.GetConnection())
+            {
+                conn.Open();
+                using (var cmd = new MySqlCommand("SELECT permission_code FROM role_permissions WHERE role_id = @id", conn))
+                {
+                    cmd.Parameters.AddWithValue("@id", roleId);
+                    using (var r = cmd.ExecuteReader())
+                    {
+                        while (r.Read())
+                        {
+                            list.Add(r["permission_code"].ToString().ToLowerInvariant());
+                        }
+                    }
+                }
+            }
+            return list;
+        }
+
+        public Dictionary<int, List<string>> GetAllRolePermissions()
+        {
+            var dict = new Dictionary<int, List<string>>();
+            using (var conn = AdminDatabase.GetConnection())
+            {
+                conn.Open();
+                using (var cmd = new MySqlCommand("SELECT role_id, permission_code FROM role_permissions", conn))
+                {
+                    using (var r = cmd.ExecuteReader())
+                    {
+                        while (r.Read())
+                        {
+                            int rId = Convert.ToInt32(r["role_id"]);
+                            string code = r["permission_code"].ToString().ToLowerInvariant();
+                            if (!dict.ContainsKey(rId)) dict[rId] = new List<string>();
+                            dict[rId].Add(code);
+                        }
+                    }
+                }
+            }
+            return dict;
+        }
+
+        public void SaveRolePermissions(int roleId, List<string> permissions, MySqlConnection conn = null)
+        {
+            bool shouldClose = false;
+            if (conn == null)
+            {
+                conn = AdminDatabase.GetConnection();
+                conn.Open();
+                shouldClose = true;
+            }
+
+            try
+            {
+                using (var delCmd = new MySqlCommand("DELETE FROM role_permissions WHERE role_id = @id", conn))
+                {
+                    delCmd.Parameters.AddWithValue("@id", roleId);
+                    delCmd.ExecuteNonQuery();
+                }
+
+                if (permissions != null && permissions.Count > 0)
+                {
+                    foreach (var perm in permissions.Distinct())
+                    {
+                        if (string.IsNullOrWhiteSpace(perm)) continue;
+                        using (var insCmd = new MySqlCommand(
+                            "INSERT IGNORE INTO role_permissions (role_id, permission_code) VALUES (@id, @code)", conn))
+                        {
+                            insCmd.Parameters.AddWithValue("@id", roleId);
+                            insCmd.Parameters.AddWithValue("@code", perm.Trim().ToLowerInvariant());
+                            insCmd.ExecuteNonQuery();
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                if (shouldClose && conn != null)
+                {
+                    conn.Close();
+                }
+            }
+        }
+
+        public void SaveMatrixPermissions(Dictionary<int, List<string>> matrixData)
+        {
+            using (var conn = AdminDatabase.GetConnection())
+            {
+                conn.Open();
+                using (var trans = conn.BeginTransaction())
+                {
+                    try
+                    {
+                        foreach (var kvp in matrixData)
+                        {
+                            int roleId = kvp.Key;
+                            if (roleId == 1) continue; // Super Admin always keeps full permissions
+
+                            using (var delCmd = new MySqlCommand("DELETE FROM role_permissions WHERE role_id = @id", conn, trans))
+                            {
+                                delCmd.Parameters.AddWithValue("@id", roleId);
+                                delCmd.ExecuteNonQuery();
+                            }
+
+                            if (kvp.Value != null)
+                            {
+                                foreach (var code in kvp.Value.Distinct())
+                                {
+                                    if (string.IsNullOrWhiteSpace(code)) continue;
+                                    using (var insCmd = new MySqlCommand(
+                                        "INSERT INTO role_permissions (role_id, permission_code) VALUES (@id, @code)", conn, trans))
+                                    {
+                                        insCmd.Parameters.AddWithValue("@id", roleId);
+                                        insCmd.Parameters.AddWithValue("@code", code.Trim().ToLowerInvariant());
+                                        insCmd.ExecuteNonQuery();
+                                    }
+                                }
+                            }
+                        }
+                        trans.Commit();
+                    }
+                    catch
+                    {
+                        trans.Rollback();
+                        throw;
+                    }
+                }
+            }
         }
     }
 
@@ -632,6 +855,13 @@ namespace EduFlow.Admin.Backend
 
         public int DeleteInquiry(int id)
         {
+            try { ExecuteNonQuery("DELETE FROM notes WHERE inquiry_id = @id", new MySqlParameter("@id", id)); } catch { }
+            try { ExecuteNonQuery("DELETE FROM followups WHERE inquiry_id = @id", new MySqlParameter("@id", id)); } catch { }
+            try { ExecuteNonQuery("DELETE FROM counseling_sessions WHERE inquiry_id = @id", new MySqlParameter("@id", id)); } catch { }
+            try { ExecuteNonQuery("DELETE FROM documents WHERE application_id IN (SELECT id FROM applications WHERE inquiry_id = @id)", new MySqlParameter("@id", id)); } catch { }
+            try { ExecuteNonQuery("DELETE FROM application_documents WHERE application_id IN (SELECT id FROM applications WHERE inquiry_id = @id)", new MySqlParameter("@id", id)); } catch { }
+            try { ExecuteNonQuery("UPDATE students SET application_id = NULL WHERE application_id IN (SELECT id FROM applications WHERE inquiry_id = @id)", new MySqlParameter("@id", id)); } catch { }
+            try { ExecuteNonQuery("DELETE FROM applications WHERE inquiry_id = @id", new MySqlParameter("@id", id)); } catch { }
             return ExecuteNonQuery("DELETE FROM inquiries WHERE id = @id", new MySqlParameter("@id", id));
         }
 
@@ -641,6 +871,14 @@ namespace EduFlow.Admin.Backend
         public int InsertCounselingSession(string sessionNo, int? inquiryId, int counselorId, DateTime sessionDate,
             string sessionTime, string mode, string agenda, string status)
         {
+            string safeMode = mode;
+            if (string.IsNullOrWhiteSpace(safeMode) || safeMode.Equals("offline", StringComparison.OrdinalIgnoreCase) || safeMode.Equals("In-Person", StringComparison.OrdinalIgnoreCase))
+                safeMode = "In Person";
+            else if (safeMode.Equals("online", StringComparison.OrdinalIgnoreCase))
+                safeMode = "Online";
+            else if (safeMode.Equals("phone", StringComparison.OrdinalIgnoreCase))
+                safeMode = "Phone";
+
             return ExecuteNonQuery(@"
                 INSERT INTO counseling_sessions (session_no, inquiry_id, counselor_id, session_date, session_time, mode, agenda, status)
                 VALUES (@no, @inqId, @cId, @sDate, @sTime, @mode, @agenda, @status)",
@@ -649,7 +887,7 @@ namespace EduFlow.Admin.Backend
                 new MySqlParameter("@cId", counselorId),
                 new MySqlParameter("@sDate", sessionDate.ToString("yyyy-MM-dd")),
                 new MySqlParameter("@sTime", string.IsNullOrWhiteSpace(sessionTime) ? (object)DBNull.Value : sessionTime),
-                new MySqlParameter("@mode", mode),
+                new MySqlParameter("@mode", safeMode),
                 new MySqlParameter("@agenda", string.IsNullOrWhiteSpace(agenda) ? (object)DBNull.Value : agenda),
                 new MySqlParameter("@status", status));
         }
@@ -794,6 +1032,15 @@ namespace EduFlow.Admin.Backend
     /// </summary>
     public class AdminBasePage : Page
     {
+        protected void EnsureAdmin()
+        {
+            if (Session["UserId"] == null)
+            {
+                Response.Redirect("~/Authentication/Login.aspx");
+                return;
+            }
+        }
+
         protected void ShowAlert(string message)
         {
             string safe = HttpUtility.JavaScriptStringEncode(message ?? string.Empty);
