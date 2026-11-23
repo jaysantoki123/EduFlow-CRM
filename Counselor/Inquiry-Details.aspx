@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Counselor/Site1.Master" AutoEventWireup="true" CodeBehind="Inquiry-Details.aspx.cs" Inherits="EduFlow.Counselor.Inquiry_Details" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Counselor/Site1.Master" AutoEventWireup="true" CodeBehind="Inquiry-Details.aspx.cs" Inherits="EduFlow.Counselor.Inquiry_Details" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="TitleContent" runat="server">
     Inquiry Details - EduFlow
@@ -372,11 +372,12 @@
             </div>
         </header>
 
+        <form id="form1" runat="server">
         <div class="content-area">
             <!-- Back Button -->
             <div class="mb-3">
-                <a href="<%= ResolveUrl("~/Admission-Manager/Inquiry_List.aspx") %>" class="btn btn-secondary btn-sm">
-                    <i class="fas fa-arrow-left me-1"></i>Back to Inquiries
+                <a href="<%= ResolveUrl("~/Counselor/Assign-inquiries.aspx") %>" class="btn btn-secondary btn-sm">
+                    <i class="fas fa-arrow-left me-1"></i>Back to Assigned Inquiries
                 </a>
             </div>
 
@@ -384,41 +385,41 @@
             <div class="details-header">
                 <div class="details-header-top">
                     <div class="inquiry-id-badge">
-                        <i class="fas fa-hashtag"></i>INQ-2024-001
+                        <i class="fas fa-hashtag"></i><asp:Literal ID="litInquiryNo" runat="server" Text="INQ-000" />
                     </div>
                     <div class="header-actions">
                     </div>
                 </div>
 
                 <div class="student-profile">
-                    <div class="student-avatar-large">RK</div>
+                    <div class="student-avatar-large"><asp:Literal ID="litAvatar" runat="server" Text="ST" /></div>
                     <div class="student-info-header">
-                        <h1 class="student-name-large">Rajesh Kumar</h1>
+                        <h1 class="student-name-large"><asp:Literal ID="litFullName" runat="server" Text="Student Name" /></h1>
                         <div class="student-meta">
                             <div class="meta-item-header">
                                 <i class="fas fa-envelope"></i>
-                                <span>rajesh.kumar@email.com</span>
+                                <span><asp:Literal ID="litEmail" runat="server" /></span>
                             </div>
                             <div class="meta-item-header">
                                 <i class="fas fa-phone"></i>
-                                <span>+91 98765 43210</span>
+                                <span><asp:Literal ID="litPhone" runat="server" /></span>
                             </div>
                             <div class="meta-item-header">
                                 <i class="fas fa-calendar"></i>
-                                <span>Created: Dec 15, 2024</span>
+                                <span>Created: <asp:Literal ID="litCreatedDate" runat="server" /></span>
                             </div>
                         </div>
                     </div>
                     <div>
                         <span class="status-badge-large">
                             <i class="fas fa-circle text-success"></i>
-                            New Inquiry
+                            <asp:Literal ID="litStatusBadge" runat="server" Text="New" />
                         </span>
                     </div>
                 </div>
             </div>
 
-            <!-- Quick Actions Card (6 Interactive Cards) -->
+            <!-- Quick Actions Card -->
             <div class="info-section">
                 <div class="section-header">
                     <div class="section-title-icon">
@@ -433,31 +434,26 @@
                 </div>
 
                 <div class="quick-actions-grid">
-
-                    <a class="quick-action-card warning" href="<%= ResolveUrl("~/Admission-Manager/Assign_Counselor.aspx") %>">
+                    <a class="quick-action-card warning" href='<%= ResolveUrl("~/Counselor/Counseling.aspx?inquiry_id=" + CurrentInquiryId) %>'>
                         <div class="quick-action-icon">
                             <i class="fas fa-user-tie"></i>
                         </div>
-                        <span class="quick-action-title">Assign Counselor</span>
+                        <span class="quick-action-title">Counseling Session</span>
                     </a>
 
-                    <!-- 4. Schedule Counseling -->
-                    <a class="quick-action-card warning" href="<%= ResolveUrl("~/Admission-Manager/Schedule_Counseling.aspx") %>">
-                        <div class="quick-action-icon">
-                            <i class="fas fa-user-tie"></i>
-                        </div>
-                        <span class="quick-action-title">Schedule Counseling</span>
-                    </a>
-
-                    <!-- 5. Add Follow-up -->
-                    <a class="quick-action-card primary" href="<%= ResolveUrl("~/Admission-Manager/Add_Followup.aspx") %>">
+                    <a class="quick-action-card primary" href='<%= ResolveUrl("~/Counselor/Followups.aspx?inquiry_id=" + CurrentInquiryId) %>'>
                         <div class="quick-action-icon">
                             <i class="fas fa-clock"></i>
                         </div>
-                        <p class="quick-action-title">Add Follow-up</p>
+                        <p class="quick-action-title">Schedule Follow-up</p>
                     </a>
 
-
+                    <asp:HyperLink ID="lnkConvertOrViewApp" runat="server" CssClass="quick-action-card success">
+                        <div class="quick-action-icon">
+                            <i class="fas fa-file-signature"></i>
+                        </div>
+                        <p class="quick-action-title"><asp:Literal ID="litConvertActionText" runat="server" Text="Convert to Application" /></p>
+                    </asp:HyperLink>
                 </div>
             </div>
 
@@ -481,31 +477,31 @@
                         <div class="info-grid">
                             <div class="info-item">
                                 <span class="info-label">Full Name</span>
-                                <span class="info-value">Rajesh Kumar</span>
+                                <span class="info-value"><asp:Literal ID="litInfoFullName" runat="server" /></span>
                             </div>
                             <div class="info-item">
                                 <span class="info-label">Date of Birth</span>
-                                <span class="info-value">May 15, 2000</span>
+                                <span class="info-value"><asp:Literal ID="litDob" runat="server" /></span>
                             </div>
                             <div class="info-item">
                                 <span class="info-label">Gender</span>
-                                <span class="info-value">Male</span>
+                                <span class="info-value"><asp:Literal ID="litGender" runat="server" /></span>
                             </div>
                             <div class="info-item">
-                                <span class="info-label">Nationality</span>
-                                <span class="info-value">Indian</span>
+                                <span class="info-label">City</span>
+                                <span class="info-value"><asp:Literal ID="litCity" runat="server" /></span>
                             </div>
                             <div class="info-item">
                                 <span class="info-label">Email Address</span>
-                                <span class="info-value highlighted">rajesh.kumar@email.com</span>
+                                <span class="info-value highlighted"><asp:Literal ID="litInfoEmail" runat="server" /></span>
                             </div>
                             <div class="info-item">
                                 <span class="info-label">Phone Number</span>
-                                <span class="info-value highlighted">+91 98765 43210</span>
+                                <span class="info-value highlighted"><asp:Literal ID="litInfoPhone" runat="server" /></span>
                             </div>
                             <div class="info-item" style="grid-column: 1 / -1;">
                                 <span class="info-label">Address</span>
-                                <span class="info-value">123 Main Street, Sector 5, Mumbai, Maharashtra - 400001</span>
+                                <span class="info-value"><asp:Literal ID="litAddress" runat="server" /></span>
                             </div>
                         </div>
                     </div>
@@ -518,8 +514,8 @@
                                     <i class="fas fa-graduation-cap"></i>
                                 </div>
                                 <div class="section-title-text">
-                                    <h3>Academic Details</h3>
-                                    <p>Educational background</p>
+                                    <h3>Academic &amp; Inquiry Details</h3>
+                                    <p>Educational background and course interest</p>
                                 </div>
                             </div>
                         </div>
@@ -527,57 +523,61 @@
                         <div class="info-grid">
                             <div class="info-item">
                                 <span class="info-label">Highest Qualification</span>
-                                <span class="info-value">12th Standard</span>
-                            </div>
-                            <div class="info-item">
-                                <span class="info-label">Percentage/CGPA</span>
-                                <span class="info-value highlighted">85%</span>
+                                <span class="info-value"><asp:Literal ID="litQualification" runat="server" /></span>
                             </div>
                             <div class="info-item">
                                 <span class="info-label">Last Institution</span>
-                                <span class="info-value">ABC Higher Secondary School</span>
+                                <span class="info-value"><asp:Literal ID="litInstitution" runat="server" /></span>
                             </div>
                             <div class="info-item">
-                                <span class="info-label">Year of Passing</span>
-                                <span class="info-value">2023</span>
+                                <span class="info-label">Course Interested</span>
+                                <span class="info-value highlighted"><asp:Literal ID="litCourseName" runat="server" /></span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Inquiry Source</span>
+                                <span class="info-value"><asp:Literal ID="litSource" runat="server" /></span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Inquiry Information -->
+                    <!-- Update Status & Notes -->
                     <div class="info-section">
                         <div class="section-header">
                             <div class="section-title-icon">
                                 <div class="section-icon-circle">
-                                    <i class="fas fa-clipboard-list"></i>
+                                    <i class="fas fa-edit"></i>
                                 </div>
                                 <div class="section-title-text">
-                                    <h3>Inquiry Information</h3>
-                                    <p>Course interest and inquiry details</p>
+                                    <h3>Update Inquiry Progress</h3>
+                                    <p>Update status, priority, and counseling notes</p>
                                 </div>
                             </div>
                         </div>
-
-                        <div class="info-grid">
-                            <div class="info-item">
-                                <span class="info-label">Course Interested</span>
-                                <span class="info-value highlighted">B.Tech Computer Science</span>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="info-label">Status</label>
+                                <asp:DropDownList ID="ddlStatus" runat="server" CssClass="form-select mt-1">
+                                    <asp:ListItem Value="New">New</asp:ListItem>
+                                    <asp:ListItem Value="Contacted">Contacted</asp:ListItem>
+                                    <asp:ListItem Value="Qualified">Qualified</asp:ListItem>
+                                    <asp:ListItem Value="Converted">Converted</asp:ListItem>
+                                    <asp:ListItem Value="Lost">Lost</asp:ListItem>
+                                </asp:DropDownList>
                             </div>
-                            <div class="info-item">
-                                <span class="info-label">Inquiry Source</span>
-                                <span class="info-value">Website</span>
+                            <div class="col-md-6">
+                                <label class="info-label">Priority</label>
+                                <asp:DropDownList ID="ddlPriority" runat="server" CssClass="form-select mt-1">
+                                    <asp:ListItem Value="High">High</asp:ListItem>
+                                    <asp:ListItem Value="Medium">Medium</asp:ListItem>
+                                    <asp:ListItem Value="Low">Low</asp:ListItem>
+                                </asp:DropDownList>
                             </div>
-                            <div class="info-item">
-                                <span class="info-label">Priority</span>
-                                <span class="info-value">
-                                    <span style="color: var(--danger); font-weight: 600;">
-                                        <i class="fas fa-circle" style="font-size: 8px;"></i>High
-                                    </span>
-                                </span>
+                            <div class="col-12">
+                                <label class="info-label">Counselor Notes</label>
+                                <asp:TextBox ID="txtNotes" runat="server" TextMode="MultiLine" Rows="3" CssClass="form-control mt-1" placeholder="Enter discussion summary or notes..." />
                             </div>
-                            <div class="info-item">
-                                <span class="info-label">Preferred Mode</span>
-                                <span class="info-value">Full Time (On-Campus)</span>
+                            <div class="col-12">
+                                <asp:Button ID="btnUpdateInquiry" runat="server" CssClass="btn btn-primary" Text="Save Inquiry Progress" OnClick="btnUpdateInquiry_Click" />
                             </div>
                         </div>
                     </div>
@@ -602,10 +602,10 @@
                         <div class="info-item mb-3">
                             <span class="info-label">Counselor</span>
                             <div class="d-flex align-items-center gap-2 mt-2">
-                                <div class="timeline-user-avatar" style="width: 36px; height: 36px; font-size: 14px;">SP</div>
+                                <div class="timeline-user-avatar" style="width: 36px; height: 36px; font-size: 14px;"><asp:Literal ID="litCounselorAvatar" runat="server" Text="C" /></div>
                                 <div>
-                                    <p style="margin: 0; font-weight: 600; font-size: 14px;">Sarah Patel</p>
-                                    <p style="margin: 0; font-size: 12px; color: var(--on-surface-variant);">Senior Counselor</p>
+                                    <p style="margin: 0; font-weight: 600; font-size: 14px;"><asp:Literal ID="litCounselorName" runat="server" /></p>
+                                    <p style="margin: 0; font-size: 12px; color: var(--on-surface-variant);">Admission Counselor</p>
                                 </div>
                             </div>
                         </div>
@@ -615,182 +615,18 @@
                             <div class="mt-2" style="display: flex; flex-direction: column; gap: 8px;">
                                 <div style="display: flex; align-items: center; gap: 8px; font-size: 13px;">
                                     <i class="fas fa-envelope" style="color: var(--primary);"></i>
-                                    <span>sarah.patel@institution.edu</span>
+                                    <span><asp:Literal ID="litCounselorEmail" runat="server" /></span>
                                 </div>
                                 <div style="display: flex; align-items: center; gap: 8px; font-size: 13px;">
                                     <i class="fas fa-phone" style="color: var(--primary);"></i>
-                                    <span>+91 98765 00001</span>
+                                    <span><asp:Literal ID="litCounselorPhone" runat="server" /></span>
                                 </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Follow-up Info -->
-                    <div class="info-section">
-                        <div class="section-header">
-                            <div class="section-title-icon">
-                                <div class="section-icon-circle">
-                                    <i class="fas fa-clock"></i>
-                                </div>
-                                <div class="section-title-text">
-                                    <h3>Next Follow-up</h3>
-                                    <p>Scheduled activity</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="info-item mb-3">
-                            <span class="info-label">Date & Time</span>
-                            <span class="info-value highlighted">Dec 20, 2024 at 10:00 AM</span>
-                        </div>
-
-                        <div class="info-item mb-3">
-                            <span class="info-label">Type</span>
-                            <span class="badge bg-primary text-white">Phone Call</span>
-                        </div>
-
-                        <div class="info-item">
-                            <span class="info-label">Notes</span>
-                            <span class="info-value">Discuss course curriculum and fee structure</span>
-                        </div>
-                        <!-- Vertical Activity Timeline -->
-                        <div class="info-section">
-                            <div class="section-header">
-                                <div class="section-title-icon">
-                                    <div class="section-icon-circle">
-                                        <i class="fas fa-stream"></i>
-                                    </div>
-                                    <div class="section-title-text">
-                                        <h3>Activity Timeline</h3>
-                                        <p>Student milestone progression</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="v-timeline">
-                                <div class="v-timeline-item">
-                                    <div class="v-timeline-badge bg-primary text-white"><i class="fas fa-file-alt"></i></div>
-                                    <div class="v-timeline-content">
-                                        <div class="d-flex justify-content-between align-items-center mb-1">
-                                            <h6 class="fw-bold mb-0" style="font-size: 13px;">Inquiry Created</h6>
-                                            <span class="badge bg-light text-dark border">Dec 1</span>
-                                        </div>
-                                        <p class="text-muted fs-7 mb-0">Web inquiry received for B.Tech CSE</p>
-                                    </div>
-                                </div>
-                                <div class="v-timeline-arrow"><i class="fas fa-arrow-down"></i></div>
-
-                                <div class="v-timeline-item">
-                                    <div class="v-timeline-badge bg-info text-white"><i class="fas fa-user-check"></i></div>
-                                    <div class="v-timeline-content">
-                                        <div class="d-flex justify-content-between align-items-center mb-1">
-                                            <h6 class="fw-bold mb-0" style="font-size: 13px;">Assigned to Sarah</h6>
-                                            <span class="badge bg-light text-dark border">Dec 2</span>
-                                        </div>
-                                        <p class="text-muted fs-7 mb-0">Assigned to Counselor Sarah Patel</p>
-                                    </div>
-                                </div>
-                                <div class="v-timeline-arrow"><i class="fas fa-arrow-down"></i></div>
-
-                                <div class="v-timeline-item">
-                                    <div class="v-timeline-badge bg-warning text-dark"><i class="fas fa-user-tie"></i></div>
-                                    <div class="v-timeline-content">
-                                        <div class="d-flex justify-content-between align-items-center mb-1">
-                                            <h6 class="fw-bold mb-0" style="font-size: 13px;">Counseling Completed</h6>
-                                            <span class="badge bg-light text-dark border">Dec 3</span>
-                                        </div>
-                                        <p class="text-muted fs-7 mb-0">1-on-1 counseling completed</p>
-                                    </div>
-                                </div>
-                                <div class="v-timeline-arrow"><i class="fas fa-arrow-down"></i></div>
-
-                                <div class="v-timeline-item">
-                                    <div class="v-timeline-badge bg-primary text-white"><i class="fas fa-phone-alt"></i></div>
-                                    <div class="v-timeline-content">
-                                        <div class="d-flex justify-content-between align-items-center mb-1">
-                                            <h6 class="fw-bold mb-0" style="font-size: 13px;">Follow-up Done</h6>
-                                            <span class="badge bg-light text-dark border">Dec 5</span>
-                                        </div>
-                                        <p class="text-muted fs-7 mb-0">Fee structure & scholarship call done</p>
-                                    </div>
-                                </div>
-                                <div class="v-timeline-arrow"><i class="fas fa-arrow-down"></i></div>
-
-                                <div class="v-timeline-item">
-                                    <div class="v-timeline-badge text-white" style="background: #8b5cf6;"><i class="fas fa-paper-plane"></i></div>
-                                    <div class="v-timeline-content">
-                                        <div class="d-flex justify-content-between align-items-center mb-1">
-                                            <h6 class="fw-bold mb-0" style="font-size: 13px;">Application Submitted</h6>
-                                            <span class="badge bg-light text-dark border">Dec 7</span>
-                                        </div>
-                                        <p class="text-muted fs-7 mb-0">Application form & token fee submitted</p>
-                                    </div>
-                                </div>
-                                <div class="v-timeline-arrow"><i class="fas fa-arrow-down"></i></div>
-
-                                <div class="v-timeline-item">
-                                    <div class="v-timeline-badge bg-secondary text-white"><i class="fas fa-check-double"></i></div>
-                                    <div class="v-timeline-content">
-                                        <div class="d-flex justify-content-between align-items-center mb-1">
-                                            <h6 class="fw-bold mb-0" style="font-size: 13px;">Documents Verified</h6>
-                                            <span class="badge bg-light text-dark border">Dec 9</span>
-                                        </div>
-                                        <p class="text-muted fs-7 mb-0">12th marksheet & ID proof verified</p>
-                                    </div>
-                                </div>
-                                <div class="v-timeline-arrow"><i class="fas fa-arrow-down"></i></div>
-
-                                <div class="v-timeline-item">
-                                    <div class="v-timeline-badge bg-success text-white"><i class="fas fa-graduation-cap"></i></div>
-                                    <div class="v-timeline-content">
-                                        <div class="d-flex justify-content-between align-items-center mb-1">
-                                            <h6 class="fw-bold mb-0" style="font-size: 13px;">Admission Approved</h6>
-                                            <span class="badge bg-success text-white">Dec 10</span>
-                                        </div>
-                                        <p class="text-muted fs-7 mb-0">Admission approved & seat allocated</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Internal Notes -->
-                        <div class="info-section">
-                            <div class="section-header">
-                                <div class="section-title-icon">
-                                    <div class="section-icon-circle">
-                                        <i class="fas fa-sticky-note"></i>
-                                    </div>
-                                    <div class="section-title-text">
-                                        <h3>Activity Notes</h3>
-                                        <p>Internal comments</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="notes-list">
-                                <div class="note-card">
-                                    <div class="note-header">
-                                        <div class="note-author">
-                                            <div class="timeline-user-avatar">SP</div>
-                                            Sarah Patel
-                                        </div>
-                                        <span class="note-time">2 hours ago</span>
-                                    </div>
-                                    <p class="note-content">
-                                        Student seems very motivated. Discussed scholarship options and placement records.
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div class="add-note-form">
-                                <input type="text" class="add-note-input" placeholder="Add a note..." id="noteInput">
-                                <button class="btn btn-primary" onclick="addNote()">
-                                    <i class="fas fa-plus"></i>
-                                </button>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
+        </div>
+        </form>
     </main>
 </asp:Content>

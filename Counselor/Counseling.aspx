@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Counselor/Site1.Master" AutoEventWireup="true" CodeBehind="Counseling.aspx.cs" Inherits="EduFlow.Counselor.Counseling" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Counselor/Site1.Master" AutoEventWireup="true" CodeBehind="Counseling.aspx.cs" Inherits="EduFlow.Counselor.Counseling" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="TitleContent" runat="server">
 </asp:Content>
@@ -120,10 +120,13 @@
                     <p class="mb-0" style="opacity: 0.9;">Focus on student interaction, notes, assessment, and session execution.</p>
                 </div>
                 <div class="d-flex gap-2">
-                    <a href="<%: ResolveUrl("~/Counselor/Couseling_History") %>" class="btn btn-outline-light">
+                    <a href="<%: ResolveUrl("~/Counselor/Counseling_Calendar.aspx") %>" class="btn btn-outline-light">
+                        <i class="fas fa-calendar-alt me-1"></i>Calendar View
+                    </a>
+                    <a href="<%: ResolveUrl("~/Counselor/Couseling_History.aspx") %>" class="btn btn-outline-light">
                         <i class="fas fa-history me-1"></i>Counseling History
                     </a>
-                    <button class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#newSessionModal">
+                    <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#newSessionModal">
                         <i class="fas fa-plus me-1"></i>Schedule Session
                     </button>
                 </div>
@@ -131,83 +134,68 @@
         </div>
 
         <!-- Tabs Filter -->
-        <div class="d-flex border-bottom mb-4 bg-white p-2 rounded-3 shadow-sm">
-            <button class="btn btn-sm btn-primary me-2"><i class="fas fa-calendar-day me-1"></i>Today's Sessions (5)</button>
-            <button class="btn btn-sm btn-outline-secondary me-2"><i class="fas fa-clock me-1"></i>Upcoming (12)</button>
-            <button class="btn btn-sm btn-outline-secondary me-2"><i class="fas fa-check-circle me-1"></i>Completed (28)</button>
+        <div class="d-flex border-bottom mb-4 bg-white p-2 rounded-3 shadow-sm flex-wrap gap-2">
+            <asp:Button ID="btnTabAll" runat="server" CssClass="btn btn-sm btn-primary" Text="All Sessions (0)" OnClick="FilterTab_Click" CommandArgument="" CausesValidation="false" />
+            <asp:Button ID="btnTabScheduled" runat="server" CssClass="btn btn-sm btn-outline-secondary" Text="Scheduled (0)" OnClick="FilterTab_Click" CommandArgument="Scheduled" CausesValidation="false" />
+            <asp:Button ID="btnTabCompleted" runat="server" CssClass="btn btn-sm btn-outline-secondary" Text="Completed (0)" OnClick="FilterTab_Click" CommandArgument="Completed" CausesValidation="false" />
         </div>
+
+        <asp:HiddenField ID="hfActiveSessionId" runat="server" ClientIDMode="Static" />
 
         <!-- Session Cards List -->
         <div class="row g-3">
-            <!-- Session Card 1 -->
-            <div class="col-12">
-                <div class="session-card-counselor">
-                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="student-avatar-lg">NP</div>
-                            <div>
-                                <h5 class="mb-1">Neha Patel <span class="badge badge-mode online ms-2"><i class="fas fa-video me-1"></i>Online</span></h5>
-                                <p class="text-muted small mb-0"><i class="fas fa-book me-1"></i>Applied for B.Tech CSE | Application ID: #APP2024-1245</p>
+            <asp:Repeater ID="rptSessions" runat="server" OnItemCommand="rptSessions_ItemCommand">
+                <ItemTemplate>
+                    <div class="col-12">
+                        <div class="session-card-counselor">
+                            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="student-avatar-lg"><%# GetInitials(Eval("student_name")) %></div>
+                                    <div>
+                                        <h5 class="mb-1">
+                                            <%# Eval("student_name") %>
+                                            <span class='badge badge-mode <%# string.Equals(Convert.ToString(Eval("mode")), "Online", StringComparison.OrdinalIgnoreCase) ? "online" : "offline" %> ms-2'>
+                                                <i class='fas <%# string.Equals(Convert.ToString(Eval("mode")), "Online", StringComparison.OrdinalIgnoreCase) ? "fa-video" : "fa-building" %> me-1'></i><%# Eval("mode") %>
+                                            </span>
+                                        </h5>
+                                        <p class="text-muted small mb-0"><i class="fas fa-book me-1"></i><%# Eval("course_name") %> | Session ID: #<%# Eval("session_no") %></p>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <span class='badge <%# string.Equals(Convert.ToString(Eval("status")), "Completed", StringComparison.OrdinalIgnoreCase) ? "bg-success" : "bg-warning text-dark" %> px-3 py-2 rounded-pill'>
+                                        <i class="fas fa-clock me-1"></i><%# FormatDate(Eval("session_date")) %> • <%# Eval("session_time") %> (<%# Eval("status") %>)
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="row g-2 text-secondary small mb-3">
+                                <div class="col-md-3"><i class="fas fa-envelope text-primary me-1"></i><%# Eval("student_email") %></div>
+                                <div class="col-md-3"><i class="fas fa-phone text-primary me-1"></i><%# Eval("student_phone") %></div>
+                                <div class="col-md-3"><i class="fas fa-clipboard text-primary me-1"></i><%# Eval("agenda") %></div>
+                                <div class="col-md-3"><i class="fas fa-user-tie text-primary me-1"></i><%# Eval("counselor_name") %></div>
+                            </div>
+
+                            <div class="notes-box">
+                                <strong>Outcome / Notes:</strong> <%# string.IsNullOrWhiteSpace(Convert.ToString(Eval("outcome"))) ? "No outcome notes recorded yet." : Server.HtmlEncode(Convert.ToString(Eval("outcome"))) %>
+                            </div>
+
+                            <div class="d-flex justify-content-end gap-2 mt-3 flex-wrap">
+                                <a class="btn btn-sm btn-outline-secondary" href='<%# ResolveUrl("~/Counselor/Counseling_Details.aspx?id=" + Eval("id")) %>'><i class="fas fa-eye me-1"></i>Details</a>
+                                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#notesModal" onclick='setActiveSession(<%# Eval("id") %>)'><i class="fas fa-edit me-1"></i>Add Session Notes</button>
+                                <button type="button" class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#uploadDocModal" onclick='setActiveSession(<%# Eval("id") %>)'><i class="fas fa-upload me-1"></i>Upload Documents</button>
+                                <asp:LinkButton ID="btnComplete" runat="server" CssClass="btn btn-sm btn-success" CommandName="CompleteSession" CommandArgument='<%# Eval("id") %>' Visible='<%# !string.Equals(Convert.ToString(Eval("status")), "Completed", StringComparison.OrdinalIgnoreCase) %>' CausesValidation="false">
+                                    <i class="fas fa-check-double me-1"></i>Mark Completed
+                                </asp:LinkButton>
                             </div>
                         </div>
-                        <div class="text-end">
-                            <span class="badge bg-warning text-dark px-3 py-2 rounded-pill"><i class="fas fa-clock me-1"></i>10:00 AM - 11:00 AM (Today)</span>
-                        </div>
                     </div>
-
-                    <div class="row g-2 text-secondary small mb-3">
-                        <div class="col-md-3"><i class="fas fa-envelope text-primary me-1"></i>neha.patel@email.com</div>
-                        <div class="col-md-3"><i class="fas fa-phone text-primary me-1"></i>+91 98765 43210</div>
-                        <div class="col-md-3"><i class="fas fa-map-marker-alt text-primary me-1"></i>Mumbai, Maharashtra</div>
-                        <div class="col-md-3"><i class="fas fa-link text-primary me-1"></i><a href="#" class="text-primary fw-semibold">Join Google Meet</a></div>
-                    </div>
-
-                    <div class="notes-box">
-                        <strong>Previous Counselor Note:</strong> Student interested in AI specialization. Parent requested scholarship fee structure.
-                    </div>
-
-                    <div class="d-flex justify-content-end gap-2 mt-3 flex-wrap">
-                        <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#notesModal"><i class="fas fa-edit me-1"></i>Add Session Notes</button>
-                        <button type="button" class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#uploadDocModal"><i class="fas fa-upload me-1"></i>Upload Documents</button>
-                        <button class="btn btn-sm btn-success"><i class="fas fa-check-double me-1"></i>Mark Completed</button>
-                    </div>
+                </ItemTemplate>
+            </asp:Repeater>
+            <asp:Panel ID="pnlNoSessions" runat="server" Visible="false" CssClass="col-12">
+                <div class="session-card-counselor text-center text-muted py-4">
+                    No counseling sessions found for this filter.
                 </div>
-            </div>
-
-            <!-- Session Card 2 -->
-            <div class="col-12">
-                <div class="session-card-counselor">
-                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="student-avatar-lg" style="background: linear-gradient(135deg, var(--secondary) 0%, var(--tertiary) 100%);">VS</div>
-                            <div>
-                                <h5 class="mb-1">Vikram Singh <span class="badge badge-mode offline ms-2"><i class="fas fa-building me-1"></i>In-Person Office</span></h5>
-                                <p class="text-muted small mb-0"><i class="fas fa-book me-1"></i>Applied for MBA Finance | Inquiry ID: #INQ2024-8831</p>
-                            </div>
-                        </div>
-                        <div class="text-end">
-                            <span class="badge bg-primary px-3 py-2 rounded-pill"><i class="fas fa-clock me-1"></i>02:00 PM - 03:00 PM (Today)</span>
-                        </div>
-                    </div>
-
-                    <div class="row g-2 text-secondary small mb-3">
-                        <div class="col-md-3"><i class="fas fa-envelope text-primary me-1"></i>vikram.singh@email.com</div>
-                        <div class="col-md-3"><i class="fas fa-phone text-primary me-1"></i>+91 98765 43211</div>
-                        <div class="col-md-3"><i class="fas fa-building text-primary me-1"></i>Counseling Desk 4</div>
-                        <div class="col-md-3"><i class="fas fa-user-check text-primary me-1"></i>Checked-in at Reception</div>
-                    </div>
-
-                    <div class="notes-box">
-                        <strong>Assessment Summary:</strong> Strong academic background in B.Com. Interested in Dual Specialization (Finance + Analytics).
-                    </div>
-
-                    <div class="d-flex justify-content-end gap-2 mt-3 flex-wrap">
-                        <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#notesModal"><i class="fas fa-edit me-1"></i>Add Session Notes</button>
-                        <button type="button" class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#uploadDocModal"><i class="fas fa-upload me-1"></i>Upload Documents</button>
-                        <button class="btn btn-sm btn-success"><i class="fas fa-check-double me-1"></i>Mark Completed</button>
-                    </div>
-                </div>
-            </div>
+            </asp:Panel>
         </div>
     </div>
 </main>
@@ -267,9 +255,6 @@
                         <label class="form-label fw-semibold">Recommended Course</label>
                         <asp:DropDownList ID="ddlRecommendedCourse" runat="server" ClientIDMode="Static" CssClass="form-select">
                             <asp:ListItem Value="">-- Select recommended course --</asp:ListItem>
-                            <asp:ListItem Value="BTechComputerScience">B.Tech Computer Science</asp:ListItem>
-                            <asp:ListItem Value="MBAFinance">MBA Finance</asp:ListItem>
-                            <asp:ListItem Value="BCACLoudComputing">BCA Cloud Computing</asp:ListItem>
                         </asp:DropDownList>
                         <asp:RequiredFieldValidator ID="rfvRecommendedCourse" runat="server"
                             ControlToValidate="ddlRecommendedCourse" InitialValue="" ValidationGroup="SaveNotes"
@@ -302,7 +287,6 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <
                 <div class="upload-dropzone mb-3">
                     <i class="fas fa-cloud-upload-alt fs-1 text-primary mb-2"></i>
                     <p class="mb-1 fw-semibold">Click or Drag & Drop Documents Here</p>
@@ -342,5 +326,59 @@
         </div>
     </div>
 </div>
+
+<!-- Schedule Session Modal -->
+<div class="modal fade" id="newSessionModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-calendar-plus text-primary me-2"></i>Schedule Counseling Session</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Assigned Student / Inquiry</label>
+                    <asp:DropDownList ID="ddlNewSessionInquiry" runat="server" CssClass="form-select" />
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label fw-semibold">Session Date</label>
+                        <asp:TextBox ID="txtNewSessionDate" runat="server" TextMode="Date" CssClass="form-control" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label fw-semibold">Session Time</label>
+                        <asp:TextBox ID="txtNewSessionTime" runat="server" TextMode="Time" CssClass="form-control" Text="11:00" />
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Mode</label>
+                    <asp:DropDownList ID="ddlNewSessionMode" runat="server" CssClass="form-select">
+                        <asp:ListItem Value="In Person">In-Person Office</asp:ListItem>
+                        <asp:ListItem Value="Online">Online (Video Call)</asp:ListItem>
+                        <asp:ListItem Value="Phone">Phone Call</asp:ListItem>
+                    </asp:DropDownList>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Meeting Link / Venue (Optional)</label>
+                    <asp:TextBox ID="txtNewSessionMeetingLink" runat="server" CssClass="form-control" placeholder="e.g., https://meet.google.com/... or Room 204" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Agenda</label>
+                    <asp:TextBox ID="txtNewSessionAgenda" runat="server" CssClass="form-control" placeholder="e.g., Course curriculum & fee guidance" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <asp:Button ID="btnScheduleSession" runat="server" Text="Schedule Session" CssClass="btn btn-primary" OnClick="btnScheduleSession_Click" CausesValidation="false" />
+            </div>
+        </div>
+    </div>
+</div>
 </form>
+<script>
+    function setActiveSession(id) {
+        var hf = document.getElementById('hfActiveSessionId');
+        if (hf) hf['value'] = id;
+    }
+</script>
 </asp:Content>
