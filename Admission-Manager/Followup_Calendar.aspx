@@ -507,7 +507,10 @@
                         <h1 class="headline-lg mb-1">Follow-up Calendar</h1>
                         <p class="text-muted">Visual overview of all scheduled follow-ups</p>
                     </div>
-                    <a href="<%= ResolveUrl("~/Admission-Manager/Add_Followup.aspx") %>" class="btn btn-primary"><i class="fas fa-plus"></i> Add Follow-up</a>
+                    <div class="d-flex gap-2">
+                        <a href="<%= ResolveUrl("~/Admission-Manager/Counseling_Calendar.aspx") %>" class="btn btn-outline-primary"><i class="fas fa-calendar-alt me-1"></i> Counseling Calendar</a>
+                        <a href="<%= ResolveUrl("~/Admission-Manager/Add_Followup.aspx") %>" class="btn btn-primary"><i class="fas fa-plus"></i> Add Follow-up</a>
+                    </div>
                 </div>
 
                 <div class="calendar-layout">
@@ -637,22 +640,22 @@
                     <div class="sidebar-panel">
                         <!-- Today's Summary -->
                         <div class="sidebar-card">
-                            <div class="sidebar-card-title">Today's Summary <span class="badge badge-primary">Dec 16</span></div>
+                            <div class="sidebar-card-title">Today's Summary <span class="badge badge-primary"><asp:Literal ID="litTodayDateBadge" runat="server" /></span></div>
                             <div class="daily-summary">
                                 <div class="summary-stat">
-                                    <p class="summary-stat-value" style="color:var(--primary)">8</p>
+                                    <p class="summary-stat-value" style="color:var(--primary)"><asp:Literal ID="litScheduled" runat="server" Text="0" /></p>
                                     <p class="summary-stat-label">Scheduled</p>
                                 </div>
                                 <div class="summary-stat">
-                                    <p class="summary-stat-value" style="color:var(--success)">3</p>
+                                    <p class="summary-stat-value" style="color:var(--success)"><asp:Literal ID="litCompleted" runat="server" Text="0" /></p>
                                     <p class="summary-stat-label">Completed</p>
                                 </div>
                                 <div class="summary-stat">
-                                    <p class="summary-stat-value" style="color:var(--danger)">2</p>
+                                    <p class="summary-stat-value" style="color:var(--danger)"><asp:Literal ID="litOverdue" runat="server" Text="0" /></p>
                                     <p class="summary-stat-label">Overdue</p>
                                 </div>
                                 <div class="summary-stat">
-                                    <p class="summary-stat-value" style="color:var(--warning)">3</p>
+                                    <p class="summary-stat-value" style="color:var(--warning)"><asp:Literal ID="litRemaining" runat="server" Text="0" /></p>
                                     <p class="summary-stat-label">Remaining</p>
                                 </div>
                             </div>
@@ -662,111 +665,48 @@
                         <div class="sidebar-card">
                             <div class="sidebar-card-title">Today's Agenda</div>
 
-                            <div class="agenda-item" onclick="window.location.href="<%= ResolveUrl("~/Admission-Manager/Followup-Details.aspx") %>"">
-                                <div class="agenda-time-block">
-                                    <div class="agenda-time">9:00</div>
-                                    <div class="agenda-type-icon"><i class="fas fa-phone"></i></div>
-                                </div>
-                                <div class="agenda-info completed">
-                                    <p class="agenda-name" style="text-decoration:line-through;opacity:0.6">Rajesh Kumar</p>
-                                    <p class="agenda-detail">Call — Application process</p>
-                                </div>
-                                <div class="agenda-actions">
-                                    <span style="font-size:11px;color:var(--success)"><i class="fas fa-check"></i></span>
-                                </div>
-                            </div>
-
-                            <div class="agenda-item" onclick="window.location.href="<%= ResolveUrl("~/Admission-Manager/Followup-Details.aspx") %>"">
-                                <div class="agenda-time-block">
-                                    <div class="agenda-time">10:00</div>
-                                    <div class="agenda-type-icon"><i class="fab fa-whatsapp"></i></div>
-                                </div>
-                                <div class="agenda-info whatsapp-type">
-                                    <p class="agenda-name">Sneha Kapoor</p>
-                                    <p class="agenda-detail">WhatsApp — Admission reminder</p>
-                                </div>
-                                <div class="agenda-actions">
-                                    <button class="agenda-action-btn complete" title="Complete"><i class="fas fa-check"></i></button>
-                                    <button class="agenda-action-btn" title="Reschedule"><i class="fas fa-redo"></i></button>
-                                </div>
-                            </div>
-
-                            <div class="agenda-item" onclick="window.location.href="<%= ResolveUrl("~/Admission-Manager/Followup-Details.aspx") %>"">
-                                <div class="agenda-time-block">
-                                    <div class="agenda-time">2:00</div>
-                                    <div class="agenda-type-icon"><i class="fas fa-phone"></i></div>
-                                </div>
-                                <div class="agenda-info">
-                                    <p class="agenda-name">Priya Sharma</p>
-                                    <p class="agenda-detail">Call — Confirm counseling</p>
-                                </div>
-                                <div class="agenda-actions">
-                                    <button class="agenda-action-btn complete" title="Complete"><i class="fas fa-check"></i></button>
-                                    <button class="agenda-action-btn" title="Call"><i class="fas fa-phone"></i></button>
-                                </div>
-                            </div>
-
-                            <div class="agenda-item" onclick="window.location.href="<%= ResolveUrl("~/Admission-Manager/Followup-Details.aspx") %>"">
-                                <div class="agenda-time-block">
-                                    <div class="agenda-time">3:00</div>
-                                    <div class="agenda-type-icon"><i class="fas fa-phone"></i></div>
-                                </div>
-                                <div class="agenda-info">
-                                    <p class="agenda-name">Rajesh Kumar</p>
-                                    <p class="agenda-detail">Call — Document submission</p>
-                                </div>
-                                <div class="agenda-actions">
-                                    <button class="agenda-action-btn complete" title="Complete"><i class="fas fa-check"></i></button>
-                                    <button class="agenda-action-btn" title="Call"><i class="fas fa-phone"></i></button>
-                                </div>
-                            </div>
-
-                            <div class="agenda-item" onclick="window.location.href="<%= ResolveUrl("~/Admission-Manager/Followup-Details.aspx") %>"">
-                                <div class="agenda-time-block">
-                                    <div class="agenda-time">5:00</div>
-                                    <div class="agenda-type-icon"><i class="fas fa-video"></i></div>
-                                </div>
-                                <div class="agenda-info">
-                                    <p class="agenda-name">Priya Sharma</p>
-                                    <p class="agenda-detail">Meeting — Campus tour</p>
-                                </div>
-                                <div class="agenda-actions">
-                                    <button class="agenda-action-btn" title="Join"><i class="fas fa-video"></i></button>
-                                </div>
-                            </div>
+                            <asp:Repeater ID="rptTodayAgenda" runat="server">
+                                <ItemTemplate>
+                                    <div class="agenda-item">
+                                        <div class="agenda-time-block">
+                                            <div class="agenda-time"><%# Eval("followup_date") != DBNull.Value ? Convert.ToDateTime(Eval("followup_date")).ToString("hh:mm") : "10:00" %></div>
+                                            <div class="agenda-type-icon"><i class="fas fa-phone"></i></div>
+                                        </div>
+                                        <div class="agenda-info">
+                                            <p class="agenda-name"><%# Eval("contact_name") %></p>
+                                            <p class="agenda-detail"><%# Eval("followup_type") %> &bull; <%# Eval("subject") %></p>
+                                        </div>
+                                        <div class="agenda-actions">
+                                            <a class="agenda-action-btn" title="View Details" href='<%# ResolveUrl("~/Admission-Manager/Followup-Details.aspx?id=" + Eval("id")) %>'><i class="fas fa-eye"></i></a>
+                                        </div>
+                                    </div>
+                                </ItemTemplate>
+                            </asp:Repeater>
                         </div>
 
                         <!-- Overdue -->
                         <div class="sidebar-card" style="border-left:4px solid var(--danger)">
-                            <div class="sidebar-card-title" style="color:var(--danger)"><i class="fas fa-exclamation-triangle"></i> Overdue <span class="badge badge-danger">2</span></div>
-
-                            <div class="agenda-item" onclick="window.location.href="<%= ResolveUrl("~/Admission-Manager/Followup-Details.aspx") %>"">
-                                <div class="agenda-time-block">
-                                    <div class="agenda-time" style="color:var(--danger)">Dec 14</div>
-                                    <div class="agenda-type-icon"><i class="fas fa-phone"></i></div>
-                                </div>
-                                <div class="agenda-info overdue">
-                                    <p class="agenda-name">Nikhil Kumar</p>
-                                    <p class="agenda-detail">Call — No-show reschedule</p>
-                                </div>
-                                <div class="agenda-actions">
-                                    <button class="agenda-action-btn" title="Call Now"><i class="fas fa-phone"></i></button>
-                                </div>
+                            <div class="sidebar-card-title" style="color:var(--danger)">
+                                <i class="fas fa-exclamation-triangle"></i> Overdue <span class="badge badge-danger"><asp:Literal ID="litOverdueCount" runat="server" Text="0" /></span>
                             </div>
 
-                            <div class="agenda-item" onclick="window.location.href="<%= ResolveUrl("~/Admission-Manager/Followup-Details.aspx") %>"">
-                                <div class="agenda-time-block">
-                                    <div class="agenda-time" style="color:var(--danger)">Dec 15</div>
-                                    <div class="agenda-type-icon"><i class="fas fa-envelope"></i></div>
-                                </div>
-                                <div class="agenda-info overdue">
-                                    <p class="agenda-name">Divya Reddy</p>
-                                    <p class="agenda-detail">Email — Fee structure</p>
-                                </div>
-                                <div class="agenda-actions">
-                                    <button class="agenda-action-btn" title="Send Now"><i class="fas fa-envelope"></i></button>
-                                </div>
-                            </div>
+                            <asp:Repeater ID="rptOverdueAgenda" runat="server">
+                                <ItemTemplate>
+                                    <div class="agenda-item">
+                                        <div class="agenda-time-block">
+                                            <div class="agenda-time" style="color:var(--danger)"><%# FormatDate(Eval("followup_date")) %></div>
+                                            <div class="agenda-type-icon"><i class="fas fa-exclamation"></i></div>
+                                        </div>
+                                        <div class="agenda-info overdue">
+                                            <p class="agenda-name"><%# Eval("contact_name") %></p>
+                                            <p class="agenda-detail"><%# Eval("subject") %></p>
+                                        </div>
+                                        <div class="agenda-actions">
+                                            <a class="agenda-action-btn" title="View Details" href='<%# ResolveUrl("~/Admission-Manager/Followup-Details.aspx?id=" + Eval("id")) %>'><i class="fas fa-eye"></i></a>
+                                        </div>
+                                    </div>
+                                </ItemTemplate>
+                            </asp:Repeater>
                         </div>
 
                         <!-- Legend -->

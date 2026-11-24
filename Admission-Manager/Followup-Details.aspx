@@ -751,9 +751,10 @@
             </header>
 
             <div class="content-area">
-                <!-- Back -->
-                <div class="mb-3">
-                    <a href="followup-list.html" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left"></i> Back to Follow-ups</a>
+                <!-- Back & Assign -->
+                <div class="mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <a href="<%= ResolveUrl("~/Admission-Manager/Followup_List.aspx") %>" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left"></i> Back to Follow-ups</a>
+                    <a href='<%= ResolveUrl("~/Admission-Manager/Assign_Counselor.aspx?type=followup&id=" + CurrentFollowupId) %>' class="btn btn-primary btn-sm"><i class="fas fa-user-check"></i> Assign / Reassign Counselor</a>
                 </div>
 
                 <!-- Detail Header -->
@@ -761,9 +762,8 @@
                     <div class="detail-header-gradient">
                         <div class="detail-header-top">
                             <div class="header-left-badges">
-                                <span class="header-badge"><i class="fas fa-phone"></i> Phone Call</span>
-                                <span class="header-badge overdue"><i class="fas fa-exclamation-triangle"></i> Overdue  2 Days</span>
-                                <span class="header-badge high"><i class="fas fa-flag"></i> High Priority</span>
+                                <span class="header-badge"><i class="fas fa-phone"></i> <asp:Literal ID="litBadgeType" runat="server" /></span>
+                                <span class="header-badge"><i class="fas fa-flag"></i> <asp:Literal ID="litBadgePriority" runat="server" /> Priority</span>
                             </div>
                             
                         </div>
@@ -772,18 +772,18 @@
                             <div>
                                 <div class="header-schedule-label">Student</div>
                                 <div class="header-student">
-                                    <div class="header-avatar">NK</div>
+                                    <div class="header-avatar"><asp:Literal ID="litStudentAvatar" runat="server" /></div>
                                     <div>
-                                        <p class="header-student-name">Nikhil Kumar</p>
-                                        <p class="header-student-info">M.Tech Artificial Intelligence</p>
-                                        <p class="header-student-info" style="margin-top:4px"><i class="fas fa-phone"></i> +91 98765 43214 &nbsp;|&nbsp; <i class="fas fa-envelope"></i> nikhil@email.com</p>
+                                        <p class="header-student-name"><asp:Literal ID="litStudentName" runat="server" /></p>
+                                        <p class="header-student-info"><asp:Literal ID="litStudentCourse" runat="server" /></p>
+                                        <p class="header-student-info" style="margin-top:4px"><i class="fas fa-phone"></i> <asp:Literal ID="litStudentPhone" runat="server" /> &nbsp;|&nbsp; <i class="fas fa-envelope"></i> <asp:Literal ID="litStudentEmail" runat="server" /></p>
                                     </div>
                                 </div>
                             </div>
                             <div class="header-schedule">
                                 <div class="header-schedule-label">Scheduled For</div>
-                                <p class="header-schedule-date">December 14, 2024</p>
-                                <p class="header-schedule-time"><i class="far fa-clock"></i> 10:00 AM  Saturday</p>
+                                <p class="header-schedule-date"><asp:Literal ID="litScheduledDate" runat="server" /></p>
+                                <p class="header-schedule-time"><i class="far fa-clock"></i> <asp:Literal ID="litScheduledTime" runat="server" /></p>
                             </div>
                         </div>
                     </div>
@@ -791,23 +791,19 @@
                     <div class="status-strip">
                         <div class="status-strip-item">
                             <p class="strip-label">Follow-up ID</p>
-                            <p class="strip-value" style="color:var(--primary)">#FU-2024-0089</p>
+                            <p class="strip-value" style="color:var(--primary)"><asp:Literal ID="litFollowupNo" runat="server" /></p>
                         </div>
                         <div class="status-strip-item">
                             <p class="strip-label">Status</p>
-                            <p class="strip-value overdue"><i class="fas fa-exclamation-circle"></i> Overdue</p>
+                            <p class="strip-value"><asp:Literal ID="litStatus" runat="server" /></p>
                         </div>
                         <div class="status-strip-item">
                             <p class="strip-label">Assigned To</p>
-                            <p class="strip-value">Sarah Patel</p>
+                            <p class="strip-value"><asp:Literal ID="litAssignedTo" runat="server" /></p>
                         </div>
                         <div class="status-strip-item">
-                            <p class="strip-label">Attempts</p>
-                            <p class="strip-value">3 of 5</p>
-                        </div>
-                        <div class="status-strip-item">
-                            <p class="strip-label">Created On</p>
-                            <p class="strip-value">Dec 12, 2024</p>
+                            <p class="strip-label">Subject</p>
+                            <p class="strip-value"><asp:Literal ID="litSubjectStrip" runat="server" /></p>
                         </div>
                     </div>
                 </div>
@@ -826,38 +822,30 @@
                             <div class="info-grid">
                                 <div class="info-item">
                                     <span class="info-label">Type</span>
-                                    <span class="info-value"><i class="fas fa-phone" style="color:var(--primary);margin-right:6px"></i> Phone Call</span>
+                                    <span class="info-value"><i class="fas fa-phone" style="color:var(--primary);margin-right:6px"></i> <asp:Literal ID="litType" runat="server" /></span>
                                 </div>
                                 <div class="info-item">
                                     <span class="info-label">Priority</span>
-                                    <span class="info-value"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--danger);margin-right:6px"></span> High</span>
+                                    <span class="info-value"><asp:Literal ID="litPriority" runat="server" /></span>
                                 </div>
                                 <div class="info-item">
                                     <span class="info-label">Related Inquiry</span>
-                                    <span class="info-value highlighted" style="cursor:pointer">#INQ-2024-006</span>
+                                    <span class="info-value highlighted"><asp:Literal ID="litRelatedInq" runat="server" /></span>
                                 </div>
                                 <div class="info-item">
                                     <span class="info-label">Course Interest</span>
-                                    <span class="info-value">M.Tech Artificial Intelligence</span>
-                                </div>
-                                <div class="info-item">
-                                    <span class="info-label">Reminder Set</span>
-                                    <span class="info-value">30 minutes before</span>
-                                </div>
-                                <div class="info-item">
-                                    <span class="info-label">Recurring</span>
-                                    <span class="info-value">No</span>
+                                    <span class="info-value"><asp:Literal ID="litCourse" runat="server" /></span>
                                 </div>
                             </div>
 
                             <div class="info-item" style="margin-top:var(--spacing-lg)">
                                 <span class="info-label">Subject</span>
-                                <span class="info-value">No-show follow-up  Reschedule counseling session</span>
+                                <span class="info-value"><asp:Literal ID="litSubject" runat="server" /></span>
                             </div>
 
                             <div class="info-item" style="margin-top:var(--spacing-md)">
                                 <span class="info-label">Notes / Description</span>
-                                <span class="info-value" style="line-height:1.6">Student didn't attend the scheduled counseling session on Dec 12. Need to call and understand the reason, reschedule the counseling, and share necessary documents. Student had shown high interest in AI/ML specialization. Important to maintain engagement.</span>
+                                <span class="info-value" style="line-height:1.6"><asp:Literal ID="litNotes" runat="server" /></span>
                             </div>
                         </div>
 

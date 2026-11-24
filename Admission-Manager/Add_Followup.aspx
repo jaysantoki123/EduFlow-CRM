@@ -1053,39 +1053,6 @@ function validateRecurringOptions(sender, args) {
             document.getElementById('prevTime').textContent = `${displayHour}:${minutes} ${ampm}`;
         });
 
-        // Form Validation
-        document.getElementById('addFollowupForm').addEventListener('submit', function (e) {
-            e.preventDefault();
-            let isValid = true;
-
-            const studentSelect = document.getElementById('studentSelect');
-            const followupDate = document.getElementById('followupDate');
-            const followupTime = document.getElementById('followupTime');
-            const notes = document.getElementById('notes');
-
-            [studentSelect, followupDate, followupTime, notes].forEach(el => el.classList.remove('is-invalid'));
-
-            if (!studentSelect.value) { studentSelect.classList.add('is-invalid'); isValid = false; }
-            if (!followupDate.value) { followupDate.classList.add('is-invalid'); isValid = false; }
-            if (!followupTime.value) { followupTime.classList.add('is-invalid'); isValid = false; }
-            if (!notes.value.trim()) { notes.classList.add('is-invalid'); isValid = false; }
-
-            if (isValid) {
-                alert('Follow-up created successfully!');
-                window.location.href = '<%= ResolveUrl("~/Admission-Manager/Followup_List.aspx") %>';
-            } else {
-                const firstError = this.querySelector('.is-invalid');
-                if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
-        });
-
-        // Save & Add Another
-        document.getElementById('saveAnotherBtn').addEventListener('click', function () {
-            alert('Follow-up saved! Add another.');
-            document.getElementById('addFollowupForm').reset();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-
         // Remove invalid on input
         document.querySelectorAll('.form-control, .form-select').forEach(el => {
             el.addEventListener('input', function () { this.classList.remove('is-invalid'); });

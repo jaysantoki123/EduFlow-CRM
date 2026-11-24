@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Followup_List.aspx.cs" Inherits="EduFlow.Admission_Manager.Followup_list" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Followup_List.aspx.cs" Inherits="EduFlow.Admission_Manager.Followup_list" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="TitleContent" runat="server">
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="HeadContent" runat="server">
@@ -352,6 +352,7 @@
         </style>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="MainContent" runat="server">
+    <form id="formFollowupList" runat="server">
             <main class="main-content" id="mainContent">
             <header class="topbar">
                 <div class="topbar-left">
@@ -387,7 +388,7 @@
                             <div class="stats-icon primary"><i class="fas fa-tasks"></i></div>
                             <div class="stats-content">
                                 <div class="stats-label">Total Follow-ups</div>
-                                <div class="stats-value">52</div>
+                                <div class="stats-value"><asp:Literal ID="litTotalFollowups" runat="server" Text="0" /></div>
                                 <div class="stats-change positive"><i class="fas fa-arrow-up"></i> Across all counselors</div>
                             </div>
                         </div>
@@ -397,8 +398,8 @@
                             <div class="stats-icon warning"><i class="fas fa-hourglass-half"></i></div>
                             <div class="stats-content">
                                 <div class="stats-label">Pending / Due Today</div>
-                                <div class="stats-value">12</div>
-                                <div class="stats-change positive"><i class="fas fa-clock"></i> 5 completed today</div>
+                                <div class="stats-value"><asp:Literal ID="litPendingFollowups" runat="server" Text="0" /></div>
+                                <div class="stats-change positive"><i class="fas fa-clock"></i> Scheduled action</div>
                             </div>
                         </div>
                     </div>
@@ -407,7 +408,7 @@
                             <div class="stats-icon danger"><i class="fas fa-exclamation-triangle"></i></div>
                             <div class="stats-content">
                                 <div class="stats-label">Overdue Follow-ups</div>
-                                <div class="stats-value">7</div>
+                                <div class="stats-value"><asp:Literal ID="litOverdueFollowups" runat="server" Text="0" /></div>
                                 <div class="stats-change negative"><i class="fas fa-exclamation-circle"></i> Needs immediate action</div>
                             </div>
                         </div>
@@ -417,8 +418,8 @@
                             <div class="stats-icon success"><i class="fas fa-check-circle"></i></div>
                             <div class="stats-content">
                                 <div class="stats-label">Completed Follow-ups</div>
-                                <div class="stats-value">33</div>
-                                <div class="stats-change positive"><i class="fas fa-chart-line"></i> 82.5% Response Rate</div>
+                                <div class="stats-value"><asp:Literal ID="litCompletedFollowups" runat="server" Text="0" /></div>
+                                <div class="stats-change positive"><i class="fas fa-chart-line"></i> Response logged</div>
                             </div>
                         </div>
                     </div>
@@ -426,19 +427,19 @@
 
                 <!-- Status Filter Tabs -->
                 <div class="status-tabs d-flex justify-content-between" id="statusFilterTabs">
-                    <button class="status-tab-btn active" data-filter="all">
-                        <i class="fas fa-layer-group"></i> All Follow-ups <span class="status-badge-count bg-secondary text-white">52</span>
+                    <button type="button" class="status-tab-btn active" data-filter="all">
+                        <i class="fas fa-layer-group"></i> All Follow-ups <span class="status-badge-count bg-secondary text-white"><asp:Literal ID="litCountAll" runat="server" Text="0" /></span>
                     </button>
-                    <button class="status-tab-btn" data-filter="pending">
-                        <i class="fas fa-clock text-warning"></i> Pending Follow-ups <span class="status-badge-count bg-warning text-dark">12</span>
+                    <button type="button" class="status-tab-btn" data-filter="pending">
+                        <i class="fas fa-clock text-warning"></i> Pending Follow-ups <span class="status-badge-count bg-warning text-dark"><asp:Literal ID="litCountPending" runat="server" Text="0" /></span>
                     </button>
-                    <button class="status-tab-btn" data-filter="overdue">
-                        <i class="fas fa-exclamation-triangle text-danger"></i> Overdue <span class="status-badge-count bg-danger text-white">7</span>
+                    <button type="button" class="status-tab-btn" data-filter="overdue">
+                        <i class="fas fa-exclamation-triangle text-danger"></i> Overdue <span class="status-badge-count bg-danger text-white"><asp:Literal ID="litCountOverdue" runat="server" Text="0" /></span>
                     </button>
-                    <button class="status-tab-btn" data-filter="completed">
-                        <i class="fas fa-check-circle text-success"></i> Completed Follow-ups <span class="status-badge-count bg-success text-white">33</span>
+                    <button type="button" class="status-tab-btn" data-filter="completed">
+                        <i class="fas fa-check-circle text-success"></i> Completed Follow-ups <span class="status-badge-count bg-success text-white"><asp:Literal ID="litCountCompleted" runat="server" Text="0" /></span>
                     </button>
-                    <a href="/Admission-Manager/Add_Followup.aspx" class="btn btn-primary float-end"><i class="fas fa-add"></i>Add Follow-up</a>
+                    <a href="<%= ResolveUrl("~/Admission-Manager/Add_Followup.aspx") %>" class="btn btn-primary float-end"><i class="fas fa-plus"></i> Add Follow-up</a>
                 </div>
 
                 <!-- 1. Board / Kanban View -->
@@ -447,19 +448,29 @@
                     <div class="kanban-column" data-col="overdue">
                         <div class="kanban-header">
                             <div class="kanban-title"><div class="kanban-dot overdue"></div><h3>Overdue</h3></div>
-                            <span class="kanban-count">7</span>
+                            <span class="kanban-count"><asp:Literal ID="litKanbanOverdueCount" runat="server" Text="0" /></span>
                         </div>
                         <div class="kanban-body">
-                            <div class="followup-card overdue">
-                                <div class="followup-card-top"><span class="followup-type-badge call"><i class="fas fa-phone"></i> Call</span><span class="badge bg-danger-subtle text-danger">2d overdue</span></div>
-                                <p class="followup-student-name">Nikhil Kumar</p>
-                                <p class="followup-student-course">M.Tech AI • Sarah Patel</p>
-                                <div class="followup-note">Call student regarding missing marksheets for admission verification.</div>
-                                <div class="d-flex justify-content-between align-items-center mt-2">
-                                    <span class="text-muted small"><i class="far fa-clock me-1"></i>Dec 14</span>
-                                    <a class="btn btn-sm btn-outline-primary" href="<%= ResolveUrl("~/Admission-Manager/Followup-Details.aspx") %>""><i class="fas fa-eye"></i> Details</a>
-                                </div>
-                            </div>
+                            <asp:Repeater ID="rptKanbanOverdue" runat="server">
+                                <ItemTemplate>
+                                    <div class="followup-card overdue">
+                                        <div class="followup-card-top">
+                                            <span class="followup-type-badge call"><i class="fas fa-phone"></i> <%# Eval("followup_type") %></span>
+                                            <span class="badge bg-danger-subtle text-danger">Overdue</span>
+                                        </div>
+                                        <p class="followup-student-name"><%# Eval("contact_name") %></p>
+                                        <p class="followup-student-course"><%# Eval("subject") %> &bull; <%# Eval("counselor_name") %></p>
+                                        <div class="followup-note"><%# Eval("description") %></div>
+                                        <div class="d-flex justify-content-between align-items-center mt-2">
+                                            <span class="text-muted small"><i class="far fa-clock me-1"></i><%# FormatDate(Eval("followup_date")) %></span>
+                                            <div class="d-flex gap-1">
+                                                <a class="btn btn-sm btn-outline-primary" href='<%# ResolveUrl("~/Admission-Manager/Followup-Details.aspx?id=" + Eval("id")) %>'><i class="fas fa-eye"></i> Details</a>
+                                                <a class="btn btn-sm btn-primary" title="Assign Counselor" href='<%# ResolveUrl("~/Admission-Manager/Assign_Counselor.aspx?type=followup&id=" + Eval("id") + "&return=list") %>'><i class="fas fa-user-check"></i> Assign</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </ItemTemplate>
+                            </asp:Repeater>
                         </div>
                     </div>
 
@@ -467,19 +478,29 @@
                     <div class="kanban-column" data-col="today">
                         <div class="kanban-header">
                             <div class="kanban-title"><div class="kanban-dot today"></div><h3>Due Today</h3></div>
-                            <span class="kanban-count">12</span>
+                            <span class="kanban-count"><asp:Literal ID="litKanbanTodayCount" runat="server" Text="0" /></span>
                         </div>
                         <div class="kanban-body">
-                            <div class="followup-card today">
-                                <div class="followup-card-top"><span class="followup-type-badge call"><i class="fas fa-phone"></i> Call</span><span class="badge bg-warning-subtle text-warning">Due 3:00 PM</span></div>
-                                <p class="followup-student-name">Rajesh Kumar</p>
-                                <p class="followup-student-course">B.Tech CSE • Sarah Patel</p>
-                                <div class="followup-note">Discuss application fee payment and final counseling schedule.</div>
-                                <div class="d-flex justify-content-between align-items-center mt-2">
-                                    <span class="text-muted small"><i class="far fa-clock me-1"></i>Today</span>
-                                    <a class="btn btn-sm btn-outline-primary"  href="<%= ResolveUrl("~/Admission-Manager/Followup-Details.aspx") %>"><i class="fas fa-eye"></i> Details</a>
-                                </div>
-                            </div>
+                            <asp:Repeater ID="rptKanbanToday" runat="server">
+                                <ItemTemplate>
+                                    <div class="followup-card today">
+                                        <div class="followup-card-top">
+                                            <span class="followup-type-badge call"><i class="fas fa-phone"></i> <%# Eval("followup_type") %></span>
+                                            <span class="badge bg-warning-subtle text-warning">Due Today</span>
+                                        </div>
+                                        <p class="followup-student-name"><%# Eval("contact_name") %></p>
+                                        <p class="followup-student-course"><%# Eval("subject") %> &bull; <%# Eval("counselor_name") %></p>
+                                        <div class="followup-note"><%# Eval("description") %></div>
+                                        <div class="d-flex justify-content-between align-items-center mt-2">
+                                            <span class="text-muted small"><i class="far fa-clock me-1"></i>Today</span>
+                                            <div class="d-flex gap-1">
+                                                <a class="btn btn-sm btn-outline-primary" href='<%# ResolveUrl("~/Admission-Manager/Followup-Details.aspx?id=" + Eval("id")) %>'><i class="fas fa-eye"></i> Details</a>
+                                                <a class="btn btn-sm btn-primary" title="Assign Counselor" href='<%# ResolveUrl("~/Admission-Manager/Assign_Counselor.aspx?type=followup&id=" + Eval("id") + "&return=list") %>'><i class="fas fa-user-check"></i> Assign</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </ItemTemplate>
+                            </asp:Repeater>
                         </div>
                     </div>
 
@@ -487,19 +508,29 @@
                     <div class="kanban-column" data-col="upcoming">
                         <div class="kanban-header">
                             <div class="kanban-title"><div class="kanban-dot upcoming"></div><h3>Upcoming</h3></div>
-                            <span class="kanban-count">28</span>
+                            <span class="kanban-count"><asp:Literal ID="litKanbanUpcomingCount" runat="server" Text="0" /></span>
                         </div>
                         <div class="kanban-body">
-                            <div class="followup-card upcoming">
-                                <div class="followup-card-top"><span class="followup-type-badge whatsapp"><i class="fab fa-whatsapp"></i> WhatsApp</span><span class="badge bg-primary-subtle text-primary">Dec 18</span></div>
-                                <p class="followup-student-name">Karan Malhotra</p>
-                                <p class="followup-student-course">M.Tech AI • Rahul Gupta</p>
-                                <div class="followup-note">Send course syllabus PDF and hostel accommodation fee structure.</div>
-                                <div class="d-flex justify-content-between align-items-center mt-2">
-                                    <span class="text-muted small"><i class="far fa-calendar me-1"></i>Dec 18</span>
-                                    <a class="btn btn-sm btn-outline-primary"  href="<%= ResolveUrl("~/Admission-Manager/Followup-Details.aspx") %>"><i class="fas fa-eye"></i> Details</a>
-                                </div>
-                            </div>
+                            <asp:Repeater ID="rptKanbanUpcoming" runat="server">
+                                <ItemTemplate>
+                                    <div class="followup-card upcoming">
+                                        <div class="followup-card-top">
+                                            <span class="followup-type-badge whatsapp"><i class="fab fa-whatsapp"></i> <%# Eval("followup_type") %></span>
+                                            <span class="badge bg-primary-subtle text-primary"><%# FormatDate(Eval("followup_date")) %></span>
+                                        </div>
+                                        <p class="followup-student-name"><%# Eval("contact_name") %></p>
+                                        <p class="followup-student-course"><%# Eval("subject") %> &bull; <%# Eval("counselor_name") %></p>
+                                        <div class="followup-note"><%# Eval("description") %></div>
+                                        <div class="d-flex justify-content-between align-items-center mt-2">
+                                            <span class="text-muted small"><i class="far fa-calendar me-1"></i><%# FormatDate(Eval("followup_date")) %></span>
+                                            <div class="d-flex gap-1">
+                                                <a class="btn btn-sm btn-outline-primary" href='<%# ResolveUrl("~/Admission-Manager/Followup-Details.aspx?id=" + Eval("id")) %>'><i class="fas fa-eye"></i> Details</a>
+                                                <a class="btn btn-sm btn-primary" title="Assign Counselor" href='<%# ResolveUrl("~/Admission-Manager/Assign_Counselor.aspx?type=followup&id=" + Eval("id") + "&return=list") %>'><i class="fas fa-user-check"></i> Assign</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </ItemTemplate>
+                            </asp:Repeater>
                         </div>
                     </div>
 
@@ -507,19 +538,29 @@
                     <div class="kanban-column" data-col="completed">
                         <div class="kanban-header">
                             <div class="kanban-title"><div class="kanban-dot completed"></div><h3>Completed</h3></div>
-                            <span class="kanban-count">33</span>
+                            <span class="kanban-count"><asp:Literal ID="litKanbanCompletedCount" runat="server" Text="0" /></span>
                         </div>
                         <div class="kanban-body">
-                            <div class="followup-card completed">
-                                <div class="followup-card-top"><span class="followup-type-badge email"><i class="fas fa-envelope"></i> Email</span><span class="badge bg-success-subtle text-success">Completed</span></div>
-                                <p class="followup-student-name">Priya Sharma</p>
-                                <p class="followup-student-course">MBA Finance • Meera Patil</p>
-                                <div class="followup-note">Followed up on application status; student confirmed document upload.</div>
-                                <div class="d-flex justify-content-between align-items-center mt-2">
-                                    <span class="text-success small fw-semibold"><i class="fas fa-check me-1"></i>Today 10:30 AM</span>
-                                   <a class="btn btn-sm btn-outline-primary"  href="<%= ResolveUrl("~/Admission-Manager/Followup-Details.aspx") %>"><i class="fas fa-eye"></i> Details</a>
-                                </div>
-                            </div>
+                            <asp:Repeater ID="rptKanbanCompleted" runat="server">
+                                <ItemTemplate>
+                                    <div class="followup-card completed">
+                                        <div class="followup-card-top">
+                                            <span class="followup-type-badge email"><i class="fas fa-envelope"></i> <%# Eval("followup_type") %></span>
+                                            <span class="badge bg-success-subtle text-success">Completed</span>
+                                        </div>
+                                        <p class="followup-student-name"><%# Eval("contact_name") %></p>
+                                        <p class="followup-student-course"><%# Eval("subject") %> &bull; <%# Eval("counselor_name") %></p>
+                                        <div class="followup-note"><%# Eval("description") %></div>
+                                        <div class="d-flex justify-content-between align-items-center mt-2">
+                                            <span class="text-success small fw-semibold"><i class="fas fa-check me-1"></i><%# FormatDate(Eval("followup_date")) %></span>
+                                            <div class="d-flex gap-1">
+                                                <a class="btn btn-sm btn-outline-primary" href='<%# ResolveUrl("~/Admission-Manager/Followup-Details.aspx?id=" + Eval("id")) %>'><i class="fas fa-eye"></i> Details</a>
+                                                <a class="btn btn-sm btn-primary" title="Assign Counselor" href='<%# ResolveUrl("~/Admission-Manager/Assign_Counselor.aspx?type=followup&id=" + Eval("id") + "&return=list") %>'><i class="fas fa-user-check"></i> Assign</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </ItemTemplate>
+                            </asp:Repeater>
                         </div>
                     </div>
                 </div>
@@ -543,39 +584,26 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr data-status="overdue">
-                                        <td><div class="fw-semibold">Nikhil Kumar</div><span class="text-muted small">+91 98765 00001</span></td>
-                                        <td><span class="followup-type-badge call"><i class="fas fa-phone"></i> Call</span></td>
-                                        <td>M.Tech AI</td>
-                                        <td><span class="text-danger fw-semibold">Dec 14 (Overdue)</span></td>
-                                        <td><span class="badge bg-danger">High</span></td>
-                                        <td>Sarah Patel</td>
-                                        <td><span class="badge bg-danger-subtle text-danger border border-danger-subtle">Overdue</span></td>
-                                        <td>Missing marksheets call reminder</td>
-                                        <td><a class="btn btn-sm btn-outline-primary"  href="<%= ResolveUrl("~/Admission-Manager/Followup-Details.aspx") %>"><i class="fas fa-eye"></i> Details</a></td>
-                                    </tr>
-                                    <tr data-status="pending">
-                                        <td><div class="fw-semibold">Rajesh Kumar</div><span class="text-muted small">+91 98765 43210</span></td>
-                                        <td><span class="followup-type-badge call"><i class="fas fa-phone"></i> Call</span></td>
-                                        <td>B.Tech CSE</td>
-                                        <td>Today • 3:00 PM</td>
-                                        <td><span class="badge bg-danger">High</span></td>
-                                        <td>Sarah Patel</td>
-                                        <td><span class="badge bg-warning-subtle text-warning border border-warning-subtle">Due Today</span></td>
-                                        <td>Application fee discussion call</td>
-                                        <td><a class="btn btn-sm btn-outline-primary"  href="<%= ResolveUrl("~/Admission-Manager/Followup-Details.aspx") %>"><i class="fas fa-eye"></i> Details</a></td>
-                                    </tr>
-                                    <tr data-status="completed">
-                                        <td><div class="fw-semibold">Priya Sharma</div><span class="text-muted small">+91 98765 43211</span></td>
-                                        <td><span class="followup-type-badge email"><i class="fas fa-envelope"></i> Email</span></td>
-                                        <td>MBA Finance</td>
-                                        <td>Today • 10:30 AM</td>
-                                        <td><span class="badge bg-info text-white">Medium</span></td>
-                                        <td>Meera Patil</td>
-                                        <td><span class="badge bg-success-subtle text-success border border-success-subtle">Completed</span></td>
-                                        <td>Confirmed document upload via email</td>
-                                        <td><a class="btn btn-sm btn-outline-primary"  href="<%= ResolveUrl("~/Admission-Manager/Followup-Details.aspx") %>"><i class="fas fa-eye"></i> Details</a></td>
-                                    </tr>
+                                    <asp:Repeater ID="rptFollowupsTable" runat="server">
+                                        <ItemTemplate>
+                                            <tr data-status="<%# Convert.ToString(Eval("status")).ToLower() %>">
+                                                <td><div class="fw-semibold"><%# Eval("contact_name") %></div><span class="text-muted small"><%# Eval("contact_phone") %></span></td>
+                                                <td><span class="followup-type-badge call"><i class="fas fa-phone"></i> <%# Eval("followup_type") %></span></td>
+                                                <td><%# Eval("subject") %></td>
+                                                <td><span class="fw-semibold"><%# FormatDate(Eval("followup_date")) %></span></td>
+                                                <td><span class="badge bg-danger"><%# Eval("priority") %></span></td>
+                                                <td><%# Eval("counselor_name") %></td>
+                                                <td><span class="badge bg-primary-subtle text-primary border border-primary-subtle"><%# Eval("status") %></span></td>
+                                                <td><%# Eval("description") %></td>
+                                                <td style="white-space: nowrap;">
+                                                    <div class="d-inline-flex align-items-center gap-1">
+                                                        <a class="btn btn-sm btn-outline-primary" href='<%# ResolveUrl("~/Admission-Manager/Followup-Details.aspx?id=" + Eval("id")) %>'><i class="fas fa-eye"></i> Details</a>
+                                                        <a class="btn btn-sm btn-primary" title="Assign Counselor" href='<%# ResolveUrl("~/Admission-Manager/Assign_Counselor.aspx?type=followup&id=" + Eval("id") + "&return=list") %>'><i class="fas fa-user-check"></i> Assign</a>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </ItemTemplate>
+                                    </asp:Repeater>
                                 </tbody>
                             </table>
                         </div>
@@ -607,36 +635,20 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr>
-                                        <td><div class="d-flex align-items-center gap-2"><div class="counselor-avatar-sm" style="width:32px;height:32px;border-radius:50%;background:var(--primary);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px">SP</div><span class="fw-semibold">Sarah Patel</span></div></td>
-                                        <td>Senior Counselor</td>
-                                        <td><span class="badge bg-warning-subtle text-dark fw-bold">5 Pending</span></td>
-                                        <td><strong class="text-success">4 Done</strong></td>
-                                        <td><span class="badge bg-danger">2 Overdue</span></td>
-                                        <td><strong class="text-primary">88.5%</strong></td>
-                                        <td><span class="badge bg-success">Optimal</span></td>
-                                        <td>10 mins ago</td>
-                                    </tr>
-                                    <tr>
-                                        <td><div class="d-flex align-items-center gap-2"><div class="counselor-avatar-sm" style="width:32px;height:32px;border-radius:50%;background:var(--info);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px">RG</div><span class="fw-semibold">Rahul Gupta</span></div></td>
-                                        <td>Admission Counselor</td>
-                                        <td><span class="badge bg-warning-subtle text-dark fw-bold">4 Pending</span></td>
-                                        <td><strong class="text-success">3 Done</strong></td>
-                                        <td><span class="badge bg-danger">1 Overdue</span></td>
-                                        <td><strong class="text-primary">91.2%</strong></td>
-                                        <td><span class="badge bg-success">Optimal</span></td>
-                                        <td>25 mins ago</td>
-                                    </tr>
-                                    <tr>
-                                        <td><div class="d-flex align-items-center gap-2"><div class="counselor-avatar-sm" style="width:32px;height:32px;border-radius:50%;background:var(--secondary);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px">MP</div><span class="fw-semibold">Meera Patil</span></div></td>
-                                        <td>Senior Counselor</td>
-                                        <td><span class="badge bg-warning-subtle text-dark fw-bold">3 Pending</span></td>
-                                        <td><strong class="text-success">5 Done</strong></td>
-                                        <td><span class="badge bg-success">0 Overdue</span></td>
-                                        <td><strong class="text-primary">96.0%</strong></td>
-                                        <td><span class="badge bg-success">Top Performer</span></td>
-                                        <td>5 mins ago</td>
-                                    </tr>
+                                    <asp:Repeater ID="rptCounselorActivities" runat="server">
+                                        <ItemTemplate>
+                                            <tr>
+                                                <td><div class="d-flex align-items-center gap-2"><div class="counselor-avatar-sm" style="width:32px;height:32px;border-radius:50%;background:var(--primary);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px"><%# GetInitials(Convert.ToString(Eval("name"))) %></div><span class="fw-semibold"><%# Eval("name") %></span></div></td>
+                                                <td><%# Eval("role") %></td>
+                                                <td><span class="badge bg-warning-subtle text-dark fw-bold"><%# Eval("pending_count") %> Pending</span></td>
+                                                <td><strong class="text-success"><%# Eval("completed_count") %> Done</strong></td>
+                                                <td><span class="badge bg-danger"><%# Eval("overdue_count") %> Overdue</span></td>
+                                                <td><strong class="text-primary">95%</strong></td>
+                                                <td><span class="badge bg-success">Active</span></td>
+                                                <td>Recently</td>
+                                            </tr>
+                                        </ItemTemplate>
+                                    </asp:Repeater>
                                 </tbody>
                             </table>
                         </div>
@@ -668,4 +680,5 @@
             listViewBtn.addEventListener('click', function () { showFollowupView('list'); });
             counselorActivityBtn.addEventListener('click', function () { showFollowupView('activity'); });
         </script>
+    </form>
 </asp:Content>
