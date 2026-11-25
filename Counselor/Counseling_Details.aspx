@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Counselor/Site1.Master" AutoEventWireup="true" CodeBehind="Counseling_Details.aspx.cs" Inherits="EduFlow.Counselor.Counseling_Details" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Counselor/Site1.Master" AutoEventWireup="true" CodeBehind="Counseling_Details.aspx.cs" Inherits="EduFlow.Counselor.Counseling_Details" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="TitleContent" runat="server">
 </asp:Content>
@@ -424,20 +424,18 @@
             </div>
         </header>
 
+        <form id="form1" runat="server">
         <div class="content-area">
             <!-- Back -->
             <div class="mb-3">
-                <a href="counseling-list.html" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left"></i>Back to Sessions</a>
+                <a href="<%= ResolveUrl("~/Counselor/Counseling.aspx") %>" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left"></i>Back to Counseling</a>
             </div>
 
             <!-- Detail Header -->
             <div class="detail-header">
                 <div class="detail-header-top">
-                    <div class="session-badge"><i class="fas fa-hashtag"></i>COU-2024-0045</div>
+                    <div class="session-badge"><i class="fas fa-hashtag"></i><asp:Literal ID="litSessionNo" runat="server" Text="COU-000" /></div>
                     <div class="header-actions">
-                        <button class="header-btn"><i class="fas fa-edit"></i>Edit</button>
-                        <button class="header-btn"><i class="fas fa-print"></i>Print</button>
-                        <button class="header-btn"><i class="fas fa-times"></i>Cancel</button>
                     </div>
                 </div>
 
@@ -445,28 +443,28 @@
                     <div class="header-section">
                         <h3>Student</h3>
                         <div class="header-person">
-                            <div class="header-avatar">RK</div>
+                            <div class="header-avatar"><asp:Literal ID="litStudentAvatar" runat="server" Text="ST" /></div>
                             <div>
-                                <p class="header-person-name">Rajesh Kumar</p>
-                                <p class="header-person-role">B.Tech Computer Science</p>
+                                <p class="header-person-name"><asp:Literal ID="litStudentName" runat="server" /></p>
+                                <p class="header-person-role"><asp:Literal ID="litCourseName" runat="server" /></p>
                             </div>
                         </div>
                     </div>
                     <div class="header-section">
                         <h3>Counselor</h3>
                         <div class="header-person">
-                            <div class="header-avatar">SP</div>
+                            <div class="header-avatar"><asp:Literal ID="litCounselorAvatar" runat="server" Text="C" /></div>
                             <div>
-                                <p class="header-person-name">Sarah Patel</p>
-                                <p class="header-person-role">Senior Counselor</p>
+                                <p class="header-person-name"><asp:Literal ID="litCounselorName" runat="server" /></p>
+                                <p class="header-person-role">Admission Counselor</p>
                             </div>
                         </div>
                     </div>
                     <div class="header-section">
                         <h3>Schedule</h3>
-                        <div class="header-schedule-item"><i class="far fa-calendar"></i><span>December 18, 2024</span></div>
-                        <div class="header-schedule-item"><i class="far fa-clock"></i><span>10:00 AM - 11:00 AM</span></div>
-                        <div class="header-schedule-item"><i class="fas fa-video"></i><span>Online (Zoom)</span></div>
+                        <div class="header-schedule-item"><i class="far fa-calendar"></i><span><asp:Literal ID="litSessionDate" runat="server" /></span></div>
+                        <div class="header-schedule-item"><i class="far fa-clock"></i><span><asp:Literal ID="litSessionTime" runat="server" /></span></div>
+                        <div class="header-schedule-item"><i class="fas fa-video"></i><span><asp:Literal ID="litMode" runat="server" /></span></div>
                     </div>
                 </div>
             </div>
@@ -487,242 +485,56 @@
 
                         <div class="info-grid">
                             <div class="info-item">
-                                <span class="info-label">Session Type</span>
-                                <span class="info-value">First Counseling</span>
-                            </div>
-                            <div class="info-item">
-                                <span class="info-label">Duration</span>
-                                <span class="info-value">60 Minutes</span>
+                                <span class="info-label">Agenda</span>
+                                <span class="info-value"><asp:Literal ID="litAgenda" runat="server" /></span>
                             </div>
                             <div class="info-item">
                                 <span class="info-label">Status</span>
-                                <span class="badge badge-primary" style="width: fit-content; padding: 6px 14px">Scheduled</span>
+                                <span class="badge badge-primary" style="width: fit-content; padding: 6px 14px"><asp:Literal ID="litStatus" runat="server" /></span>
                             </div>
                             <div class="info-item">
-                                <span class="info-label">Related Inquiry</span>
-                                <span class="info-value" style="color: var(--primary); cursor: pointer">#INQ-2024-001</span>
+                                <span class="info-label">Student Phone</span>
+                                <span class="info-value"><asp:Literal ID="litStudentPhone" runat="server" /></span>
                             </div>
                             <div class="info-item">
                                 <span class="info-label">Meeting Link</span>
-                                <a href="#" style="color: var(--primary); font-size: 14px; font-weight: 500">https://zoom.us/j/meeting123</a>
+                                <span class="info-value"><asp:Literal ID="litMeetingLink" runat="server" /></span>
                             </div>
                             <div class="info-item">
-                                <span class="info-label">Created On</span>
-                                <span class="info-value">Dec 15, 2024 at 10:30 AM</span>
+                                <span class="info-label">Outcome</span>
+                                <span class="info-value"><asp:Literal ID="litOutcome" runat="server" /></span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Agenda -->
-                    <div class="detail-section">
-                        <div class="section-header">
-                            <div class="section-title-icon">
-                                <div class="section-icon-circle"><i class="fas fa-list-check"></i></div>
-                                <div class="section-title-text">
-                                    <h3>Session Agenda</h3>
-                                    <p>Topics to be covered</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <ul style="padding-left: 20px; margin: 0; display: flex; flex-direction: column; gap: 12px">
-                            <li style="font-size: 14px; color: var(--on-surface)">Introduction and understanding student's academic background</li>
-                            <li style="font-size: 14px; color: var(--on-surface)">Discuss B.Tech CSE program curriculum and specializations</li>
-                            <li style="font-size: 14px; color: var(--on-surface)">Explain admission process and requirements</li>
-                            <li style="font-size: 14px; color: var(--on-surface)">Fee structure and scholarship opportunities</li>
-                            <li style="font-size: 14px; color: var(--on-surface)">Campus facilities and placement statistics</li>
-                            <li style="font-size: 14px; color: var(--on-surface)">Q&A and next steps</li>
-                        </ul>
-                    </div>
-
-                    <!-- Outcome (shown for completed sessions) -->
+                    <!-- Record Outcome -->
                     <div class="detail-section">
                         <div class="section-header">
                             <div class="section-title-icon">
                                 <div class="section-icon-circle"><i class="fas fa-clipboard-check"></i></div>
                                 <div class="section-title-text">
-                                    <h3>Session Outcome</h3>
-                                    <p>Record the session results</p>
+                                    <h3>Update Session Outcome</h3>
+                                    <p>Record counseling results &amp; mark completed</p>
                                 </div>
                             </div>
                         </div>
-
-                        <div class="form-group mb-3">
-                            <label style="font-size: 14px; font-weight: 600; display: block; margin-bottom: 8px">Outcome Status</label>
-                            <select class="form-select" style="max-width: 300px" id="outcomeStatus">
-                                <option value="">Select Outcome...</option>
-                                <option value="positive">Positive - Likely to Apply</option>
-                                <option value="neutral">Neutral - Needs More Info</option>
-                                <option value="negative">Negative - Not Interested</option>
-                                <option value="followup">Requires Follow-up</option>
-                            </select>
+                        <div class="mb-3">
+                            <label class="info-label">Session Status</label>
+                            <asp:DropDownList ID="ddlSessionStatus" runat="server" CssClass="form-select mt-1">
+                                <asp:ListItem Value="Scheduled">Scheduled</asp:ListItem>
+                                <asp:ListItem Value="Completed">Completed</asp:ListItem>
+                                <asp:ListItem Value="Cancelled">Cancelled</asp:ListItem>
+                            </asp:DropDownList>
                         </div>
-
-                        <div class="form-group mb-3">
-                            <label style="font-size: 14px; font-weight: 600; display: block; margin-bottom: 8px">Session Notes</label>
-                            <textarea class="notes-textarea" placeholder="Write detailed notes about the session outcome..."></textarea>
+                        <div class="mb-3">
+                            <label class="info-label">Outcome / Notes</label>
+                            <asp:TextBox ID="txtOutcome" runat="server" TextMode="MultiLine" Rows="3" CssClass="form-control mt-1" placeholder="Enter counseling outcome and next steps..." />
                         </div>
-
-                        <div class="form-group mb-3">
-                            <label style="font-size: 14px; font-weight: 600; display: block; margin-bottom: 8px">Student Feedback Rating</label>
-                            <div class="rating-stars">
-                                <i class="fas fa-star rating-star active" data-rating="1"></i>
-                                <i class="fas fa-star rating-star active" data-rating="2"></i>
-                                <i class="fas fa-star rating-star active" data-rating="3"></i>
-                                <i class="fas fa-star rating-star active" data-rating="4"></i>
-                                <i class="fas fa-star rating-star" data-rating="5"></i>
-                            </div>
-                        </div>
-
-                        <button class="btn btn-primary"><i class="fas fa-save"></i>Save Outcome</button>
-                    </div>
-                </div>
-
-                <div class="col-lg-4">
-                    <!-- Student Info -->
-                    <div class="detail-section">
-                        <div class="section-header">
-                            <div class="section-title-icon">
-                                <div class="section-icon-circle"><i class="fas fa-user"></i></div>
-                                <div class="section-title-text">
-                                    <h3>Student Info</h3>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="d-flex align-items-center gap-3 mb-3">
-                            <div class="session-avatar" style="width: 56px; height: 56px; font-size: 20px">RK</div>
-                            <div>
-                                <p style="margin: 0; font-size: 18px; font-weight: 600">Rajesh Kumar</p>
-                                <p style="margin: 0; font-size: 13px; color: var(--on-surface-variant)">B.Tech Computer Science</p>
-                            </div>
-                        </div>
-
-                        <div class="d-flex flex-column gap-3">
-                            <div style="display: flex; align-items: center; gap: 10px; font-size: 13px">
-                                <i class="fas fa-envelope" style="color: var(--primary); width: 16px"></i>
-                                <span>rajesh.kumar@email.com</span>
-                            </div>
-                            <div style="display: flex; align-items: center; gap: 10px; font-size: 13px">
-                                <i class="fas fa-phone" style="color: var(--primary); width: 16px"></i>
-                                <span>+91 98765 43210</span>
-                            </div>
-                            <div style="display: flex; align-items: center; gap: 10px; font-size: 13px">
-                                <i class="fas fa-map-marker-alt" style="color: var(--primary); width: 16px"></i>
-                                <span>Mumbai, Maharashtra</span>
-                            </div>
-                        </div>
-
-                        <a href="inquiry-details.html" class="btn btn-secondary btn-sm w-100 mt-3">
-                            <i class="fas fa-external-link-alt"></i>View Full Profile
-                        </a>
-                    </div>
-
-                    <!-- Quick Actions -->
-                    <div class="detail-section">
-                        <div class="section-header">
-                            <div class="section-title-icon">
-                                <div class="section-icon-circle"><i class="fas fa-bolt"></i></div>
-                                <div class="section-title-text">
-                                    <h3>Quick Actions</h3>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="d-flex flex-column gap-3">
-                            <div class="action-btn-large">
-                                <div class="action-btn-icon" style="background: rgba(79,70,229,0.1); color: var(--primary)">
-                                    <i class="fas fa-redo"></i>
-                                </div>
-                                <div>
-                                    <p class="action-btn-title">Reschedule</p>
-                                    <p class="action-btn-desc">Change date or time</p>
-                                </div>
-                            </div>
-
-                            <div class="action-btn-large">
-                                <div class="action-btn-icon" style="background: rgba(34,197,94,0.1); color: var(--success)">
-                                    <i class="fas fa-check-circle"></i>
-                                </div>
-                                <div>
-                                    <p class="action-btn-title">Mark Complete</p>
-                                    <p class="action-btn-desc">End session and record outcome</p>
-                                </div>
-                            </div>
-
-                            <div class="action-btn-large">
-                                <div class="action-btn-icon" style="background: rgba(0,81,213,0.1); color: var(--info)">
-                                    <i class="fas fa-calendar-plus"></i>
-                                </div>
-                                <div>
-                                    <p class="action-btn-title">Schedule Follow-up</p>
-                                    <p class="action-btn-desc">Book next session</p>
-                                </div>
-                            </div>
-
-                            <div class="action-btn-large">
-                                <div class="action-btn-icon" style="background: rgba(245,158,11,0.1); color: var(--warning)">
-                                    <i class="fas fa-envelope"></i>
-                                </div>
-                                <div>
-                                    <p class="action-btn-title">Send Reminder</p>
-                                    <p class="action-btn-desc">Email/SMS notification</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Session History -->
-                    <div class="detail-section">
-                        <div class="section-header">
-                            <div class="section-title-icon">
-                                <div class="section-icon-circle"><i class="fas fa-history"></i></div>
-                                <div class="section-title-text">
-                                    <h3>Previous Sessions</h3>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div style="text-align: center; padding: var(--spacing-lg); color: var(--on-surface-variant)">
-                            <i class="fas fa-calendar-times" style="font-size: 48px; color: var(--border-subtle); margin-bottom: var(--spacing-md); display: block"></i>
-                            <p style="font-size: 14px; font-weight: 500; margin: 0 0 4px 0">No Previous Sessions</p>
-                            <p style="font-size: 13px; margin: 0">This is the first counseling session for this student</p>
-                        </div>
+                        <asp:Button ID="btnSaveOutcome" runat="server" CssClass="btn btn-primary" Text="Save Outcome" OnClick="btnSaveOutcome_Click" />
                     </div>
                 </div>
             </div>
         </div>
+        </form>
     </main>
-    <script>
-// Sidebar
-document.getElementById('sidebarToggle').addEventListener('click', function () {
-    document.getElementById('sidebar').classList.toggle('collapsed');
-    document.getElementById('mainContent').classList.toggle('sidebar-collapsed');
-});
-
-// Rating Stars
-document.querySelectorAll('.rating-star').forEach(star => {
-    star.addEventListener('click', function () {
-        const rating = parseInt(this.dataset.rating);
-        document.querySelectorAll('.rating-star').forEach(s => {
-            s.classList.toggle('active', parseInt(s.dataset.rating) <= rating);
-        });
-    });
-
-    star.addEventListener('mouseenter', function () {
-        const rating = parseInt(this.dataset.rating);
-        document.querySelectorAll('.rating-star').forEach(s => {
-            if (parseInt(s.dataset.rating) <= rating) {
-                s.style.color = 'var(--warning)';
-            }
-        });
-    });
-
-    star.addEventListener('mouseleave', function () {
-        document.querySelectorAll('.rating-star').forEach(s => {
-            s.style.color = s.classList.contains('active') ? 'var(--warning)' : 'var(--border-subtle)';
-        });
-    });
-});
-    </script>
 </asp:Content>
