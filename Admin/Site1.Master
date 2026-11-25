@@ -295,7 +295,7 @@
 
                             <li class="nav-item">
 
-                                <a href="<%= ResolveUrl("~/Authentication/Login.aspx") %>"
+                                <a href="<%= ResolveUrl("~/Authentication/Logout.aspx") %>"
                                     class="nav-link text-danger"
                                     id="sidebarLogout">
 

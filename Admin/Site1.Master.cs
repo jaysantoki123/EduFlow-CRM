@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace EduFlow
 {
@@ -54,20 +54,23 @@ namespace EduFlow
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Check if user is logged in; if not, redirect to login
+            if (Session["UserId"] == null)
+            {
+                Response.Redirect("~/Authentication/Login.aspx", false);
+                Context.ApplicationInstance.CompleteRequest();
+                return;
+            }
+
+            // Set display-name defaults from login session if not already set
             if (Session["AdminName"] == null)
-                Session["AdminName"] = "Admin User";
+                Session["AdminName"] = Session["UserName"] ?? "Admin User";
 
             if (Session["AdminRole"] == null)
-                Session["AdminRole"] = "System Administrator";
-
-            if (Session["AdminUsername"] == null)
-                Session["AdminUsername"] = "admin";
+                Session["AdminRole"] = Session["UserRole"] ?? "System Administrator";
 
             if (Session["AdminEmail"] == null)
-                Session["AdminEmail"] = "admin@educrm.com";
-
-            if (Session["AdminPhone"] == null)
-                Session["AdminPhone"] = "+91 98765 43210";
+                Session["AdminEmail"] = Session["UserEmail"] ?? "admin@educrm.com";
         }
 
         protected string GetSidebarLinkClass(string pageName)
