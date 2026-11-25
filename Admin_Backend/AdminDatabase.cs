@@ -1,0 +1,593 @@
+using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Data;
+using System.Security.Cryptography;
+using System.Web;
+using System.Web.UI;
+using MySql.Data.MySqlClient;
+
+/// <summary>
+/// Central MySQL database connection and helper layer for the Admin panel.
+/// </summary>
+public static class AdminDatabase
+{
+    private static string ConnectionString
+    {
+        get
+        {
+            ConnectionStringSettings settings =
+                ConfigurationManager.ConnectionStrings["EduCRMConnection"]
+                ?? ConfigurationManager.ConnectionStrings["EduFlowDB"];
+
+            if (settings == null || string.IsNullOrWhiteSpace(settings.ConnectionString))
+            {
+                throw new InvalidOperationException(
+                    "Database connection string 'EduCRMConnection' was not found in Web.config.");
+            }
+
+            return settings.ConnectionString;
+        }
+    }
+
+    public static MySqlConnection GetConnection()
+    {
+        return new MySqlConnection(ConnectionString);
+    }
+
+    public static string CreatePasswordHash(string plainPassword)
+    {
+        const int iterations = 100000;
+        byte[] salt = new byte[16];
+
+        using (RandomNumberGenerator rng = RandomNumberGenerator.Create())
+        {
+            rng.GetBytes(salt);
+        }
+
+        byte[] hash;
+        using (Rfc2898DeriveBytes pbkdf2 = new Rfc2898DeriveBytes(
+            plainPassword, salt, iterations, HashAlgorithmName.SHA256))
+        {
+            hash = pbkdf2.GetBytes(32);
+        }
+
+        return "PBKDF2-SHA256$" +
+               iterations + "$" +
+               Convert.ToBase64String(salt) + "$" +
+               Convert.ToBase64String(hash);
+    }
+
+    public static bool VerifyPasswordHash(string plainPassword, string storedHash)
+    {
+        if (string.IsNullOrEmpty(plainPassword) || string.IsNullOrEmpty(storedHash))
+            return false;
+
+        if (!storedHash.StartsWith("PBKDF2-SHA256$", StringComparison.Ordinal))
+            return string.Equals(plainPassword, storedHash, StringComparison.Ordinal);
+
+        string[] parts = storedHash.Split('$');
+        if (parts.Length != 4)
+            return false;
+
+        int iterations;
+        if (!int.TryParse(parts[1], out iterations))
+            return false;
+
+        byte[] salt = Convert.FromBase64String(parts[2]);
+        byte[] expectedHash = Convert.FromBase64String(parts[3]);
+
+        byte[] actualHash;
+        using (Rfc2898DeriveBytes pbkdf2 = new Rfc2898DeriveBytes(
+            plainPassword, salt, iterations, HashAlgorithmName.SHA256))
+        {
+            actualHash = pbkdf2.GetBytes(expectedHash.Length);
+        }
+
+        if (actualHash.Length != expectedHash.Length)
+            return false;
+
+        int diff = 0;
+        for (int i = 0; i < actualHash.Length; i++)
+        {
+            diff |= actualHash[i] ^ expectedHash[i];
+        }
+        return diff == 0;
+    }
+}
+
+namespace EduFlow.Admin.Backend
+{
+    /// <summary>
+    /// Abstract base repository demonstrating Abstraction, Encapsulation, and Polymorphism.
+    /// </summary>
+    public abstract class AdminRepositoryBase
+    {
+        protected abstract string TableName { get; }
+
+        protected MySqlConnection CreateConnection()
+        {
+            return AdminDatabase.GetConnection();
+        }
+
+        public virtual int GetTotalCount()
+        {
+            return ExecuteScalarInt("SELECT COUNT(*) FROM " + TableName);
+        }
+
+        protected int ExecuteScalarInt(string query, params MySqlParameter[] parameters)
+        {
+            using (MySqlConnection con = CreateConnection())
+            using (MySqlCommand cmd = new MySqlCommand(query, con))
+            {
+                if (parameters != null && parameters.Length > 0)
+                    cmd.Parameters.AddRange(parameters);
+
+                con.Open();
+                object result = cmd.ExecuteScalar();
+                return (result == null || result == DBNull.Value) ? 0 : Convert.ToInt32(result);
+            }
+        }
+
+        protected DataTable ExecuteDataTable(string query, params MySqlParameter[] parameters)
+        {
+            DataTable dt = new DataTable();
+            using (MySqlConnection con = CreateConnection())
+            using (MySqlCommand cmd = new MySqlCommand(query, con))
+            {
+                if (parameters != null && parameters.Length > 0)
+                    cmd.Parameters.AddRange(parameters);
+
+                using (MySqlDataAdapter adapter = new MySqlDataAdapter(cmd))
+                {
+                    adapter.Fill(dt);
+                }
+            }
+            return dt;
+        }
+
+        protected DataRow ExecuteSingleRow(string query, params MySqlParameter[] parameters)
+        {
+            DataTable dt = ExecuteDataTable(query, parameters);
+            return dt.Rows.Count > 0 ? dt.Rows[0] : null;
+        }
+
+        protected int ExecuteNonQuery(string query, params MySqlParameter[] parameters)
+        {
+            using (MySqlConnection con = CreateConnection())
+            using (MySqlCommand cmd = new MySqlCommand(query, con))
+            {
+                if (parameters != null && parameters.Length > 0)
+                    cmd.Parameters.AddRange(parameters);
+
+                con.Open();
+                return cmd.ExecuteNonQuery();
+            }
+        }
+    }
+
+    public class AdminUserRepository : AdminRepositoryBase
+    {
+        protected override string TableName { get { return "users"; } }
+
+        public DataTable GetAllUsers()
+        {
+            return ExecuteDataTable(@"
+                SELECT u.id, u.role_id, r.role_name, u.name, u.email, u.phone, u.status, u.created_at
+                FROM users u
+                LEFT JOIN roles r ON u.role_id = r.id
+                ORDER BY u.id DESC");
+        }
+
+        public DataRow GetUserById(int userId)
+        {
+            return ExecuteSingleRow(@"
+                SELECT u.id, u.role_id, r.role_name, u.name, u.email, u.phone, u.status, u.created_at
+                FROM users u
+                LEFT JOIN roles r ON u.role_id = r.id
+                WHERE u.id = @id LIMIT 1",
+                new MySqlParameter("@id", userId));
+        }
+
+        public DataRow GetUserByEmail(string email)
+        {
+            return ExecuteSingleRow(@"
+                SELECT u.id, u.role_id, r.role_name, u.name, u.email, u.phone, u.password, u.status, u.created_at
+                FROM users u
+                LEFT JOIN roles r ON u.role_id = r.id
+                WHERE u.email = @email LIMIT 1",
+                new MySqlParameter("@email", email));
+        }
+
+        public int GetRoleIdByName(string roleName)
+        {
+            return ExecuteScalarInt(
+                "SELECT id FROM roles WHERE role_name = @roleName LIMIT 1",
+                new MySqlParameter("@roleName", roleName));
+        }
+
+        public int UpdateUser(int userId, int roleId, string name, string email, string phone, string status)
+        {
+            return ExecuteNonQuery(@"
+                UPDATE users
+                SET role_id = @roleId, name = @name, email = @email, phone = @phone, status = @status
+                WHERE id = @id",
+                new MySqlParameter("@roleId", roleId),
+                new MySqlParameter("@name", name),
+                new MySqlParameter("@email", email),
+                new MySqlParameter("@phone", phone ?? (object)DBNull.Value),
+                new MySqlParameter("@status", status),
+                new MySqlParameter("@id", userId));
+        }
+
+        public int UpdateProfile(int userId, string name, string email, string phone)
+        {
+            return ExecuteNonQuery(@"
+                UPDATE users
+                SET name = @name, email = @email, phone = @phone
+                WHERE id = @id",
+                new MySqlParameter("@name", name),
+                new MySqlParameter("@email", email),
+                new MySqlParameter("@phone", phone ?? (object)DBNull.Value),
+                new MySqlParameter("@id", userId));
+        }
+
+        public bool ChangePassword(int userId, string currentPlain, string newPlain, out string errorMessage)
+        {
+            errorMessage = null;
+            DataRow row = ExecuteSingleRow("SELECT password FROM users WHERE id = @id LIMIT 1",
+                new MySqlParameter("@id", userId));
+
+            if (row == null)
+            {
+                errorMessage = "User account not found.";
+                return false;
+            }
+
+            string stored = Convert.ToString(row["password"]);
+            if (!AdminDatabase.VerifyPasswordHash(currentPlain, stored))
+            {
+                errorMessage = "Current password is incorrect.";
+                return false;
+            }
+
+            string newHash = AdminDatabase.CreatePasswordHash(newPlain);
+            int affected = ExecuteNonQuery(
+                "UPDATE users SET password = @pwd WHERE id = @id",
+                new MySqlParameter("@pwd", newHash),
+                new MySqlParameter("@id", userId));
+
+            if (affected <= 0)
+            {
+                errorMessage = "Unable to update password.";
+                return false;
+            }
+            return true;
+        }
+
+        public int DeleteUser(int userId)
+        {
+            return ExecuteNonQuery("DELETE FROM users WHERE id = @id",
+                new MySqlParameter("@id", userId));
+        }
+
+        public DataTable GetRolesWithUserCounts()
+        {
+            return ExecuteDataTable(@"
+                SELECT r.id, r.role_name, COUNT(u.id) AS user_count
+                FROM roles r
+                LEFT JOIN users u ON r.id = u.role_id
+                GROUP BY r.id, r.role_name
+                ORDER BY r.id ASC");
+        }
+
+        public int CreateRole(string roleName)
+        {
+            return ExecuteNonQuery(
+                "INSERT INTO roles (role_name) VALUES (@roleName)",
+                new MySqlParameter("@roleName", roleName));
+        }
+    }
+
+    public class AdminCourseRepository : AdminRepositoryBase
+    {
+        protected override string TableName { get { return "courses"; } }
+
+        public DataTable GetAllCourses()
+        {
+            return ExecuteDataTable(@"
+                SELECT c.id, c.course_name, c.course_code, c.duration, c.description, c.status,
+                       (SELECT COUNT(*) FROM inquiries i WHERE i.course_id = c.id) AS inquiry_count,
+                       (SELECT COUNT(*) FROM students s WHERE s.course_id = c.id) AS student_count
+                FROM courses c
+                ORDER BY c.id DESC");
+        }
+
+        public DataRow GetCourseById(int courseId)
+        {
+            return ExecuteSingleRow(
+                "SELECT id, course_name, course_code, duration, description, status FROM courses WHERE id = @id LIMIT 1",
+                new MySqlParameter("@id", courseId));
+        }
+
+        public int InsertCourse(string courseName, string courseCode, string duration, string description, string status)
+        {
+            return ExecuteNonQuery(@"
+                INSERT INTO courses (course_name, course_code, duration, description, status)
+                VALUES (@name, @code, @duration, @description, @status)",
+                new MySqlParameter("@name", courseName),
+                new MySqlParameter("@code", string.IsNullOrWhiteSpace(courseCode) ? (object)DBNull.Value : courseCode),
+                new MySqlParameter("@duration", string.IsNullOrWhiteSpace(duration) ? (object)DBNull.Value : duration),
+                new MySqlParameter("@description", string.IsNullOrWhiteSpace(description) ? (object)DBNull.Value : description),
+                new MySqlParameter("@status", status));
+        }
+
+        public int UpdateCourse(int courseId, string courseName, string courseCode, string duration, string description, string status)
+        {
+            return ExecuteNonQuery(@"
+                UPDATE courses
+                SET course_name = @name, course_code = @code, duration = @duration, description = @description, status = @status
+                WHERE id = @id",
+                new MySqlParameter("@name", courseName),
+                new MySqlParameter("@code", string.IsNullOrWhiteSpace(courseCode) ? (object)DBNull.Value : courseCode),
+                new MySqlParameter("@duration", string.IsNullOrWhiteSpace(duration) ? (object)DBNull.Value : duration),
+                new MySqlParameter("@description", string.IsNullOrWhiteSpace(description) ? (object)DBNull.Value : description),
+                new MySqlParameter("@status", status),
+                new MySqlParameter("@id", courseId));
+        }
+
+        public int DeleteCourse(int courseId)
+        {
+            return ExecuteNonQuery("DELETE FROM courses WHERE id = @id",
+                new MySqlParameter("@id", courseId));
+        }
+    }
+
+    public class AdminCrmRepository : AdminRepositoryBase
+    {
+        protected override string TableName { get { return "inquiries"; } }
+
+        public Dictionary<string, int> GetDashboardStats()
+        {
+            var stats = new Dictionary<string, int>();
+            stats["TotalInquiries"] = ExecuteScalarInt("SELECT COUNT(*) FROM inquiries");
+            stats["NewInquiries"] = ExecuteScalarInt("SELECT COUNT(*) FROM inquiries WHERE status = 'New'");
+            stats["TotalApplications"] = ExecuteScalarInt("SELECT COUNT(*) FROM applications");
+            stats["TotalAdmissions"] = ExecuteScalarInt("SELECT COUNT(*) FROM applications WHERE status IN ('Approved','Enrolled')");
+            stats["PendingApplications"] = ExecuteScalarInt("SELECT COUNT(*) FROM applications WHERE status IN ('Submitted','Under Review','Document Verification')");
+            stats["TotalStudents"] = ExecuteScalarInt("SELECT COUNT(*) FROM students");
+            stats["ActiveStudents"] = ExecuteScalarInt("SELECT COUNT(*) FROM students WHERE status = 'Active'");
+            stats["TotalCourses"] = ExecuteScalarInt("SELECT COUNT(*) FROM courses");
+            stats["ActiveCourses"] = ExecuteScalarInt("SELECT COUNT(*) FROM courses WHERE status = 'Active'");
+            stats["TotalUsers"] = ExecuteScalarInt("SELECT COUNT(*) FROM users");
+            stats["TotalCounselors"] = ExecuteScalarInt("SELECT COUNT(*) FROM users WHERE role_id = 3");
+            stats["TotalCounseling"] = ExecuteScalarInt("SELECT COUNT(*) FROM counseling_sessions");
+            stats["PendingFollowups"] = ExecuteScalarInt("SELECT COUNT(*) FROM followups WHERE status = 'Pending'");
+            return stats;
+        }
+
+        public DataTable GetRecentApplications(int limit = 5)
+        {
+            return ExecuteDataTable(@"
+                SELECT a.id, a.application_no, a.application_date, a.status,
+                       CONCAT(i.first_name, ' ', i.last_name) AS applicant_name,
+                       c.course_name
+                FROM applications a
+                LEFT JOIN inquiries i ON a.inquiry_id = i.id
+                LEFT JOIN courses c ON a.course_id = c.id
+                ORDER BY a.id DESC
+                LIMIT @limit",
+                new MySqlParameter("@limit", limit));
+        }
+
+        public DataTable GetInquiries()
+        {
+            return ExecuteDataTable(@"
+                SELECT i.*, c.course_name, u.name AS counselor_name
+                FROM inquiries i
+                LEFT JOIN courses c ON i.course_id = c.id
+                LEFT JOIN users u ON i.counselor_id = u.id
+                ORDER BY i.id DESC");
+        }
+
+        public DataRow GetInquiryById(int id)
+        {
+            return ExecuteSingleRow(@"
+                SELECT i.*, c.course_name, u.name AS counselor_name
+                FROM inquiries i
+                LEFT JOIN courses c ON i.course_id = c.id
+                LEFT JOIN users u ON i.counselor_id = u.id
+                WHERE i.id = @id LIMIT 1",
+                new MySqlParameter("@id", id));
+        }
+
+        public DataTable GetCounselingSessions()
+        {
+            return ExecuteDataTable(@"
+                SELECT cs.*,
+                       CONCAT(COALESCE(i.first_name, s.first_name, ''), ' ', COALESCE(i.last_name, s.last_name, '')) AS student_name,
+                       u.name AS counselor_name
+                FROM counseling_sessions cs
+                LEFT JOIN inquiries i ON cs.inquiry_id = i.id
+                LEFT JOIN students s ON cs.student_id = s.id
+                LEFT JOIN users u ON cs.counselor_id = u.id
+                ORDER BY cs.session_date DESC, cs.id DESC");
+        }
+
+        public DataRow GetCounselingById(int id)
+        {
+            return ExecuteSingleRow(@"
+                SELECT cs.*,
+                       CONCAT(COALESCE(i.first_name, s.first_name, ''), ' ', COALESCE(i.last_name, s.last_name, '')) AS student_name,
+                       COALESCE(i.email, s.email) AS student_email,
+                       COALESCE(i.phone, s.phone) AS student_phone,
+                       u.name AS counselor_name
+                FROM counseling_sessions cs
+                LEFT JOIN inquiries i ON cs.inquiry_id = i.id
+                LEFT JOIN students s ON cs.student_id = s.id
+                LEFT JOIN users u ON cs.counselor_id = u.id
+                WHERE cs.id = @id LIMIT 1",
+                new MySqlParameter("@id", id));
+        }
+
+        public DataTable GetFollowups()
+        {
+            return ExecuteDataTable(@"
+                SELECT f.*,
+                       CONCAT(COALESCE(i.first_name, s.first_name, ''), ' ', COALESCE(i.last_name, s.last_name, '')) AS contact_name,
+                       COALESCE(i.phone, s.phone) AS contact_phone,
+                       u.name AS counselor_name
+                FROM followups f
+                LEFT JOIN inquiries i ON f.inquiry_id = i.id
+                LEFT JOIN students s ON f.student_id = s.id
+                LEFT JOIN users u ON f.counselor_id = u.id
+                ORDER BY f.followup_date DESC, f.id DESC");
+        }
+
+        public DataRow GetFollowupById(int id)
+        {
+            return ExecuteSingleRow(@"
+                SELECT f.*,
+                       CONCAT(COALESCE(i.first_name, s.first_name, ''), ' ', COALESCE(i.last_name, s.last_name, '')) AS contact_name,
+                       COALESCE(i.email, s.email) AS contact_email,
+                       COALESCE(i.phone, s.phone) AS contact_phone,
+                       u.name AS counselor_name
+                FROM followups f
+                LEFT JOIN inquiries i ON f.inquiry_id = i.id
+                LEFT JOIN students s ON f.student_id = s.id
+                LEFT JOIN users u ON f.counselor_id = u.id
+                WHERE f.id = @id LIMIT 1",
+                new MySqlParameter("@id", id));
+        }
+
+        public DataTable GetApplications()
+        {
+            return ExecuteDataTable(@"
+                SELECT a.*,
+                       CONCAT(i.first_name, ' ', i.last_name) AS applicant_name,
+                       i.email AS applicant_email,
+                       i.phone AS applicant_phone,
+                       c.course_name,
+                       u.name AS counselor_name
+                FROM applications a
+                LEFT JOIN inquiries i ON a.inquiry_id = i.id
+                LEFT JOIN courses c ON a.course_id = c.id
+                LEFT JOIN users u ON a.counselor_id = u.id
+                ORDER BY a.id DESC");
+        }
+
+        public DataRow GetApplicationById(int id)
+        {
+            return ExecuteSingleRow(@"
+                SELECT a.*,
+                       CONCAT(i.first_name, ' ', i.last_name) AS applicant_name,
+                       i.email AS applicant_email,
+                       i.phone AS applicant_phone,
+                       c.course_name,
+                       u.name AS counselor_name
+                FROM applications a
+                LEFT JOIN inquiries i ON a.inquiry_id = i.id
+                LEFT JOIN courses c ON a.course_id = c.id
+                LEFT JOIN users u ON a.counselor_id = u.id
+                WHERE a.id = @id LIMIT 1",
+                new MySqlParameter("@id", id));
+        }
+
+        public DataTable GetDocumentsByApplication(int applicationId)
+        {
+            return ExecuteDataTable(@"
+                SELECT d.*, u.name AS verified_by_name
+                FROM documents d
+                LEFT JOIN users u ON d.verified_by = u.id
+                WHERE d.application_id = @appId
+                ORDER BY d.id ASC",
+                new MySqlParameter("@appId", applicationId));
+        }
+
+        public DataTable GetStudents()
+        {
+            return ExecuteDataTable(@"
+                SELECT s.*, c.course_name, a.application_no
+                FROM students s
+                LEFT JOIN courses c ON s.course_id = c.id
+                LEFT JOIN applications a ON s.application_id = a.id
+                ORDER BY s.id DESC");
+        }
+
+        public DataRow GetStudentById(int id)
+        {
+            return ExecuteSingleRow(@"
+                SELECT s.*, c.course_name, a.application_no
+                FROM students s
+                LEFT JOIN courses c ON s.course_id = c.id
+                LEFT JOIN applications a ON s.application_id = a.id
+                WHERE s.id = @id LIMIT 1",
+                new MySqlParameter("@id", id));
+        }
+
+        public DataTable GetNotesForInquiry(int inquiryId)
+        {
+            return ExecuteDataTable(@"
+                SELECT n.*, u.name AS author_name
+                FROM notes n
+                LEFT JOIN users u ON n.user_id = u.id
+                WHERE n.inquiry_id = @id
+                ORDER BY n.created_at DESC",
+                new MySqlParameter("@id", inquiryId));
+        }
+
+        public DataTable GetNotesForStudent(int studentId)
+        {
+            return ExecuteDataTable(@"
+                SELECT n.*, u.name AS author_name
+                FROM notes n
+                LEFT JOIN users u ON n.user_id = u.id
+                WHERE n.student_id = @id
+                ORDER BY n.created_at DESC",
+                new MySqlParameter("@id", studentId));
+        }
+    }
+
+    /// <summary>
+    /// Base Page class for Admin pages demonstrating Inheritance and shared State/UI helpers.
+    /// </summary>
+    public class AdminBasePage : Page
+    {
+        protected void ShowAlert(string message)
+        {
+            string safe = HttpUtility.JavaScriptStringEncode(message ?? string.Empty);
+            ClientScript.RegisterStartupScript(
+                GetType(),
+                Guid.NewGuid().ToString(),
+                "alert('" + safe + "');",
+                true);
+        }
+
+        protected int GetQueryId(string key = "id")
+        {
+            int id;
+            return int.TryParse(Request.QueryString[key], out id) && id > 0 ? id : 0;
+        }
+
+        public string FormatDate(object date)
+        {
+            if (date == null || date == DBNull.Value)
+                return "—";
+            DateTime dt;
+            return DateTime.TryParse(date.ToString(), out dt) ? dt.ToString("dd MMM yyyy") : "—";
+        }
+
+        public string GetInitials(object name)
+        {
+            if (name == null || name == DBNull.Value)
+                return "U";
+            string text = name.ToString().Trim();
+            if (text.Length == 0)
+                return "U";
+            string[] parts = text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length == 1)
+                return parts[0].Substring(0, 1).ToUpperInvariant();
+            return (parts[0].Substring(0, 1) + parts[parts.Length - 1].Substring(0, 1)).ToUpperInvariant();
+        }
+    }
+}
