@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Application_List.aspx.cs" Inherits="EduFlow.Admission_Manager.Application_List" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Application_List.aspx.cs" Inherits="EduFlow.Admission_Manager.Application_List" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="TitleContent" runat="server">
 </asp:Content>
@@ -285,6 +285,16 @@
             border-radius: 3px;
         }
 
+        .app-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+
+            .app-table td {
+                vertical-align: middle;
+            }
+
         .action-btn-sm {
             width: 32px;
             height: 32px;
@@ -295,12 +305,26 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            flex-shrink: 0;
+            text-decoration: none;
+            transition: all 0.2s ease;
         }
 
             .action-btn-sm:hover {
                 background: var(--primary);
                 color: white;
                 border-color: var(--primary);
+                text-decoration: none;
+            }
+
+            .action-btn-sm.text-danger:hover {
+                background: var(--danger);
+                color: white !important;
+                border-color: var(--danger);
+            }
+
+            .action-btn-sm.text-danger:hover i {
+                color: white !important;
             }
 
 
@@ -349,13 +373,14 @@
     </style>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="MainContent" runat="server">
+    <form id="formAppList" runat="server">
     <main class="main-content" id="mainContent">
         <header class="topbar">
             <div class="topbar-left">
                
-                <div class="topbar-search">
-                    <i class="fas fa-search"></i>
-                    <input type="text" placeholder="Search applications...">
+                <div class="topbar-search d-flex align-items-center">
+                    <i class="fas fa-search me-2"></i>
+                    <asp:TextBox ID="txtSearch" runat="server" placeholder="Search applications..." AutoPostBack="true" OnTextChanged="txtSearch_TextChanged" CssClass="form-control form-control-sm border-0 bg-transparent text-white" />
                 </div>
             </div>
             
@@ -386,7 +411,7 @@
                         <div class="stats-icon primary"><i class="fas fa-file-import"></i></div>
                         <div class="stats-content">
                             <div class="stats-label">Total Applications</div>
-                            <div class="stats-value">253</div>
+                            <div class="stats-value"><asp:Literal ID="litTotalApps" runat="server" Text="0" /></div>
                         </div>
                     </div>
                 </div>
@@ -395,7 +420,7 @@
                         <div class="stats-icon warning"><i class="fas fa-hourglass-half"></i></div>
                         <div class="stats-content">
                             <div class="stats-label">Under Review</div>
-                            <div class="stats-value">18</div>
+                            <div class="stats-value"><asp:Literal ID="litUnderReview" runat="server" Text="0" /></div>
                         </div>
                     </div>
                 </div>
@@ -405,7 +430,7 @@
                         <div class="stats-icon success"><i class="fas fa-check-circle"></i></div>
                         <div class="stats-content">
                             <div class="stats-label">Approved</div>
-                            <div class="stats-value">98</div>
+                            <div class="stats-value"><asp:Literal ID="litApproved" runat="server" Text="0" /></div>
                         </div>
                     </div>
                 </div>
@@ -415,7 +440,7 @@
                         <div class="stats-icon" style="background: rgba(0,109,98,0.1); color: var(--tertiary)"><i class="fas fa-user-graduate"></i></div>
                         <div class="stats-content">
                             <div class="stats-label">Enrolled</div>
-                            <div class="stats-value">72</div>
+                            <div class="stats-value"><asp:Literal ID="litEnrolled" runat="server" Text="0" /></div>
                         </div>
                     </div>
                 </div>
@@ -430,23 +455,26 @@
                             <div class="pipeline-dot submitted"></div>
                             <h3>Submitted</h3>
                         </div>
-                        <span class="pipeline-count">8</span>
+                        <span class="pipeline-count"><asp:Literal ID="litCountSubmitted" runat="server" Text="0" /></span>
                     </div>
                     <div class="pipeline-body">
-                        <a href="<%= ResolveUrl("~/Admission-Manager/Application-Details.aspx") %>">
-                            <div class="app-mini-card">
-                                <div class="app-mini-top"><span class="app-mini-id">#APP-2024-0098</span><span class="app-mini-date">Dec 16</span></div>
-                                <div class="app-mini-student">
-                                    <div class="app-mini-avatar">RK</div>
-                                    <div>
-                                        <p class="app-mini-name">Rajesh Kumar</p>
-                                        <p class="app-mini-course">B.Tech CSE</p>
+                        <asp:Repeater ID="rptStageSubmitted" runat="server">
+                            <ItemTemplate>
+                                <a href='Application-Details.aspx?id=<%# Eval("id") %>'>
+                                    <div class="app-mini-card">
+                                        <div class="app-mini-top"><span class="app-mini-id">#<%# Eval("application_no") %></span><span class="app-mini-date"><%# Eval("application_date", "{0:MMM dd}") %></span></div>
+                                        <div class="app-mini-student">
+                                            <div class="app-mini-avatar"><%# GetInitials(Eval("applicant_name")) %></div>
+                                            <div>
+                                                <p class="app-mini-name"><%# Eval("applicant_name") %></p>
+                                                <p class="app-mini-course"><%# Eval("course_name") %></p>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center pt-2 border-top"><span class="text-muted small"><i class="fas fa-file me-1"></i><%# Eval("verified_docs") %>/<%# Eval("total_docs") %> docs</span><span class="badge bg-primary-subtle text-primary"><%# Eval("status") %></span></div>
                                     </div>
-                                </div>
-                                <div class="d-flex justify-content-between align-items-center pt-2 border-top"><span class="text-muted small"><i class="fas fa-file me-1"></i>5/8 docs</span><span class="badge bg-primary-subtle text-primary">30%</span></div>
-                            </div>
-                        </a>
-                       
+                                </a>
+                            </ItemTemplate>
+                        </asp:Repeater>
                     </div>
                 </div>
 
@@ -457,22 +485,26 @@
                             <div class="pipeline-dot review"></div>
                             <h3>Under Review</h3>
                         </div>
-                        <span class="pipeline-count">5</span>
+                        <span class="pipeline-count"><asp:Literal ID="litCountReview" runat="server" Text="0" /></span>
                     </div>
                     <div class="pipeline-body">
-                        <a href="<%= ResolveUrl("~/Admission-Manager/Application-Details.aspx") %>">
-                            <div class="app-mini-card">
-                                <div class="app-mini-top"><span class="app-mini-id">#APP-2024-0090</span><span class="app-mini-date">Dec 14</span></div>
-                                <div class="app-mini-student">
-                                    <div class="app-mini-avatar">PS</div>
-                                    <div>
-                                        <p class="app-mini-name">Priya Sharma</p>
-                                        <p class="app-mini-course">MBA Finance</p>
+                        <asp:Repeater ID="rptStageReview" runat="server">
+                            <ItemTemplate>
+                                <a href='Application-Details.aspx?id=<%# Eval("id") %>'>
+                                    <div class="app-mini-card">
+                                        <div class="app-mini-top"><span class="app-mini-id">#<%# Eval("application_no") %></span><span class="app-mini-date"><%# Eval("application_date", "{0:MMM dd}") %></span></div>
+                                        <div class="app-mini-student">
+                                            <div class="app-mini-avatar"><%# GetInitials(Eval("applicant_name")) %></div>
+                                            <div>
+                                                <p class="app-mini-name"><%# Eval("applicant_name") %></p>
+                                                <p class="app-mini-course"><%# Eval("course_name") %></p>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center pt-2 border-top"><span class="text-muted small"><i class="fas fa-file me-1"></i><%# Eval("verified_docs") %>/<%# Eval("total_docs") %> docs</span><span class="badge bg-warning-subtle text-dark"><%# Eval("status") %></span></div>
                                     </div>
-                                </div>
-                                <div class="d-flex justify-content-between align-items-center pt-2 border-top"><span class="text-muted small"><i class="fas fa-file me-1"></i>8/8 docs</span><span class="badge bg-warning-subtle text-dark">60%</span></div>
-                            </div>
-                        </a>
+                                </a>
+                            </ItemTemplate>
+                        </asp:Repeater>
                     </div>
                 </div>
 
@@ -483,22 +515,26 @@
                             <div class="pipeline-dot verified"></div>
                             <h3>Doc Verified</h3>
                         </div>
-                        <span class="pipeline-count">4</span>
+                        <span class="pipeline-count"><asp:Literal ID="litCountVerified" runat="server" Text="0" /></span>
                     </div>
                     <div class="pipeline-body">
-                        <a href="<%= ResolveUrl("~/Admission-Manager/Application-Details.aspx") %>">
-                            <div class="app-mini-card">
-                                <div class="app-mini-top"><span class="app-mini-id">#APP-2024-0082</span><span class="app-mini-date">Dec 12</span></div>
-                                <div class="app-mini-student">
-                                    <div class="app-mini-avatar">AV</div>
-                                    <div>
-                                        <p class="app-mini-name">Amit Verma</p>
-                                        <p class="app-mini-course">BCA</p>
+                        <asp:Repeater ID="rptStageVerified" runat="server">
+                            <ItemTemplate>
+                                <a href='Application-Details.aspx?id=<%# Eval("id") %>'>
+                                    <div class="app-mini-card">
+                                        <div class="app-mini-top"><span class="app-mini-id">#<%# Eval("application_no") %></span><span class="app-mini-date"><%# Eval("application_date", "{0:MMM dd}") %></span></div>
+                                        <div class="app-mini-student">
+                                            <div class="app-mini-avatar"><%# GetInitials(Eval("applicant_name")) %></div>
+                                            <div>
+                                                <p class="app-mini-name"><%# Eval("applicant_name") %></p>
+                                                <p class="app-mini-course"><%# Eval("course_name") %></p>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center pt-2 border-top"><span class="text-muted small"><i class="fas fa-file-check me-1"></i><%# Eval("verified_docs") %>/<%# Eval("total_docs") %> docs</span><span class="badge bg-info-subtle text-info"><%# Eval("status") %></span></div>
                                     </div>
-                                </div>
-                                <div class="d-flex justify-content-between align-items-center pt-2 border-top"><span class="text-muted small"><i class="fas fa-check-circle text-info me-1"></i>Verified</span><span class="badge bg-info-subtle text-info">80%</span></div>
-                            </div>
-                        </a>
+                                </a>
+                            </ItemTemplate>
+                        </asp:Repeater>
                     </div>
                 </div>
 
@@ -509,22 +545,26 @@
                             <div class="pipeline-dot approved"></div>
                             <h3>Approved</h3>
                         </div>
-                        <span class="pipeline-count">6</span>
+                        <span class="pipeline-count"><asp:Literal ID="litCountApproved" runat="server" Text="0" /></span>
                     </div>
                     <div class="pipeline-body">
-                        <a href="<%= ResolveUrl("~/Admission-Manager/Application-Details.aspx") %>">
-                            <div class="app-mini-card">
-                                <div class="app-mini-top"><span class="app-mini-id">#APP-2024-0075</span><span class="app-mini-date">Dec 10</span></div>
-                                <div class="app-mini-student">
-                                    <div class="app-mini-avatar">SK</div>
-                                    <div>
-                                        <p class="app-mini-name">Sneha Kapoor</p>
-                                        <p class="app-mini-course">B.Sc Physics</p>
+                        <asp:Repeater ID="rptStageApproved" runat="server">
+                            <ItemTemplate>
+                                <a href='Application-Details.aspx?id=<%# Eval("id") %>'>
+                                    <div class="app-mini-card">
+                                        <div class="app-mini-top"><span class="app-mini-id">#<%# Eval("application_no") %></span><span class="app-mini-date"><%# Eval("application_date", "{0:MMM dd}") %></span></div>
+                                        <div class="app-mini-student">
+                                            <div class="app-mini-avatar"><%# GetInitials(Eval("applicant_name")) %></div>
+                                            <div>
+                                                <p class="app-mini-name"><%# Eval("applicant_name") %></p>
+                                                <p class="app-mini-course"><%# Eval("course_name") %></p>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center pt-2 border-top"><span class="text-success small fw-semibold"><i class="fas fa-check-circle me-1"></i>Approved</span><span class="badge bg-success-subtle text-success"><%# Eval("status") %></span></div>
                                     </div>
-                                </div>
-                                <div class="d-flex justify-content-between align-items-center pt-2 border-top"><span class="text-success small fw-semibold"><i class="fas fa-check-circle me-1"></i>Letter Issued</span><span class="badge bg-success-subtle text-success">95%</span></div>
-                            </div>
-                        </a>
+                                </a>
+                            </ItemTemplate>
+                        </asp:Repeater>
                     </div>
                 </div>
 
@@ -535,22 +575,26 @@
                             <div class="pipeline-dot enrolled"></div>
                             <h3>Enrolled</h3>
                         </div>
-                        <span class="pipeline-count">3</span>
+                        <span class="pipeline-count"><asp:Literal ID="litCountEnrolled" runat="server" Text="0" /></span>
                     </div>
                     <div class="pipeline-body">
-                        <a href="<%= ResolveUrl("~/Admission-Manager/Application-Details.aspx") %>">
-                            <div class="app-mini-card">
-                                <div class="app-mini-top"><span class="app-mini-id">#APP-2024-0060</span><span class="app-mini-date">Dec 8</span></div>
-                                <div class="app-mini-student">
-                                    <div class="app-mini-avatar">VK</div>
-                                    <div>
-                                        <p class="app-mini-name">Vikram Kumar</p>
-                                        <p class="app-mini-course">B.Tech IT</p>
+                        <asp:Repeater ID="rptStageEnrolled" runat="server">
+                            <ItemTemplate>
+                                <a href='Application-Details.aspx?id=<%# Eval("id") %>'>
+                                    <div class="app-mini-card">
+                                        <div class="app-mini-top"><span class="app-mini-id">#<%# Eval("application_no") %></span><span class="app-mini-date"><%# Eval("application_date", "{0:MMM dd}") %></span></div>
+                                        <div class="app-mini-student">
+                                            <div class="app-mini-avatar"><%# GetInitials(Eval("applicant_name")) %></div>
+                                            <div>
+                                                <p class="app-mini-name"><%# Eval("applicant_name") %></p>
+                                                <p class="app-mini-course"><%# Eval("course_name") %></p>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center pt-2 border-top"><span class="text-tertiary small fw-semibold"><i class="fas fa-user-graduate me-1"></i>Enrolled</span><span class="badge bg-success text-white"><%# Eval("status") %></span></div>
                                     </div>
-                                </div>
-                                <div class="d-flex justify-content-between align-items-center pt-2 border-top"><span class="text-tertiary small fw-semibold"><i class="fas fa-user-graduate me-1"></i>Enrolled</span><span class="badge bg-success">100%</span></div>
-                            </div>
-                        </a>
+                                </a>
+                            </ItemTemplate>
+                        </asp:Repeater>
                     </div>
                 </div>
 
@@ -561,22 +605,26 @@
                             <div class="pipeline-dot rejected"></div>
                             <h3>Rejected</h3>
                         </div>
-                        <span class="pipeline-count">2</span>
+                        <span class="pipeline-count"><asp:Literal ID="litCountRejected" runat="server" Text="0" /></span>
                     </div>
                     <div class="pipeline-body">
-                        <a href="<%= ResolveUrl("~/Admission-Manager/Application-Details.aspx") %>">
-                            <div class="app-mini-card">
-                                <div class="app-mini-top"><span class="app-mini-id">#APP-2024-0070</span><span class="app-mini-date">Dec 9</span></div>
-                                <div class="app-mini-student">
-                                    <div class="app-mini-avatar">SR</div>
-                                    <div>
-                                        <p class="app-mini-name">Suman Rao</p>
-                                        <p class="app-mini-course">MBA HR</p>
+                        <asp:Repeater ID="rptStageRejected" runat="server">
+                            <ItemTemplate>
+                                <a href='Application-Details.aspx?id=<%# Eval("id") %>'>
+                                    <div class="app-mini-card">
+                                        <div class="app-mini-top"><span class="app-mini-id">#<%# Eval("application_no") %></span><span class="app-mini-date"><%# Eval("application_date", "{0:MMM dd}") %></span></div>
+                                        <div class="app-mini-student">
+                                            <div class="app-mini-avatar"><%# GetInitials(Eval("applicant_name")) %></div>
+                                            <div>
+                                                <p class="app-mini-name"><%# Eval("applicant_name") %></p>
+                                                <p class="app-mini-course"><%# Eval("course_name") %></p>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center pt-2 border-top"><span class="text-danger small"><i class="fas fa-times-circle me-1"></i>Rejected</span><span class="badge bg-danger text-white"><%# Eval("status") %></span></div>
                                     </div>
-                                </div>
-                                <div class="d-flex justify-content-between align-items-center pt-2 border-top"><span class="text-danger small"><i class="fas fa-times-circle me-1"></i>Ineligible</span><span class="badge bg-danger">Rejected</span></div>
-                            </div>
-                        </a>
+                                </a>
+                            </ItemTemplate>
+                        </asp:Repeater>
                     </div>
                 </div>
             </div>
@@ -588,121 +636,57 @@
                         <table class="app-table">
                             <thead>
                                 <tr>
-                                    <th>App ID</th>
+                                    <th style="width: 130px; white-space: nowrap;">App ID</th>
                                     <th>Student Name</th>
                                     <th>Applied Course</th>
-                                    <th>Applied Date</th>
-                                    <th>Documents</th>
-                                    <th>Progress</th>
-                                    <th>Status</th>
-                                    <th>Actions</th>
+                                    <th style="white-space: nowrap;">Applied Date</th>
+                                    <th style="white-space: nowrap;">Documents</th>
+                                    <th style="width: 120px;">Progress</th>
+                                    <th style="white-space: nowrap;">Status</th>
+                                    <th class="text-end" style="min-width: 190px; width: 190px; text-align: right;">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr>
-                                    <td><a style="color: var(--primary); font-weight: 600; cursor: pointer" href="<%= ResolveUrl("~/Admission-Manager/Application-Details.aspx") %>">#APP-2024-0098</a></td>
-                                    <td>
-                                        <div class="d-flex align-items-center gap-2">
-                                            <div class="app-mini-avatar">RK</div>
-                                            <span style="font-weight: 600">Rajesh Kumar</span>
-                                        </div>
-                                    </td>
-                                    <td>B.Tech CSE</td>
-                                    <td>Dec 16, 2024</td>
-                                    <td>5/8 uploaded</td>
-                                    <td>
-                                        <div class="progress-bar-table">
-                                            <div class="progress-fill-table" style="width: 30%; background: var(--primary)"></div>
-                                        </div>
-                                        30%</td>
-                                    <td><span class="status-chip submitted"><i class="fas fa-circle" style="font-size: 8px"></i>Submitted</span></td>
-                                    <td>
-                                        <a class="action-btn-sm" title="View Application Details" href="<%= ResolveUrl("~/Admission-Manager/Application-Details.aspx") %>"><i class="fas fa-eye"></i></a>
-                                        <a class="action-btn-sm" title="Edit Application Details" href="<%= ResolveUrl("~/Admission-Manager/Edit_Application.aspx") %>"><i class="fas fa-edit"></i></a>
-                                        <a class="action-btn-sm" title="Delete Application Details"><i class="fas fa-trash"></i></a>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td><a style="color: var(--primary); font-weight: 600; cursor: pointer" href="<%= ResolveUrl("~/Admission-Manager/Application-Details.aspx") %>">#APP-2024-0098</a></td>
-                                    <td>
-                                        <div class="d-flex align-items-center gap-2">
-                                            <div class="app-mini-avatar">PS</div>
-                                            <span style="font-weight: 600">Priya Sharma</span>
-                                        </div>
-                                    </td>
-                                    <td>MBA Finance</td>
-                                    <td>Dec 14, 2024</td>
-                                    <td>8/8 uploaded</td>
-                                    <td>
-                                        <div class="progress-bar-table">
-                                            <div class="progress-fill-table" style="width: 60%; background: var(--warning)"></div>
-                                        </div>
-                                        60%</td>
-                                    <td><span class="status-chip review"><i class="fas fa-circle" style="font-size: 8px"></i>Under Review</span></td>
-                                    <td>
-                                        <a class="action-btn-sm" title="View Application Details" href="<%= ResolveUrl("~/Admission-Manager/Application-Details.aspx") %>"><i class="fas fa-eye"></i></a>
-                                        <a class="action-btn-sm" title="Edit Application Details" href="<%= ResolveUrl("~/Admission-Manager/Edit_Application.aspx") %>"><i class="fas fa-edit"></i></a>
-                                        <a class="action-btn-sm" title="Delete Application Details"><i class="fas fa-trash"></i></a>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td><a style="color: var(--primary); font-weight: 600; cursor: pointer" href="<%= ResolveUrl("~/Admission-Manager/Application-Details.aspx") %>">#APP-2024-0098</a></td>
-                                    <td>
-                                        <div class="d-flex align-items-center gap-2">
-                                            <div class="app-mini-avatar">AV</div>
-                                            <span style="font-weight: 600">Amit Verma</span>
-                                        </div>
-                                    </td>
-                                    <td>BCA</td>
-                                    <td>Dec 12, 2024</td>
-                                    <td>8/8 verified</td>
-                                    <td>
-                                        <div class="progress-bar-table">
-                                            <div class="progress-fill-table" style="width: 80%; background: var(--info)"></div>
-                                        </div>
-                                        80%</td>
-                                    <td><span class="status-chip verified"><i class="fas fa-circle" style="font-size: 8px"></i>Verified</span></td>
-                                    <td>
-                                        <a class="action-btn-sm" title="View Application Details" href="<%= ResolveUrl("~/Admission-Manager/Application-Details.aspx") %>"><i class="fas fa-eye"></i></a>
-                                        <a class="action-btn-sm" title="Edit Application Details" href="<%= ResolveUrl("~/Admission-Manager/Edit_Application.aspx") %>"><i class="fas fa-edit"></i></a>
-                                        <a class="action-btn-sm" title="Delete Application Details"><i class="fas fa-trash"></i></a>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td><a style="color: var(--primary); font-weight: 600; cursor: pointer" href="<%= ResolveUrl("~/Admission-Manager/Application-Details.aspx") %>">#APP-2024-0098</a></td>
-                                    <td>
-                                        <div class="d-flex align-items-center gap-2">
-                                            <div class="app-mini-avatar">SK</div>
-                                            <span style="font-weight: 600">Sneha Kapoor</span>
-                                        </div>
-                                    </td>
-                                    <td>B.Sc Physics</td>
-                                    <td>Dec 10, 2024</td>
-                                    <td>8/8 verified</td>
-                                    <td>
-                                        <div class="progress-bar-table">
-                                            <div class="progress-fill-table" style="width: 95%; background: var(--success)"></div>
-                                        </div>
-                                        95%</td>
-                                    <td><span class="status-chip approved"><i class="fas fa-circle" style="font-size: 8px"></i>Approved</span></td>
-                                    <td>
-                                        <a class="action-btn-sm" title="View Application Details" href="<%= ResolveUrl("~/Admission-Manager/Application-Details.aspx") %>"><i class="fas fa-eye"></i></a>
-                                        <a class="action-btn-sm" title="Edit Application Details" href="<%= ResolveUrl("~/Admission-Manager/Edit_Application.aspx") %>"><i class="fas fa-edit"></i></a>
-                                        <a class="action-btn-sm" title="Delete Application Details"><i class="fas fa-trash"></i></a>
-                                    </td>
-                                </tr>
+                                <asp:Repeater ID="rptApplicationsTable" runat="server" OnItemCommand="rptApplicationsTable_ItemCommand">
+                                    <ItemTemplate>
+                                        <tr>
+                                            <td style="white-space: nowrap;"><a style="color: var(--primary); font-weight: 600; cursor: pointer" href='Application-Details.aspx?id=<%# Eval("id") %>'>#<%# Eval("application_no") %></a></td>
+                                            <td>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <div class="app-mini-avatar"><%# GetInitials(Eval("applicant_name")) %></div>
+                                                    <span style="font-weight: 600"><%# Eval("applicant_name") %></span>
+                                                </div>
+                                            </td>
+                                            <td><%# Eval("course_name") %></td>
+                                            <td style="white-space: nowrap;"><%# Eval("application_date", "{0:MMM dd, yyyy}") %></td>
+                                            <td style="white-space: nowrap;"><%# Eval("verified_docs") %>/<%# Eval("total_docs") %> docs</td>
+                                            <td>
+                                                <div class="progress-bar-table">
+                                                    <div class="progress-fill-table" style='width: <%# GetProgressPercent(Eval("status")) %>%; background: <%# GetProgressColor(Eval("status")) %>'></div>
+                                                </div>
+                                                <%# GetProgressPercent(Eval("status")) %>%
+                                            </td>
+                                            <td style="white-space: nowrap;"><span class='status-chip <%# GetStatusChipClass(Eval("status")) %>'><i class="fas fa-circle" style="font-size: 8px"></i> <%# Eval("status") %></span></td>
+                                            <td class="text-end" style="white-space: nowrap; width: 190px; min-width: 190px;">
+                                                <div class="d-inline-flex align-items-center justify-content-end gap-1">
+                                                    <a class="action-btn-sm" title="View Details" href='Application-Details.aspx?id=<%# Eval("id") %>'><i class="fas fa-eye"></i></a>
+                                                    <a class="action-btn-sm" title="Review / Approve" href='Admission_Approval.aspx?id=<%# Eval("id") %>'><i class="fas fa-check-double"></i></a>
+                                                    <a class="action-btn-sm" title="Verify Documents" href='Document_Verification.aspx?id=<%# Eval("id") %>'><i class="fas fa-file-check"></i></a>
+                                                    <a class="action-btn-sm" title="Admission Letter" href='Admission_Letter.aspx?id=<%# Eval("id") %>'><i class="fas fa-file-signature"></i></a>
+                                                    <asp:LinkButton ID="btnDelete" runat="server" CommandName="DeleteApp" CommandArgument='<%# Eval("id") %>' OnClientClick="return confirm('Are you sure you want to delete this application?');" CssClass="action-btn-sm text-danger" ToolTip="Delete Application"><i class="fas fa-trash"></i></asp:LinkButton>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </ItemTemplate>
+                                    <FooterTemplate>
+                                        <%# (rptApplicationsTable.Items.Count == 0) ? "<tr><td colspan='8' class='text-center py-4 text-muted'>No applications found.</td></tr>" : "" %>
+                                    </FooterTemplate>
+                                </asp:Repeater>
                             </tbody>
                         </table>
                     </div>
                     <div class="pagination">
-                        <div class="pagination-info">Showing <strong>1-4</strong> of <strong>284</strong> inquiries</div>
-                        <div class="pagination-controls">
-                            <button class="page-btn" disabled><i class="fas fa-chevron-left"></i></button>
-                            <button class="page-btn active">1</button>
-                            <button class="page-btn">2</button>
-                            <button class="page-btn">3</button>
-                            <button class="page-btn"><i class="fas fa-chevron-right"></i></button>
-                        </div>
+                        <div class="pagination-info"><asp:Literal ID="litTableInfo" runat="server" Text="Showing records" /></div>
                     </div>
                 </div>
             </div>
@@ -732,4 +716,5 @@
             document.getElementById('pipelineView').classList.remove('active');
         });
     </script>
+    </form>
 </asp:Content>

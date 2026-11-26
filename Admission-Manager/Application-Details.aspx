@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Application-Details.aspx.cs" Inherits="EduFlow.Admission_Manager.Application_Details" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Application-Details.aspx.cs" Inherits="EduFlow.Admission_Manager.Application_Details" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="TitleContent" runat="server">
     Application Details - EduFlow
 </asp:Content>
@@ -609,6 +609,7 @@
     </style>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="MainContent" runat="server">
+    <form id="form1" runat="server">
     <main class="main-content" id="mainContent">
             <header class="topbar">
                  <div class="topbar-search">
@@ -623,48 +624,58 @@
                 <!-- Header -->
                 <div class="detail-header">
                     <div class="header-top">
-                        <div class="d-flex gap-2 flex-wrap"><span class="header-badge"><i class="fas fa-hashtag"></i> APP-2024-0090</span><span class="header-badge" style="background:rgba(245,158,11,0.3)"><i class="fas fa-search"></i> Under Review</span></div>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <span class="header-badge"><i class="fas fa-hashtag"></i> <asp:Literal ID="litAppNo" runat="server" Text="APP-2026-001" /></span>
+                            <span class="header-badge" style="background:rgba(245,158,11,0.3)"><i class="fas fa-info-circle"></i> <asp:Literal ID="litStatusBadge" runat="server" Text="Under Review" /></span>
+                        </div>
                         <div class="header-actions">
-                            <a class="header-btn" href="<%= ResolveUrl("~/Admission-Manager/Document_Verification.aspx") %>"><i class="fas fa-file-check"></i> Verify Docs</a>
-                            <a class="header-btn" href="<%= ResolveUrl("~/Admission-Manager/Application-Edit.aspx") %>"><i class="fas fa-edit"></i> Edit</a>
+                            <asp:HyperLink ID="lnkVerifyDocs" runat="server" CssClass="header-btn"><i class="fas fa-file-check"></i> Verify Docs</asp:HyperLink>
+                            <asp:HyperLink ID="lnkApproval" runat="server" CssClass="header-btn"><i class="fas fa-check-double"></i> Decision</asp:HyperLink>
+                            <asp:HyperLink ID="lnkLetter" runat="server" CssClass="header-btn"><i class="fas fa-file-signature"></i> Offer Letter</asp:HyperLink>
+                            <asp:Button ID="btnConfirmAdmissionTop" runat="server" Text="Confirm Admission (Enroll)" Visible="false"
+                                CssClass="btn btn-success btn-sm fw-semibold" OnClick="btnConfirmAdmission_Click" CausesValidation="false"
+                                OnClientClick="return confirm('Confirm final admission and enroll this student?');" />
                         </div>
                     </div>
                     <div class="header-body">
                         <div>
                             <div class="header-section-label">Student</div>
                             <div class="header-person">
-                                <div class="header-avatar">PS</div>
+                                <div class="header-avatar"><asp:Literal ID="litAvatar" runat="server" Text="AM" /></div>
                                 <div>
-                                    <p class="header-section-value" style="font-size:22px">Priya Sharma</p>
-                                    <p class="header-section-sub">priya.sharma@email.com</p>
-                                    <p class="header-section-sub">+91 98765 43211</p>
+                                    <p class="header-section-value" style="font-size:22px"><asp:Literal ID="litStudentName" runat="server" Text="Applicant Name" /></p>
+                                    <p class="header-section-sub"><asp:Literal ID="litStudentEmail" runat="server" Text="email@educrm.com" /></p>
+                                    <p class="header-section-sub"><asp:Literal ID="litStudentPhone" runat="server" Text="+91 98765 00000" /></p>
                                 </div>
                             </div>
                         </div>
                         <div>
                             <div class="header-section-label">Course Applied</div>
-                            <p class="header-section-value">MBA Finance</p>
-                            <p class="header-section-sub">Session: 2024-2025</p>
+                            <p class="header-section-value"><asp:Literal ID="litCourseName" runat="server" Text="Course Name" /></p>
+                            <p class="header-section-sub">Code: <asp:Literal ID="litCourseCode" runat="server" Text="CRM" /></p>
                             <p class="header-section-sub">Full-Time Program</p>
                         </div>
                         <div>
                             <div class="header-section-label">Applied On</div>
-                            <p class="header-section-value">Dec 14, 2024</p>
-                            <p class="header-section-sub">Source: Counselor Referral</p>
-                            <p class="header-section-sub">Counselor: Rahul Gupta</p>
+                            <p class="header-section-value"><asp:Literal ID="litAppliedDate" runat="server" Text="Today" /></p>
+                            <p class="header-section-sub">Source: EduCRM Portal</p>
+                            <p class="header-section-sub">Counselor: <asp:Literal ID="litCounselorName" runat="server" Text="Assigned Counselor" /></p>
                         </div>
                     </div>
                 </div>
 
                 <!-- Progress Strip -->
                 <div class="progress-strip">
+                    <asp:Panel ID="pnlRejectedBanner" runat="server" Visible="false" CssClass="alert alert-danger mb-3">
+                        <i class="fas fa-times-circle me-2"></i>
+                        <strong>Application Rejected:</strong> Admission was denied. See remarks below for details.
+                    </asp:Panel>
                     <div class="progress-steps">
-                        <div class="progress-step completed"><div class="step-circle"><i class="fas fa-check"></i></div><span class="step-label">Submitted</span></div>
-                        <div class="progress-step active"><div class="step-circle">2</div><span class="step-label">Under Review</span></div>
-                        <div class="progress-step"><div class="step-circle">3</div><span class="step-label">Doc Verified</span></div>
-                        <div class="progress-step"><div class="step-circle">4</div><span class="step-label">Approved</span></div>
-                        <div class="progress-step"><div class="step-circle">5</div><span class="step-label">Fee Paid</span></div>
-                        <div class="progress-step"><div class="step-circle">6</div><span class="step-label">Enrolled</span></div>
+                        <div class='progress-step <%= GetStepClass(1) %>'><div class="step-circle"><%= GetStepIcon(1) %></div><span class="step-label">Submitted</span></div>
+                        <div class='progress-step <%= GetStepClass(2) %>'><div class="step-circle"><%= GetStepIcon(2) %></div><span class="step-label">Under Review</span></div>
+                        <div class='progress-step <%= GetStepClass(3) %>'><div class="step-circle"><%= GetStepIcon(3) %></div><span class="step-label">Doc Verified</span></div>
+                        <div class='progress-step <%= GetStepClass(4) %>'><div class="step-circle"><%= GetStepIcon(4) %></div><span class="step-label">Approved</span></div>
+                        <div class='progress-step <%= GetStepClass(5) %>'><div class="step-circle"><%= GetStepIcon(5) %></div><span class="step-label">Confirmed / Enrolled</span></div>
                     </div>
                 </div>
 
@@ -674,12 +685,12 @@
                         <div class="detail-section">
                             <div class="section-header"><div class="section-title-icon"><div class="section-icon-circle"><i class="fas fa-user"></i></div><div class="section-title-text"><h3>Personal Information</h3></div></div></div>
                             <div class="info-grid">
-                                <div class="info-item"><span class="info-label">Full Name</span><span class="info-value">Priya Sharma</span></div>
-                                <div class="info-item"><span class="info-label">Date of Birth</span><span class="info-value">Aug 22, 1999</span></div>
-                                <div class="info-item"><span class="info-label">Gender</span><span class="info-value">Female</span></div>
-                                <div class="info-item"><span class="info-label">Email</span><span class="info-value highlighted">priya.sharma@email.com</span></div>
-                                <div class="info-item"><span class="info-label">Phone</span><span class="info-value highlighted">+91 98765 43211</span></div>
-                                <div class="info-item"><span class="info-label">Address</span><span class="info-value">456 Park Avenue, Mumbai, Maharashtra — 400002</span></div>
+                                <div class="info-item"><span class="info-label">Full Name</span><span class="info-value"><asp:Literal ID="litFullName" runat="server" Text="—" /></span></div>
+                                <div class="info-item"><span class="info-label">Date of Birth</span><span class="info-value"><asp:Literal ID="litDob" runat="server" Text="—" /></span></div>
+                                <div class="info-item"><span class="info-label">Gender</span><span class="info-value"><asp:Literal ID="litGender" runat="server" Text="—" /></span></div>
+                                <div class="info-item"><span class="info-label">Email</span><span class="info-value highlighted"><asp:Literal ID="litEmail" runat="server" Text="—" /></span></div>
+                                <div class="info-item"><span class="info-label">Phone</span><span class="info-value highlighted"><asp:Literal ID="litPhone" runat="server" Text="—" /></span></div>
+                                <div class="info-item"><span class="info-label">Address</span><span class="info-value"><asp:Literal ID="litAddress" runat="server" Text="—" /></span></div>
                             </div>
                         </div>
 
@@ -687,37 +698,54 @@
                         <div class="detail-section">
                             <div class="section-header"><div class="section-title-icon"><div class="section-icon-circle"><i class="fas fa-graduation-cap"></i></div><div class="section-title-text"><h3>Academic Details</h3></div></div></div>
                             <div class="info-grid">
-                                <div class="info-item"><span class="info-label">Highest Qualification</span><span class="info-value">Bachelor's Degree (B.Com)</span></div>
-                                <div class="info-item"><span class="info-label">University</span><span class="info-value">Mumbai University</span></div>
-                                <div class="info-item"><span class="info-label">CGPA / Percentage</span><span class="info-value highlighted">8.2 CGPA (82%)</span></div>
-                                <div class="info-item"><span class="info-label">Year of Passing</span><span class="info-value">2022</span></div>
-                                <div class="info-item"><span class="info-label">Entrance Exam</span><span class="info-value">CAT 2024 — 92 Percentile</span></div>
-                                <div class="info-item"><span class="info-label">Work Experience</span><span class="info-value">2 years — Finance Analyst at ABC Corp</span></div>
+                                <div class="info-item"><span class="info-label">Highest Qualification</span><span class="info-value"><asp:Literal ID="litQualification" runat="server" Text="—" /></span></div>
+                                <div class="info-item"><span class="info-label">Previous Institution</span><span class="info-value"><asp:Literal ID="litInstitution" runat="server" Text="—" /></span></div>
+                                <div class="info-item"><span class="info-label">City</span><span class="info-value highlighted"><asp:Literal ID="litCity" runat="server" Text="—" /></span></div>
+                                <div class="info-item"><span class="info-label">Application Status</span><span class="info-value"><asp:Literal ID="litAppStatusDetail" runat="server" Text="Submitted" /></span></div>
+                                <div class="info-item"><span class="info-label">Counselor Assigned</span><span class="info-value"><asp:Literal ID="litCounselorAssigned" runat="server" Text="—" /></span></div>
+                                <div class="info-item"><span class="info-label">Remarks</span><span class="info-value"><asp:Literal ID="litRemarks" runat="server" Text="—" /></span></div>
                             </div>
                         </div>
 
                         <!-- Documents -->
                         <div class="detail-section">
                             <div class="section-header">
-                                <div class="section-title-icon"><div class="section-icon-circle"><i class="fas fa-file-alt"></i></div><div class="section-title-text"><h3>Documents</h3><p>8 of 8 uploaded</p></div></div>
-                                <a href="<%= ResolveUrl("~/Admission-Manager/Document_Verification.aspx") %>" class="btn btn-sm btn-primary"><i class="fas fa-check-double"></i> Verify All</a>
+                                <div class="section-title-icon"><div class="section-icon-circle"><i class="fas fa-file-alt"></i></div><div class="section-title-text"><h3>Documents</h3><p><asp:Literal ID="litDocsSummary" runat="server" Text="0 documents recorded" /></p></div></div>
+                                <asp:HyperLink ID="lnkVerifyHeader" runat="server" CssClass="btn btn-sm btn-primary"><i class="fas fa-check-double"></i> Verify All</asp:HyperLink>
                             </div>
                             <div class="doc-grid">
-                                <div class="doc-card"><div class="doc-icon verified"><i class="fas fa-file-pdf"></i></div><div class="doc-info"><p class="doc-name">10th Marksheet</p><p class="doc-meta">PDF • 2.4 MB</p></div><div class="doc-status"><span class="doc-status-badge verified"><i class="fas fa-check-circle"></i> Verified</span></div></div>
-                                <div class="doc-card"><div class="doc-icon verified"><i class="fas fa-file-pdf"></i></div><div class="doc-info"><p class="doc-name">12th Marksheet</p><p class="doc-meta">PDF • 2.1 MB</p></div><div class="doc-status"><span class="doc-status-badge verified"><i class="fas fa-check-circle"></i> Verified</span></div></div>
-                                <div class="doc-card"><div class="doc-icon verified"><i class="fas fa-file-pdf"></i></div><div class="doc-info"><p class="doc-name">Graduation Certificate</p><p class="doc-meta">PDF • 3.2 MB</p></div><div class="doc-status"><span class="doc-status-badge verified"><i class="fas fa-check-circle"></i> Verified</span></div></div>
-                                <div class="doc-card"><div class="doc-icon pending"><i class="fas fa-file-pdf"></i></div><div class="doc-info"><p class="doc-name">CAT Scorecard</p><p class="doc-meta">PDF • 1.5 MB</p></div><div class="doc-status"><span class="doc-status-badge pending"><i class="fas fa-clock"></i> Pending</span></div></div>
-                                <div class="doc-card"><div class="doc-icon pending"><i class="fas fa-file-image"></i></div><div class="doc-info"><p class="doc-name">Passport Photo</p><p class="doc-meta">JPG • 800 KB</p></div><div class="doc-status"><span class="doc-status-badge pending"><i class="fas fa-clock"></i> Pending</span></div></div>
-                                <div class="doc-card"><div class="doc-icon verified"><i class="fas fa-file-pdf"></i></div><div class="doc-info"><p class="doc-name">Aadhar Card</p><p class="doc-meta">PDF • 1.2 MB</p></div><div class="doc-status"><span class="doc-status-badge verified"><i class="fas fa-check-circle"></i> Verified</span></div></div>
-                                <div class="doc-card"><div class="doc-icon pending"><i class="fas fa-file-pdf"></i></div><div class="doc-info"><p class="doc-name">Experience Letter</p><p class="doc-meta">PDF • 1.8 MB</p></div><div class="doc-status"><span class="doc-status-badge pending"><i class="fas fa-clock"></i> Pending</span></div></div>
-                                <div class="doc-card"><div class="doc-icon verified"><i class="fas fa-file-pdf"></i></div><div class="doc-info"><p class="doc-name">Transfer Certificate</p><p class="doc-meta">PDF • 1.6 MB</p></div><div class="doc-status"><span class="doc-status-badge verified"><i class="fas fa-check-circle"></i> Verified</span></div></div>
+                                <asp:Repeater ID="rptDocuments" runat="server">
+                                    <ItemTemplate>
+                                        <div class="doc-card">
+                                            <div class='doc-icon <%# Convert.ToString(Eval("verification_status")).ToLower() %>'><i class="fas fa-file-alt"></i></div>
+                                            <div class="doc-info">
+                                                <p class="doc-name"><%# Eval("document_name") %></p>
+                                                <p class="doc-meta"><%# Eval("remarks") %></p>
+                                            </div>
+                                            <div class="doc-status">
+                                                <span class='doc-status-badge <%# Convert.ToString(Eval("verification_status")).ToLower() %>'>
+                                                    <i class="fas fa-check-circle"></i> <%# Eval("verification_status") %>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </ItemTemplate>
+                                    <FooterTemplate>
+                                        <%# (rptDocuments.Items.Count == 0) ? "<div class='text-muted p-3'>No documents recorded.</div>" : "" %>
+                                    </FooterTemplate>
+                                </asp:Repeater>
                             </div>
 
                             <!-- Approval Actions -->
-                            <div class="approval-actions">
-                                <a class="approval-btn verify" href="<%= ResolveUrl("~/Admission-Manager/Document_Verification.aspx") %>"><i class="fas fa-file-check"></i> Verify Documents</a>
-                                <a class="approval-btn approve" href="<%= ResolveUrl("~/Admission-Manager/Admission_Approval.aspx") %>"><i class="fas fa-check-circle"></i> Approve Application</a>
-                                <button class="approval-btn reject"><i class="fas fa-times-circle"></i> Reject Application</button>
+                            <div class="approval-actions flex-wrap">
+                                <asp:HyperLink ID="lnkActionVerify" runat="server" CssClass="approval-btn verify"><i class="fas fa-file-check"></i> Verify Documents</asp:HyperLink>
+                                <asp:HyperLink ID="lnkActionApprove" runat="server" CssClass="approval-btn approve"><i class="fas fa-check-circle"></i> Decision / Approval</asp:HyperLink>
+                                <asp:HyperLink ID="lnkActionLetter" runat="server" CssClass="approval-btn" Style="border-color: var(--primary); color: var(--primary);"><i class="fas fa-file-signature"></i> Offer Letter</asp:HyperLink>
+                                <asp:Button ID="btnConfirmAdmissionBottom" runat="server" Text="Confirm Admission &amp; Enroll Student" Visible="false"
+                                    CssClass="btn btn-success fw-semibold px-4" OnClick="btnConfirmAdmission_Click" CausesValidation="false"
+                                    OnClientClick="return confirm('Confirm final admission and create active Student enrollment?');" />
+                                <asp:HyperLink ID="lnkViewEnrolledStudent" runat="server" Visible="false" CssClass="approval-btn" Style="border-color: var(--success); color: var(--success);">
+                                    <i class="fas fa-user-graduate"></i> View Student Record
+                                </asp:HyperLink>
                             </div>
                         </div>
                     </div>
@@ -727,16 +755,13 @@
                         <div class="detail-section">
                             <div class="section-header"><div class="section-title-icon"><div class="section-icon-circle"><i class="fas fa-rupee-sign"></i></div><div class="section-title-text"><h3>Fee Summary</h3></div></div></div>
                             <table class="fee-table">
-                                <tr><td>Tuition Fee</td><td style="text-align:right">₹4,50,000</td></tr>
-                                <tr><td>Registration Fee</td><td style="text-align:right">₹10,000</td></tr>
-                                <tr><td>Library & Lab</td><td style="text-align:right">₹25,000</td></tr>
-                                <tr><td>Exam Fee</td><td style="text-align:right">₹15,000</td></tr>
-                                <tr><td style="color:var(--success)">Scholarship (-20%)</td><td style="text-align:right;color:var(--success)">-₹90,000</td></tr>
-                                <tr><td style="color:var(--primary)">Total Payable</td><td style="text-align:right;color:var(--primary)">₹4,10,000</td></tr>
+                                <tr><td>Tuition Fee</td><td style="text-align:right"><asp:Literal ID="litTuitionFee" runat="server" Text="₹0" /></td></tr>
+                                <tr><td>Registration &amp; Lab Fee</td><td style="text-align:right">₹50,000</td></tr>
+                                <tr><td style="color:var(--primary); font-weight:700">Total Program Fee</td><td style="text-align:right;color:var(--primary); font-weight:700"><asp:Literal ID="litTotalPayable" runat="server" Text="₹0" /></td></tr>
                             </table>
                             <div style="margin-top:var(--spacing-md);padding:var(--spacing-md);background:rgba(34,197,94,0.1);border-radius:var(--radius-lg);text-align:center">
-                                <p style="font-size:12px;color:var(--success);font-weight:600;margin:0">PAYMENT STATUS</p>
-                                <p style="font-size:16px;font-weight:700;color:var(--on-surface);margin:4px 0 0 0">₹0 / ₹4,10,000 Paid</p>
+                                <p style="font-size:12px;color:var(--success);font-weight:600;margin:0">APPLICATION STATUS</p>
+                                <p style="font-size:16px;font-weight:700;color:var(--on-surface);margin:4px 0 0 0"><asp:Literal ID="litPaymentStatus" runat="server" Text="Pending Review" /></p>
                             </div>
                         </div>
 
@@ -747,109 +772,31 @@
                                     <div class="section-icon-circle"><i class="fas fa-stream"></i></div>
                                     <div class="section-title-text">
                                         <h3>Activity Timeline</h3>
-                                        <p>Student milestone progression</p>
+                                        <p>Live student milestone progression</p>
                                     </div>
                                 </div>
                             </div>
 
                             <div class="v-timeline">
-                                <div class="v-timeline-item">
-                                    <div class="v-timeline-badge bg-primary text-white"><i class="fas fa-file-alt"></i></div>
-                                    <div class="v-timeline-content">
-                                        <div class="d-flex justify-content-between align-items-center mb-1">
-                                            <h6 class="fw-bold mb-0" style="font-size:13px">Inquiry Created</h6>
-                                            <span class="badge bg-light text-dark border">Dec 1</span>
+                                <asp:Repeater ID="rptAppTimeline" runat="server">
+                                    <ItemTemplate>
+                                        <div class="v-timeline-item mb-2">
+                                            <div class='v-timeline-badge <%# Eval("BadgeClass") %>'><i class='<%# Eval("IconClass") %>'></i></div>
+                                            <div class="v-timeline-content">
+                                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                                    <h6 class="fw-bold mb-0" style="font-size:13px"><%# Server.HtmlEncode(Convert.ToString(Eval("Title"))) %></h6>
+                                                    <span class="badge bg-light text-dark border"><%# Eval("DateLabel") %></span>
+                                                </div>
+                                                <p class="text-muted small mb-0"><%# Server.HtmlEncode(Convert.ToString(Eval("Description"))) %></p>
+                                            </div>
                                         </div>
-                                        <p class="text-muted small mb-0">Web inquiry received for MBA</p>
-                                    </div>
-                                </div>
-                                <div class="v-timeline-arrow"><i class="fas fa-arrow-down"></i></div>
-
-                                <div class="v-timeline-item">
-                                    <div class="v-timeline-badge bg-info text-white"><i class="fas fa-user-check"></i></div>
-                                    <div class="v-timeline-content">
-                                        <div class="d-flex justify-content-between align-items-center mb-1">
-                                            <h6 class="fw-bold mb-0" style="font-size:13px">Assigned to Sarah</h6>
-                                            <span class="badge bg-light text-dark border">Dec 2</span>
-                                        </div>
-                                        <p class="text-muted small mb-0">Assigned to Sarah Patel</p>
-                                    </div>
-                                </div>
-                                <div class="v-timeline-arrow"><i class="fas fa-arrow-down"></i></div>
-
-                                <div class="v-timeline-item">
-                                    <div class="v-timeline-badge bg-warning text-dark"><i class="fas fa-user-tie"></i></div>
-                                    <div class="v-timeline-content">
-                                        <div class="d-flex justify-content-between align-items-center mb-1">
-                                            <h6 class="fw-bold mb-0" style="font-size:13px">Counseling Completed</h6>
-                                            <span class="badge bg-light text-dark border">Dec 3</span>
-                                        </div>
-                                        <p class="text-muted small mb-0">1-on-1 counseling completed</p>
-                                    </div>
-                                </div>
-                                <div class="v-timeline-arrow"><i class="fas fa-arrow-down"></i></div>
-
-                                <div class="v-timeline-item">
-                                    <div class="v-timeline-badge bg-primary text-white"><i class="fas fa-phone-alt"></i></div>
-                                    <div class="v-timeline-content">
-                                        <div class="d-flex justify-content-between align-items-center mb-1">
-                                            <h6 class="fw-bold mb-0" style="font-size:13px">Follow-up Done</h6>
-                                            <span class="badge bg-light text-dark border">Dec 5</span>
-                                        </div>
-                                        <p class="text-muted small mb-0">Fee structure call completed</p>
-                                    </div>
-                                </div>
-                                <div class="v-timeline-arrow"><i class="fas fa-arrow-down"></i></div>
-
-                                <div class="v-timeline-item">
-                                    <div class="v-timeline-badge text-white" style="background:#8b5cf6"><i class="fas fa-paper-plane"></i></div>
-                                    <div class="v-timeline-content">
-                                        <div class="d-flex justify-content-between align-items-center mb-1">
-                                            <h6 class="fw-bold mb-0" style="font-size:13px">Application Submitted</h6>
-                                            <span class="badge bg-light text-dark border">Dec 7</span>
-                                        </div>
-                                        <p class="text-muted small mb-0">Application form submitted</p>
-                                    </div>
-                                </div>
-                                <div class="v-timeline-arrow"><i class="fas fa-arrow-down"></i></div>
-
-                                <div class="v-timeline-item">
-                                    <div class="v-timeline-badge bg-secondary text-white"><i class="fas fa-check-double"></i></div>
-                                    <div class="v-timeline-content">
-                                        <div class="d-flex justify-content-between align-items-center mb-1">
-                                            <h6 class="fw-bold mb-0" style="font-size:13px">Documents Verified</h6>
-                                            <span class="badge bg-light text-dark border">Dec 9</span>
-                                        </div>
-                                        <p class="text-muted small mb-0">Marksheets & ID proof verified</p>
-                                    </div>
-                                </div>
-                                <div class="v-timeline-arrow"><i class="fas fa-arrow-down"></i></div>
-
-                                <div class="v-timeline-item">
-                                    <div class="v-timeline-badge bg-success text-white"><i class="fas fa-graduation-cap"></i></div>
-                                    <div class="v-timeline-content">
-                                        <div class="d-flex justify-content-between align-items-center mb-1">
-                                            <h6 class="fw-bold mb-0" style="font-size:13px">Admission Approved</h6>
-                                            <span class="badge bg-success text-white">Dec 10</span>
-                                        </div>
-                                        <p class="text-muted small mb-0">Seat allocated & enrolled</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Activity Log -->
-                        <div class="detail-section">
-                            <div class="section-header"><div class="section-title-icon"><div class="section-icon-circle"><i class="fas fa-history"></i></div><div class="section-title-text"><h3>Activity Log</h3></div></div></div>
-                            <div class="d-flex flex-column gap-3">
-                                <div class="d-flex gap-2"><div style="width:8px;height:8px;border-radius:50%;background:var(--warning);margin-top:6px;flex-shrink:0"></div><div><p style="margin:0;font-size:13px;font-weight:600">Application moved to Under Review</p><p style="margin:0;font-size:11px;color:var(--on-surface-variant)">Dec 15, 2024 at 2:30 PM • Admin</p></div></div>
-                                <div class="d-flex gap-2"><div style="width:8px;height:8px;border-radius:50%;background:var(--success);margin-top:6px;flex-shrink:0"></div><div><p style="margin:0;font-size:13px;font-weight:600">4 documents verified</p><p style="margin:0;font-size:11px;color:var(--on-surface-variant)">Dec 15, 2024 at 11:00 AM • Admin</p></div></div>
-                                <div class="d-flex gap-2"><div style="width:8px;height:8px;border-radius:50%;background:var(--primary);margin-top:6px;flex-shrink:0"></div><div><p style="margin:0;font-size:13px;font-weight:600">All documents uploaded</p><p style="margin:0;font-size:11px;color:var(--on-surface-variant)">Dec 14, 2024 at 4:00 PM • Student</p></div></div>
-                                <div class="d-flex gap-2"><div style="width:8px;height:8px;border-radius:50%;background:var(--primary);margin-top:6px;flex-shrink:0"></div><div><p style="margin:0;font-size:13px;font-weight:600">Application submitted</p><p style="margin:0;font-size:11px;color:var(--on-surface-variant)">Dec 14, 2024 at 2:30 PM • Student</p></div></div>
+                                    </ItemTemplate>
+                                </asp:Repeater>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
         </main>
+    </form>
 </asp:Content>

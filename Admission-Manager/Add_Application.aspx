@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Add_Application.aspx.cs" Inherits="EduFlow.Admission_Manager.Add_Application" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Add_Application.aspx.cs" Inherits="EduFlow.Admission_Manager.Add_Application" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="TitleContent" runat="server">
     Add Application - EduFlow CRM 
@@ -847,13 +847,6 @@
                              <label class="form-label required" for="appliedCourse">Applied Course</label>
                              <asp:DropDownList ID="appliedCourse" CssClass="form-select" runat="server">
                                  <asp:ListItem Value="">Select Course</asp:ListItem>
-                                 <asp:ListItem Value="btech-cse">B.Tech – Computer Science Engineering</asp:ListItem>
-                                 <asp:ListItem Value="btech-mech">B.Tech – Mechanical Engineering</asp:ListItem>
-                                 <asp:ListItem Value="btech-civil">B.Tech – Civil Engineering</asp:ListItem>
-                                 <asp:ListItem Value="mba">MBA – Business Administration</asp:ListItem>
-                                 <asp:ListItem Value="bca">BCA – Computer Applications</asp:ListItem>
-                                 <asp:ListItem Value="mca">MCA – Computer Applications</asp:ListItem>
-                                 <asp:ListItem Value="bsc">B.Sc – Physics / Chemistry / Math</asp:ListItem>
                              </asp:DropDownList>
                              <asp:RequiredFieldValidator ID="rfvAppliedCourse" runat="server" ControlToValidate="appliedCourse" InitialValue="" ErrorMessage="Applied course is required." CssClass="validation-error" ValidationGroup="ConvertApp" Display="Dynamic" ForeColor="Red" SetFocusOnError="true" />
                          </div>
