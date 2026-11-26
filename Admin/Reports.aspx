@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Admin/Site1.Master" AutoEventWireup="true" CodeBehind="Reports.aspx.cs" Inherits="EduFlow.Admin.Reports" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Admin/Site1.Master" AutoEventWireup="true" CodeBehind="Reports.aspx.cs" Inherits="EduFlow.Admin.Reports" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="TitleContent" runat="server">
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="HeadContent" runat="server">
@@ -266,7 +266,7 @@
                     <div class="report-table-card">
                         <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
                             <h3 class="headline-sm mb-0" id="tableTitle">Report Data Matrix</h3>
-                            <span class="text-muted small">Generated on Dec 16, 2024</span>
+                            <span class="text-muted small">Generated on <%= DateTime.Now.ToString("MMM dd, yyyy") %></span>
                         </div>
                         <div style="overflow-x:auto">
                             <table class="report-table" id="reportTable">
@@ -299,168 +299,41 @@
             document.getElementById('mainContent').classList.toggle('sidebar-collapsed');
         });
 
-        // Report Data Dictionary
-        const reportsData = {
-            'inquiry': {
-                title: '<i class="fas fa-clipboard-list me-2"></i>Inquiry Analytics Report',
-                sub: 'Detailed breakdown of lead generation channels, conversion rates, and inquiry statuses',
-                kpis: [
-                    { label: 'Total Inquiries', val: '1,284', icon: 'fas fa-inbox', color: 'var(--primary)' },
-                    { label: 'New This Month', val: '342', icon: 'fas fa-star', color: 'var(--info)' },
-                    { label: 'Converted Leads', val: '856', icon: 'fas fa-check-circle', color: 'var(--success)' },
-                    { label: 'Conversion Rate', val: '66.7%', icon: 'fas fa-percentage', color: 'var(--tertiary)' }
-                ],
-                tableHead: '<tr><th>Channel / Program</th><th>Inquiries Received</th><th>Contacted</th><th>Converted</th><th>Conversion Rate</th></tr>',
-                tableBody: `
-                    <tr><td class="fw-semibold">Website Direct Inquiries</td><td>480</td><td>420</td><td>320</td><td><span class="badge bg-success">66.6%</span></td></tr>
-                    <tr><td class="fw-semibold">Social Media Campaigns</td><td>350</td><td>290</td><td>210</td><td><span class="badge bg-success">60.0%</span></td></tr>
-                    <tr><td class="fw-semibold">Campus Walk-ins</td><td>280</td><td>280</td><td>230</td><td><span class="badge bg-success">82.1%</span></td></tr>
-                    <tr><td class="fw-semibold">Referrals & Alumni</td><td>174</td><td>170</td><td>152</td><td><span class="badge bg-success">87.3%</span></td></tr>
-                `
-            },
-            'counseling': {
-                title: '<i class="fas fa-user-tie me-2"></i>Counseling Performance Report',
-                sub: 'Analysis of scheduled sessions, completion rates, counselor feedback, and conversion',
-                kpis: [
-                    { label: 'Sessions Conducted', val: '412', icon: 'fas fa-calendar-check', color: 'var(--primary)' },
-                    { label: 'Completed Rate', val: '88.2%', icon: 'fas fa-check-double', color: 'var(--success)' },
-                    { label: 'Avg Rating', val: '4.8 / 5', icon: 'fas fa-star', color: 'var(--warning)' },
-                    { label: 'Lead Conversion', val: '64.1%', icon: 'fas fa-chart-line', color: 'var(--info)' }
-                ],
-                tableHead: '<tr><th>Counselor Name</th><th>Sessions Conducted</th><th>Completion Rate</th><th>Avg Rating</th><th>Conversions</th></tr>',
-                tableBody: `
-                    <tr><td class="fw-semibold">Sarah Patel</td><td>142</td><td>92.4%</td><td>★ 4.9</td><td>88 Admissions</td></tr>
-                    <tr><td class="fw-semibold">Rahul Gupta</td><td>130</td><td>86.1%</td><td>★ 4.7</td><td>74 Admissions</td></tr>
-                    <tr><td class="fw-semibold">Meera Patil</td><td>140</td><td>89.3%</td><td>★ 4.8</td><td>82 Admissions</td></tr>
-                `
-            },
-            'followup': {
-                title: '<i class="fas fa-phone-alt me-2"></i>Follow-up Efficiency Report',
-                sub: 'Metrics on follow-up tasks, turnaround response times, SLA adherence, and overdue resolution',
-                kpis: [
-                    { label: 'Follow-ups Logged', val: '890', icon: 'fas fa-tasks', color: 'var(--primary)' },
-                    { label: 'Completed Today', val: '45', icon: 'fas fa-check-circle', color: 'var(--success)' },
-                    { label: 'Overdue Count', val: '7', icon: 'fas fa-exclamation-triangle', color: 'var(--danger)' },
-                    { label: 'SLA Adherence', val: '94.2%', icon: 'fas fa-clock', color: 'var(--info)' }
-                ],
-                tableHead: '<tr><th>Follow-up Channel</th><th>Total Logged</th><th>Completed On-Time</th><th>Overdue</th><th>Response Rate</th></tr>',
-                tableBody: `
-                    <tr><td class="fw-semibold">Phone Calls</td><td>450</td><td>425</td><td>5</td><td><span class="badge bg-success">94.4%</span></td></tr>
-                    <tr><td class="fw-semibold">WhatsApp Messages</td><td>310</td><td>300</td><td>2</td><td><span class="badge bg-success">96.7%</span></td></tr>
-                    <tr><td class="fw-semibold">Email Outreach</td><td>130</td><td>120</td><td>0</td><td><span class="badge bg-success">92.3%</span></td></tr>
-                `
-            },
-            'application': {
-                title: '<i class="fas fa-file-alt me-2"></i>Application Pipeline Report',
-                sub: 'Comprehensive audit of application submissions, document verifications, approvals, and fees',
-                kpis: [
-                    { label: 'Total Applications', val: '253', icon: 'fas fa-file-import', color: 'var(--primary)' },
-                    { label: 'Under Review', val: '18', icon: 'fas fa-search', color: 'var(--warning)' },
-                    { label: 'Approved', val: '98', icon: 'fas fa-check-circle', color: 'var(--success)' },
-                    { label: 'Enrolled Students', val: '72', icon: 'fas fa-user-graduate', color: 'var(--tertiary)' }
-                ],
-                tableHead: '<tr><th>Course Program</th><th>Submitted</th><th>Doc Verified</th><th>Approved</th><th>Enrolled</th></tr>',
-                tableBody: `
-                    <tr><td class="fw-semibold">B.Tech Computer Science</td><td>98</td><td>85</td><td>42</td><td>34</td></tr>
-                    <tr><td class="fw-semibold">MBA Finance</td><td>65</td><td>58</td><td>30</td><td>22</td></tr>
-                    <tr><td class="fw-semibold">BCA</td><td>50</td><td>44</td><td>16</td><td>12</td></tr>
-                `
-            },
-            'admission': {
-                title: '<i class="fas fa-user-check me-2"></i>Admission Yield & Conversion Report',
-                sub: 'Analysis of offer letters issued, confirmed enrollments, fee collections, and student intake',
-                kpis: [
-                    { label: 'Total Admissions', val: '170', icon: 'fas fa-award', color: 'var(--primary)' },
-                    { label: 'Offer Letters Issued', val: '198', icon: 'fas fa-envelope-open-text', color: 'var(--info)' },
-                    { label: 'Fees Deposited', val: '₹1.85 Cr', icon: 'fas fa-rupee-sign', color: 'var(--success)' },
-                    { label: 'Admission Yield', val: '85.8%', icon: 'fas fa-chart-pie', color: 'var(--tertiary)' }
-                ],
-                tableHead: '<tr><th>Department</th><th>Applications</th><th>Admissions Offered</th><th>Confirmed Enrolled</th><th>Total Revenue (₹)</th></tr>',
-                tableBody: `
-                    <tr><td class="fw-semibold">Engineering Department</td><td>120</td><td>98</td><td>85</td><td>₹3.23 Cr</td></tr>
-                    <tr><td class="fw-semibold">Management Department</td><td>80</td><td>60</td><td>52</td><td>₹2.60 Cr</td></tr>
-                    <tr><td class="fw-semibold">Computer Applications</td><td>70</td><td>50</td><td>33</td><td>₹69.3 Lacs</td></tr>
-                `
-            },
-            'student': {
-                title: '<i class="fas fa-user-graduate me-2"></i>Student Demographics & Directory Report',
-                sub: 'Enrolled student breakdown by course, gender, batch year, and state demographics',
-                kpis: [
-                    { label: 'Active Students', val: '412', icon: 'fas fa-users', color: 'var(--primary)' },
-                    { label: 'New Batch 2024', val: '128', icon: 'fas fa-user-plus', color: 'var(--info)' },
-                    { label: 'Alumni Network', val: '44', icon: 'fas fa-graduation-cap', color: 'var(--warning)' },
-                    { label: 'Retention Rate', val: '97.2%', icon: 'fas fa-shield-alt', color: 'var(--success)' }
-                ],
-                tableHead: '<tr><th>Batch Year</th><th>Enrolled Students</th><th>Active</th><th>Alumni</th><th>Attendance Rate</th></tr>',
-                tableBody: `
-                    <tr><td class="fw-semibold">Batch 2024 - 2028</td><td>128</td><td>128</td><td>0</td><td>91.4%</td></tr>
-                    <tr><td class="fw-semibold">Batch 2023 - 2027</td><td>142</td><td>142</td><td>0</td><td>89.6%</td></tr>
-                    <tr><td class="fw-semibold">Batch 2022 - 2026</td><td>142</td><td>142</td><td>0</td><td>92.1%</td></tr>
-                    <tr><td class="fw-semibold">Batch 2020 - 2024</td><td>44</td><td>0</td><td>44</td><td>100.0%</td></tr>
-                `
-            },
-            'course': {
-                title: '<i class="fas fa-book me-2"></i>Course Performance & Seat Capacity Report',
-                sub: 'Analysis of course seat utilization, faculty allocations, tuition revenue, and course popularity',
-                kpis: [
-                    { label: 'Total Programs', val: '12', icon: 'fas fa-book-open', color: 'var(--primary)' },
-                    { label: 'Active Courses', val: '10', icon: 'fas fa-check-circle', color: 'var(--success)' },
-                    { label: 'Seat Occupancy', val: '86.4%', icon: 'fas fa-chair', color: 'var(--warning)' },
-                    { label: 'Total Intake Capacity', val: '520 Seats', icon: 'fas fa-layer-group', color: 'var(--info)' }
-                ],
-                tableHead: '<tr><th>Course Code</th><th>Program Name</th><th>Total Capacity</th><th>Seats Occupied</th><th>Occupancy %</th></tr>',
-                tableBody: `
-                    <tr><td class="fw-semibold text-primary">CSE-BTECH-001</td><td>B.Tech Computer Science</td><td>120</td><td>98</td><td><span class="badge bg-success">81.6%</span></td></tr>
-                    <tr><td class="fw-semibold text-primary">MBA-FIN-001</td><td>MBA Finance</td><td>60</td><td>52</td><td><span class="badge bg-success">86.6%</span></td></tr>
-                    <tr><td class="fw-semibold text-primary">BCA-001</td><td>BCA</td><td>90</td><td>75</td><td><span class="badge bg-success">83.3%</span></td></tr>
-                `
-            },
-            'counselor-performance': {
-                title: '<i class="fas fa-award me-2"></i>Counselor Performance & Productivity Report',
-                sub: 'Comprehensive audit of individual counselor metrics, lead resolution SLAs, and conversion output',
-                kpis: [
-                    { label: 'Active Counselors', val: '8', icon: 'fas fa-user-tie', color: 'var(--primary)' },
-                    { label: 'Leads Handled', val: '1,284', icon: 'fas fa-clipboard-list', color: 'var(--info)' },
-                    { label: 'Top Performer', val: 'Sarah Patel', icon: 'fas fa-crown', color: 'var(--warning)' },
-                    { label: 'Avg Conversion', val: '64.1%', icon: 'fas fa-chart-bar', color: 'var(--success)' }
-                ],
-                tableHead: '<tr><th>Counselor Name</th><th>Leads Assigned</th><th>Sessions Held</th><th>Students Enrolled</th><th>Satisfaction Score</th></tr>',
-                tableBody: `
-                    <tr><td class="fw-semibold">Sarah Patel</td><td>420</td><td>142</td><td>88</td><td>★ 4.9 / 5.0</td></tr>
-                    <tr><td class="fw-semibold">Rahul Gupta</td><td>380</td><td>130</td><td>74</td><td>★ 4.7 / 5.0</td></tr>
-                    <tr><td class="fw-semibold">Meera Patil</td><td>410</td><td>140</td><td>82</td><td>★ 4.8 / 5.0</td></tr>
-                `
-            }
-        };
+        // Live Report Data from MySQL Database
+        const reportsData = <%= ReportsDataJson %>;
+
+        function renderReport(reportKey) {
+            const data = reportsData[reportKey];
+            if (!data) return;
+
+            document.getElementById('reportBannerTitle').innerHTML = data.title;
+            document.getElementById('reportBannerSub').innerText = data.sub;
+
+            const kpiContainer = document.getElementById('kpiContainer');
+            kpiContainer.innerHTML = data.kpis.map(kpi => `
+                <div class="kpi-mini">
+                    <div class="kpi-mini-icon" style="background:rgba(79,70,229,.1);color:${kpi.color}"><i class="${kpi.icon}"></i></div>
+                    <p class="kpi-mini-value" style="color:${kpi.color}">${kpi.val}</p>
+                    <p class="kpi-mini-label">${kpi.label}</p>
+                </div>
+            `).join('');
+
+            document.getElementById('reportTableHead').innerHTML = data.tableHead;
+            document.getElementById('reportTableBody').innerHTML = data.tableBody;
+        }
 
         // Report Switching Logic
         document.querySelectorAll('.report-tab-btn').forEach(btn => {
             btn.addEventListener('click', function() {
                 document.querySelectorAll('.report-tab-btn').forEach(b => b.classList.remove('active'));
                 this.classList.add('active');
-
-                const reportKey = this.getAttribute('data-report');
-                const data = reportsData[reportKey];
-                if (!data) return;
-
-                // Update Banner Title & Subtitle
-                document.getElementById('reportBannerTitle').innerHTML = data.title;
-                document.getElementById('reportBannerSub').innerText = data.sub;
-
-                // Update KPI Cards
-                const kpiContainer = document.getElementById('kpiContainer');
-                kpiContainer.innerHTML = data.kpis.map(kpi => `
-                    <div class="kpi-mini">
-                        <div class="kpi-mini-icon" style="background:rgba(79,70,229,.1);color:${kpi.color}"><i class="${kpi.icon}"></i></div>
-                        <p class="kpi-mini-value" style="color:${kpi.color}">${kpi.val}</p>
-                        <p class="kpi-mini-label">${kpi.label}</p>
-                    </div>
-                `).join('');
-
-                // Update Table
-                document.getElementById('reportTableHead').innerHTML = data.tableHead;
-                document.getElementById('reportTableBody').innerHTML = data.tableBody;
+                renderReport(this.getAttribute('data-report'));
             });
+        });
+
+        // Render initial live Inquiry report on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            renderReport('inquiry');
         });
 
         // Export PDF Function

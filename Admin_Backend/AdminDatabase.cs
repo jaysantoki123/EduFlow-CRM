@@ -296,7 +296,7 @@ namespace EduFlow.Admin.Backend
         public DataTable GetAllCourses()
         {
             return ExecuteDataTable(@"
-                SELECT c.id, c.course_name, c.course_code, c.duration, c.description, c.status,
+                SELECT c.*,
                        (SELECT COUNT(*) FROM inquiries i WHERE i.course_id = c.id) AS inquiry_count,
                        (SELECT COUNT(*) FROM students s WHERE s.course_id = c.id) AS student_count
                 FROM courses c
@@ -306,31 +306,78 @@ namespace EduFlow.Admin.Backend
         public DataRow GetCourseById(int courseId)
         {
             return ExecuteSingleRow(
-                "SELECT id, course_name, course_code, duration, description, status FROM courses WHERE id = @id LIMIT 1",
+                "SELECT * FROM courses WHERE id = @id LIMIT 1",
                 new MySqlParameter("@id", courseId));
         }
 
-        public int InsertCourse(string courseName, string courseCode, string duration, string description, string status)
+        public int InsertCourse(
+            string courseName, string courseCode, string department, string level, string mode,
+            string duration, int? totalSemesters, int? totalSeats,
+            decimal? tuitionFee, decimal? registrationFee, decimal? otherCharges,
+            string scholarshipTypes, string minQualification, decimal? minPercentage,
+            string entranceExam, string accreditation, string highlights,
+            string description, string status)
         {
             return ExecuteNonQuery(@"
-                INSERT INTO courses (course_name, course_code, duration, description, status)
-                VALUES (@name, @code, @duration, @description, @status)",
+                INSERT INTO courses
+                (course_name, course_code, department, level, mode, duration, total_semesters, total_seats,
+                 tuition_fee, registration_fee, other_charges, scholarship_types, min_qualification,
+                 min_percentage, entrance_exam, accreditation, highlights, description, status)
+                VALUES
+                (@name, @code, @dept, @level, @mode, @duration, @semesters, @seats,
+                 @tuition, @regFee, @other, @scholarship, @minQual,
+                 @minPct, @exam, @accred, @highlights, @description, @status)",
                 new MySqlParameter("@name", courseName),
                 new MySqlParameter("@code", string.IsNullOrWhiteSpace(courseCode) ? (object)DBNull.Value : courseCode),
+                new MySqlParameter("@dept", string.IsNullOrWhiteSpace(department) ? (object)DBNull.Value : department),
+                new MySqlParameter("@level", string.IsNullOrWhiteSpace(level) ? (object)DBNull.Value : level),
+                new MySqlParameter("@mode", string.IsNullOrWhiteSpace(mode) ? (object)DBNull.Value : mode),
                 new MySqlParameter("@duration", string.IsNullOrWhiteSpace(duration) ? (object)DBNull.Value : duration),
+                new MySqlParameter("@semesters", totalSemesters.HasValue ? (object)totalSemesters.Value : DBNull.Value),
+                new MySqlParameter("@seats", totalSeats.HasValue ? (object)totalSeats.Value : DBNull.Value),
+                new MySqlParameter("@tuition", tuitionFee.HasValue ? (object)tuitionFee.Value : DBNull.Value),
+                new MySqlParameter("@regFee", registrationFee.HasValue ? (object)registrationFee.Value : DBNull.Value),
+                new MySqlParameter("@other", otherCharges.HasValue ? (object)otherCharges.Value : DBNull.Value),
+                new MySqlParameter("@scholarship", string.IsNullOrWhiteSpace(scholarshipTypes) ? (object)DBNull.Value : scholarshipTypes),
+                new MySqlParameter("@minQual", string.IsNullOrWhiteSpace(minQualification) ? (object)DBNull.Value : minQualification),
+                new MySqlParameter("@minPct", minPercentage.HasValue ? (object)minPercentage.Value : DBNull.Value),
+                new MySqlParameter("@exam", string.IsNullOrWhiteSpace(entranceExam) ? (object)DBNull.Value : entranceExam),
+                new MySqlParameter("@accred", string.IsNullOrWhiteSpace(accreditation) ? (object)DBNull.Value : accreditation),
+                new MySqlParameter("@highlights", string.IsNullOrWhiteSpace(highlights) ? (object)DBNull.Value : highlights),
                 new MySqlParameter("@description", string.IsNullOrWhiteSpace(description) ? (object)DBNull.Value : description),
                 new MySqlParameter("@status", status));
         }
 
-        public int UpdateCourse(int courseId, string courseName, string courseCode, string duration, string description, string status)
+        public int UpdateCourse(
+            int courseId, string courseName, string courseCode, string department, string level, string mode,
+            string duration, int? totalSemesters, int? totalSeats,
+            decimal? tuitionFee, decimal? registrationFee, decimal? otherCharges,
+            string scholarshipTypes, string minQualification, decimal? minPercentage,
+            string entranceExam, string description, string status)
         {
             return ExecuteNonQuery(@"
                 UPDATE courses
-                SET course_name = @name, course_code = @code, duration = @duration, description = @description, status = @status
+                SET course_name = @name, course_code = @code, department = @dept, level = @level, mode = @mode,
+                    duration = @duration, total_semesters = @semesters, total_seats = @seats,
+                    tuition_fee = @tuition, registration_fee = @regFee, other_charges = @other,
+                    scholarship_types = @scholarship, min_qualification = @minQual, min_percentage = @minPct,
+                    entrance_exam = @exam, description = @description, status = @status
                 WHERE id = @id",
                 new MySqlParameter("@name", courseName),
                 new MySqlParameter("@code", string.IsNullOrWhiteSpace(courseCode) ? (object)DBNull.Value : courseCode),
+                new MySqlParameter("@dept", string.IsNullOrWhiteSpace(department) ? (object)DBNull.Value : department),
+                new MySqlParameter("@level", string.IsNullOrWhiteSpace(level) ? (object)DBNull.Value : level),
+                new MySqlParameter("@mode", string.IsNullOrWhiteSpace(mode) ? (object)DBNull.Value : mode),
                 new MySqlParameter("@duration", string.IsNullOrWhiteSpace(duration) ? (object)DBNull.Value : duration),
+                new MySqlParameter("@semesters", totalSemesters.HasValue ? (object)totalSemesters.Value : DBNull.Value),
+                new MySqlParameter("@seats", totalSeats.HasValue ? (object)totalSeats.Value : DBNull.Value),
+                new MySqlParameter("@tuition", tuitionFee.HasValue ? (object)tuitionFee.Value : DBNull.Value),
+                new MySqlParameter("@regFee", registrationFee.HasValue ? (object)registrationFee.Value : DBNull.Value),
+                new MySqlParameter("@other", otherCharges.HasValue ? (object)otherCharges.Value : DBNull.Value),
+                new MySqlParameter("@scholarship", string.IsNullOrWhiteSpace(scholarshipTypes) ? (object)DBNull.Value : scholarshipTypes),
+                new MySqlParameter("@minQual", string.IsNullOrWhiteSpace(minQualification) ? (object)DBNull.Value : minQualification),
+                new MySqlParameter("@minPct", minPercentage.HasValue ? (object)minPercentage.Value : DBNull.Value),
+                new MySqlParameter("@exam", string.IsNullOrWhiteSpace(entranceExam) ? (object)DBNull.Value : entranceExam),
                 new MySqlParameter("@description", string.IsNullOrWhiteSpace(description) ? (object)DBNull.Value : description),
                 new MySqlParameter("@status", status),
                 new MySqlParameter("@id", courseId));
@@ -483,6 +530,12 @@ namespace EduFlow.Admin.Backend
                        CONCAT(i.first_name, ' ', i.last_name) AS applicant_name,
                        i.email AS applicant_email,
                        i.phone AS applicant_phone,
+                       i.gender AS applicant_gender,
+                       i.date_of_birth AS applicant_dob,
+                       i.address AS applicant_address,
+                       i.city AS applicant_city,
+                       i.previous_qualification,
+                       i.previous_institution,
                        c.course_name,
                        u.name AS counselor_name
                 FROM applications a
@@ -532,8 +585,196 @@ namespace EduFlow.Admin.Backend
                 FROM notes n
                 LEFT JOIN users u ON n.user_id = u.id
                 WHERE n.inquiry_id = @id
-                ORDER BY n.created_at DESC",
+                ORDER BY n.created_at DESC, n.id DESC",
                 new MySqlParameter("@id", inquiryId));
+        }
+
+        public int InsertInquiryNote(int inquiryId, int? userId, string note)
+        {
+            return ExecuteNonQuery(@"
+                INSERT INTO notes (inquiry_id, user_id, note)
+                VALUES (@inquiryId, @userId, @note)",
+                new MySqlParameter("@inquiryId", inquiryId),
+                new MySqlParameter("@userId", userId.HasValue ? (object)userId.Value : DBNull.Value),
+                new MySqlParameter("@note", note));
+        }
+
+        // ==========================================
+        // INQUIRIES CRUD
+        // ==========================================
+        public int InsertInquiry(string inquiryNo, string firstName, string lastName, string email, string phone,
+            int? courseId, string source, string priority, string status, int? counselorId, string notes)
+        {
+            return ExecuteNonQuery(@"
+                INSERT INTO inquiries (inquiry_no, first_name, last_name, email, phone, course_id, inquiry_source, priority, status, counselor_id, notes)
+                VALUES (@no, @fn, @ln, @email, @phone, @courseId, @source, @priority, @status, @counselorId, @notes)",
+                new MySqlParameter("@no", inquiryNo),
+                new MySqlParameter("@fn", firstName),
+                new MySqlParameter("@ln", lastName),
+                new MySqlParameter("@email", string.IsNullOrWhiteSpace(email) ? (object)DBNull.Value : email),
+                new MySqlParameter("@phone", phone),
+                new MySqlParameter("@courseId", courseId.HasValue && courseId.Value > 0 ? (object)courseId.Value : DBNull.Value),
+                new MySqlParameter("@source", string.IsNullOrWhiteSpace(source) ? (object)DBNull.Value : source),
+                new MySqlParameter("@priority", priority),
+                new MySqlParameter("@status", status),
+                new MySqlParameter("@counselorId", counselorId.HasValue && counselorId.Value > 0 ? (object)counselorId.Value : DBNull.Value),
+                new MySqlParameter("@notes", string.IsNullOrWhiteSpace(notes) ? (object)DBNull.Value : notes));
+        }
+
+        public int UpdateInquiryStatus(int id, string status, string priority)
+        {
+            return ExecuteNonQuery(
+                "UPDATE inquiries SET status = @status, priority = @priority WHERE id = @id",
+                new MySqlParameter("@status", status),
+                new MySqlParameter("@priority", priority),
+                new MySqlParameter("@id", id));
+        }
+
+        public int DeleteInquiry(int id)
+        {
+            return ExecuteNonQuery("DELETE FROM inquiries WHERE id = @id", new MySqlParameter("@id", id));
+        }
+
+        // ==========================================
+        // COUNSELING CRUD
+        // ==========================================
+        public int InsertCounselingSession(string sessionNo, int? inquiryId, int counselorId, DateTime sessionDate,
+            string sessionTime, string mode, string agenda, string status)
+        {
+            return ExecuteNonQuery(@"
+                INSERT INTO counseling_sessions (session_no, inquiry_id, counselor_id, session_date, session_time, mode, agenda, status)
+                VALUES (@no, @inqId, @cId, @sDate, @sTime, @mode, @agenda, @status)",
+                new MySqlParameter("@no", sessionNo),
+                new MySqlParameter("@inqId", inquiryId.HasValue && inquiryId.Value > 0 ? (object)inquiryId.Value : DBNull.Value),
+                new MySqlParameter("@cId", counselorId),
+                new MySqlParameter("@sDate", sessionDate.ToString("yyyy-MM-dd")),
+                new MySqlParameter("@sTime", string.IsNullOrWhiteSpace(sessionTime) ? (object)DBNull.Value : sessionTime),
+                new MySqlParameter("@mode", mode),
+                new MySqlParameter("@agenda", string.IsNullOrWhiteSpace(agenda) ? (object)DBNull.Value : agenda),
+                new MySqlParameter("@status", status));
+        }
+
+        public int UpdateCounselingStatus(int id, string status)
+        {
+            return ExecuteNonQuery(
+                "UPDATE counseling_sessions SET status = @status WHERE id = @id",
+                new MySqlParameter("@status", status),
+                new MySqlParameter("@id", id));
+        }
+
+        public int DeleteCounselingSession(int id)
+        {
+            return ExecuteNonQuery("DELETE FROM counseling_sessions WHERE id = @id", new MySqlParameter("@id", id));
+        }
+
+        // ==========================================
+        // FOLLOW-UPS CRUD
+        // ==========================================
+        public int InsertFollowup(int? inquiryId, int counselorId, string followupType, string subject,
+            string description, DateTime followupDate, string priority, string status)
+        {
+            return ExecuteNonQuery(@"
+                INSERT INTO followups (inquiry_id, counselor_id, followup_type, subject, description, followup_date, priority, status)
+                VALUES (@inqId, @cId, @fType, @subject, @desc, @fDate, @priority, @status)",
+                new MySqlParameter("@inqId", inquiryId.HasValue && inquiryId.Value > 0 ? (object)inquiryId.Value : DBNull.Value),
+                new MySqlParameter("@cId", counselorId),
+                new MySqlParameter("@fType", followupType),
+                new MySqlParameter("@subject", string.IsNullOrWhiteSpace(subject) ? (object)DBNull.Value : subject),
+                new MySqlParameter("@desc", string.IsNullOrWhiteSpace(description) ? (object)DBNull.Value : description),
+                new MySqlParameter("@fDate", followupDate.ToString("yyyy-MM-dd HH:mm:ss")),
+                new MySqlParameter("@priority", priority),
+                new MySqlParameter("@status", status));
+        }
+
+        public int UpdateFollowupStatus(int id, string status)
+        {
+            return ExecuteNonQuery(
+                "UPDATE followups SET status = @status WHERE id = @id",
+                new MySqlParameter("@status", status),
+                new MySqlParameter("@id", id));
+        }
+
+        public int DeleteFollowup(int id)
+        {
+            return ExecuteNonQuery("DELETE FROM followups WHERE id = @id", new MySqlParameter("@id", id));
+        }
+
+        // ==========================================
+        // APPLICATIONS CRUD
+        // ==========================================
+        public int InsertApplication(string appNo, int inquiryId, int courseId, int? counselorId, DateTime appDate, string status, string remarks)
+        {
+            return ExecuteNonQuery(@"
+                INSERT INTO applications (application_no, inquiry_id, course_id, counselor_id, application_date, status, remarks)
+                VALUES (@no, @inqId, @courseId, @cId, @appDate, @status, @remarks)",
+                new MySqlParameter("@no", appNo),
+                new MySqlParameter("@inqId", inquiryId),
+                new MySqlParameter("@courseId", courseId),
+                new MySqlParameter("@cId", counselorId.HasValue && counselorId.Value > 0 ? (object)counselorId.Value : DBNull.Value),
+                new MySqlParameter("@appDate", appDate.ToString("yyyy-MM-dd")),
+                new MySqlParameter("@status", status),
+                new MySqlParameter("@remarks", string.IsNullOrWhiteSpace(remarks) ? (object)DBNull.Value : remarks));
+        }
+
+        public int UpdateApplicationStatus(int id, string status)
+        {
+            return ExecuteNonQuery(
+                "UPDATE applications SET status = @status WHERE id = @id",
+                new MySqlParameter("@status", status),
+                new MySqlParameter("@id", id));
+        }
+
+        public int DeleteApplication(int id)
+        {
+            return ExecuteNonQuery("DELETE FROM applications WHERE id = @id", new MySqlParameter("@id", id));
+        }
+
+        // ==========================================
+        // STUDENTS CRUD
+        // ==========================================
+        public int InsertStudent(string studentNo, int? courseId, string firstName, string lastName, string email,
+            string phone, DateTime admissionDate, string batchName, string status)
+        {
+            return ExecuteNonQuery(@"
+                INSERT INTO students (student_no, course_id, first_name, last_name, email, phone, admission_date, batch_name, status)
+                VALUES (@no, @courseId, @fn, @ln, @email, @phone, @admDate, @batch, @status)",
+                new MySqlParameter("@no", studentNo),
+                new MySqlParameter("@courseId", courseId.HasValue && courseId.Value > 0 ? (object)courseId.Value : DBNull.Value),
+                new MySqlParameter("@fn", firstName),
+                new MySqlParameter("@ln", lastName),
+                new MySqlParameter("@email", string.IsNullOrWhiteSpace(email) ? (object)DBNull.Value : email),
+                new MySqlParameter("@phone", string.IsNullOrWhiteSpace(phone) ? (object)DBNull.Value : phone),
+                new MySqlParameter("@admDate", admissionDate.ToString("yyyy-MM-dd")),
+                new MySqlParameter("@batch", string.IsNullOrWhiteSpace(batchName) ? (object)DBNull.Value : batchName),
+                new MySqlParameter("@status", status));
+        }
+
+        public int UpdateStudentStatus(int id, string status)
+        {
+            return ExecuteNonQuery(
+                "UPDATE students SET status = @status WHERE id = @id",
+                new MySqlParameter("@status", status),
+                new MySqlParameter("@id", id));
+        }
+
+        public int DeleteStudent(int id)
+        {
+            return ExecuteNonQuery("DELETE FROM students WHERE id = @id", new MySqlParameter("@id", id));
+        }
+
+        public DataTable GetCounselorsDropdown()
+        {
+            return ExecuteDataTable("SELECT id, name FROM users WHERE role_id = 3 AND status = 'Active' ORDER BY name");
+        }
+
+        public DataTable GetCoursesDropdown()
+        {
+            return ExecuteDataTable("SELECT id, course_name FROM courses WHERE status = 'Active' ORDER BY course_name");
+        }
+
+        public DataTable GetInquiriesDropdown()
+        {
+            return ExecuteDataTable("SELECT id, CONCAT(inquiry_no, ' - ', first_name, ' ', last_name) AS label FROM inquiries ORDER BY id DESC");
         }
 
         public DataTable GetNotesForStudent(int studentId)

@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Admin/Site1.Master" AutoEventWireup="true" CodeBehind="InquireDetails.aspx.cs" Inherits="EduFlow.Admin.InquireDetails" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Admin/Site1.Master" AutoEventWireup="true" CodeBehind="InquireDetails.aspx.cs" Inherits="EduFlow.Admin.InquireDetails" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="TitleContent" runat="server">
 </asp:Content>
@@ -359,6 +359,7 @@
     </style>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="MainContent" runat="server">
+     <form id="form1" runat="server">
      <main class="main-content" id="mainContent">
      <!-- Topbar -->
      <header class="topbar">
@@ -385,7 +386,7 @@
      <div class="content-area">
          <!-- Back Button -->
          <div class="mb-3">
-             <a href="<%= ResolveUrl("~/Admission-Manager/Inquiry_List.aspx") %>" class="btn btn-secondary btn-sm">
+             <a href="<%= ResolveUrl("~/Admin/Inquiries.aspx") %>" class="btn btn-secondary btn-sm">
                  <i class="fas fa-arrow-left me-1"></i>Back to Inquiries
              </a>
          </div>
@@ -736,38 +737,34 @@
                          </div>
 
                          <div class="notes-list">
-                             <div class="note-card">
-                                 <div class="note-header">
-                                     <div class="note-author">
-                                         <div class="timeline-user-avatar">SP</div>
-                                         Sarah Patel
+                             <asp:Repeater ID="rptNotes" runat="server">
+                                 <ItemTemplate>
+                                     <div class="note-card">
+                                         <div class="note-header">
+                                             <div class="note-author">
+                                                 <div class="timeline-user-avatar"><%#: GetInitials(string.IsNullOrEmpty(Convert.ToString(Eval("author_name"))) ? "Admin" : Eval("author_name")) %></div>
+                                                 <%#: string.IsNullOrEmpty(Convert.ToString(Eval("author_name"))) ? "Admin User" : Eval("author_name") %>
+                                             </div>
+                                             <span class="note-time"><%#: FormatDate(Eval("created_at")) %></span>
+                                         </div>
+                                         <p class="note-content">
+                                             <%#: Eval("note") %>
+                                         </p>
                                      </div>
-                                     <span class="note-time">2 hours ago</span>
-                                 </div>
-                                 <p class="note-content">
-                                     Student seems very motivated. Discussed scholarship options and placement records.
-                                 </p>
-                             </div>
+                                 </ItemTemplate>
+                             </asp:Repeater>
                          </div>
 
                          <div class="add-note-form">
-                             <input type="text" class="add-note-input" placeholder="Add a note..." id="noteInput">
-                             <button class="btn btn-primary" onclick="addNote()">
+                             <asp:TextBox ID="txtNote" runat="server" CssClass="add-note-input" placeholder="Add a note..." />
+                             <asp:LinkButton ID="btnAddNote" runat="server" CssClass="btn btn-primary" OnClick="btnAddNote_Click">
                                  <i class="fas fa-plus"></i>
-                             </button>
+                             </asp:LinkButton>
                          </div>
                      </div>
                  </div>
              </div>
          </div>
  </main>
-    <script>
-        function addNote() {
-            const noteInput = document.getElementById('noteInput');
-            if (noteInput.value.trim()) {
-                alert('Note added: ' + noteInput.value);
-                noteInput.value = '';
-            }
-        }
-    </script>
+ </form>
 </asp:Content>

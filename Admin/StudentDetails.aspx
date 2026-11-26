@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Admin/Site1.Master" AutoEventWireup="true" CodeBehind="StudentDetails.aspx.cs" Inherits="EduFlow.Admin.StudentDetails" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Admin/Site1.Master" AutoEventWireup="true" CodeBehind="StudentDetails.aspx.cs" Inherits="EduFlow.Admin.StudentDetails" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="TitleContent" runat="server">
      Student Details - EduFlow
 </asp:Content>
@@ -106,13 +106,19 @@
             <!-- Header -->
             <div class="detail-header">
                 <div class="detail-header-top">
-                    <div class="d-flex gap-2"><span class="header-badge"><i class="fas fa-hashtag"></i> STU-2024-0347</span><span class="header-badge"><i class="fas fa-book"></i> MBA Finance</span></div>
-                  
+                    <div class="d-flex gap-2">
+                        <span class="header-badge"><i class="fas fa-hashtag"></i> <%= CurrentStudent != null ? Server.HtmlEncode(Convert.ToString(CurrentStudent["student_no"])) : "—" %></span>
+                        <span class="header-badge"><i class="fas fa-book"></i> <%= CurrentStudent != null && CurrentStudent["course_name"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentStudent["course_name"])) : "—" %></span>
+                    </div>
                 </div>
                 <div class="header-body">
-                    <div class="header-avatar">PS</div>
-                    <div><h1 class="header-name">Priya Sharma</h1><p class="header-sub"><i class="fas fa-envelope"></i> priya.sharma@email.com &nbsp;|&nbsp; <i class="fas fa-phone"></i> +91 98765 43211</p><p class="header-sub"><i class="fas fa-calendar"></i> Batch 2024-2025 &nbsp;|&nbsp; <i class="fas fa-map-marker-alt"></i> Mumbai, Maharashtra</p></div>
-                    <div class="header-status"><i class="fas fa-check-circle"></i> Active Student</div>
+                    <div class="header-avatar"><%= CurrentStudent != null ? GetInitials(CurrentStudent["first_name"] + " " + CurrentStudent["last_name"]) : "S" %></div>
+                    <div>
+                        <h1 class="header-name"><%= CurrentStudent != null ? Server.HtmlEncode(CurrentStudent["first_name"] + " " + CurrentStudent["last_name"]) : "Student" %></h1>
+                        <p class="header-sub"><i class="fas fa-envelope"></i> <%= CurrentStudent != null && CurrentStudent["email"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentStudent["email"])) : "—" %> &nbsp;|&nbsp; <i class="fas fa-phone"></i> <%= CurrentStudent != null && CurrentStudent["phone"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentStudent["phone"])) : "—" %></p>
+                        <p class="header-sub"><i class="fas fa-calendar"></i> <%= CurrentStudent != null && CurrentStudent["batch_name"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentStudent["batch_name"])) : "—" %></p>
+                    </div>
+                    <div class="header-status"><i class="fas fa-check-circle"></i> <%= CurrentStudent != null ? Server.HtmlEncode(Convert.ToString(CurrentStudent["status"])) : "Active" %></div>
                 </div>
             </div>
 
@@ -122,16 +128,15 @@
                     <div class="detail-section">
                         <div class="section-header"><div class="section-title-icon"><div class="section-icon-circle"><i class="fas fa-user"></i></div><div class="section-title-text"><h3>Personal Details</h3><p>Complete student information</p></div></div></div>
                         <div class="info-grid">
-                            <div class="info-item"><span class="info-label">Full Name</span><span class="info-value">Priya Sharma</span></div>
-                            <div class="info-item"><span class="info-label">Date of Birth</span><span class="info-value">August 22, 1999 (Age: 25)</span></div>
-                            <div class="info-item"><span class="info-label">Gender</span><span class="info-value">Female</span></div>
-                            <div class="info-item"><span class="info-label">Blood Group</span><span class="info-value">B+</span></div>
-                            <div class="info-item"><span class="info-label">Nationality</span><span class="info-value">Indian</span></div>
-                            <div class="info-item"><span class="info-label">Aadhar Number</span><span class="info-value">XXXX XXXX 4567</span></div>
-                            <div class="info-item"><span class="info-label">Father's Name</span><span class="info-value">Ramesh Sharma</span></div>
-                            <div class="info-item"><span class="info-label">Mother's Name</span><span class="info-value">Sunita Sharma</span></div>
-                            <div class="info-item"><span class="info-label">Guardian Phone</span><span class="info-value highlighted">+91 98765 00100</span></div>
-                            <div class="info-item" style="grid-column:1/-1"><span class="info-label">Permanent Address</span><span class="info-value">456 Park Avenue, Andheri West, Mumbai, Maharashtra — 400002</span></div>
+                            <div class="info-item"><span class="info-label">Full Name</span><span class="info-value"><%= CurrentStudent != null ? Server.HtmlEncode(CurrentStudent["first_name"] + " " + CurrentStudent["last_name"]) : "—" %></span></div>
+                            <div class="info-item"><span class="info-label">Date of Birth</span><span class="info-value"><%= CurrentStudent != null ? FormatDate(CurrentStudent["date_of_birth"]) : "—" %></span></div>
+                            <div class="info-item"><span class="info-label">Gender</span><span class="info-value"><%= CurrentStudent != null && CurrentStudent["gender"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentStudent["gender"])) : "—" %></span></div>
+                            <div class="info-item"><span class="info-label">Email</span><span class="info-value highlighted"><%= CurrentStudent != null && CurrentStudent["email"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentStudent["email"])) : "—" %></span></div>
+                            <div class="info-item"><span class="info-label">Phone</span><span class="info-value highlighted"><%= CurrentStudent != null && CurrentStudent["phone"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentStudent["phone"])) : "—" %></span></div>
+                            <div class="info-item"><span class="info-label">Admission Date</span><span class="info-value"><%= CurrentStudent != null ? FormatDate(CurrentStudent["admission_date"]) : "—" %></span></div>
+                            <div class="info-item"><span class="info-label">Application No</span><span class="info-value highlighted"><%= CurrentStudent != null && CurrentStudent["application_no"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentStudent["application_no"])) : "—" %></span></div>
+                            <div class="info-item"><span class="info-label">Batch</span><span class="info-value"><%= CurrentStudent != null && CurrentStudent["batch_name"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentStudent["batch_name"])) : "—" %></span></div>
+                            <div class="info-item" style="grid-column:1/-1"><span class="info-label">Address</span><span class="info-value"><%= CurrentStudent != null && CurrentStudent["address"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentStudent["address"])) : "—" %></span></div>
                         </div>
                     </div>
 

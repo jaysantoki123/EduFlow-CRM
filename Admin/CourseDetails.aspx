@@ -435,17 +435,20 @@
                 <!-- Course Header -->
                 <div class="course-header">
                     <div class="header-top">
-                        <div class="header-badges"><span class="header-badge"><i class="fas fa-hashtag"></i> CSE-BTECH-001</span><span class="header-badge" style="background:rgba(34,197,94,.3)"><i class="fas fa-check-circle"></i> Active</span><span class="header-badge"><i class="fas fa-award"></i> AICTE Approved</span></div>
-                        <div class="header-actions"><button class="header-btn" onclick="window.location.href='add-course.html?edit=1'"><i class="fas fa-edit"></i> Edit</button><button class="header-btn"><i class="fas fa-print"></i> Print</button></div>
+                        <div class="header-badges">
+                            <span class="header-badge"><i class="fas fa-hashtag"></i> <%= CurrentCourse != null ? Server.HtmlEncode(Convert.ToString(CurrentCourse["course_code"])) : "—" %></span>
+                            <span class="header-badge" style="background:rgba(34,197,94,.3)"><i class="fas fa-check-circle"></i> <%= CurrentCourse != null ? Server.HtmlEncode(Convert.ToString(CurrentCourse["status"])) : "Active" %></span>
+                            <span class="header-badge"><i class="fas fa-award"></i> <%= CurrentCourse != null && CurrentCourse["accreditation"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentCourse["accreditation"])) : "Approved" %></span>
+                        </div>
+                        <div class="header-actions"><button type="button" class="header-btn" onclick="window.location.href='<%= ResolveUrl("~/Admin/EditCourse.aspx?id=") + (CurrentCourse != null ? CurrentCourse["id"] : (object)GetQueryId("id")) %>'"><i class="fas fa-edit"></i> Edit</button><button type="button" class="header-btn" onclick="window.print()"><i class="fas fa-print"></i> Print</button></div>
                     </div>
-                    <h1 class="course-name">B.Tech Computer Science & Engineering</h1>
-                    <p class="course-code-large">Department of Engineering • Undergraduate Program</p>
+                    <h1 class="course-name"><%= CurrentCourse != null ? Server.HtmlEncode(Convert.ToString(CurrentCourse["course_name"])) : "Course" %></h1>
+                    <p class="course-code-large"><%= CurrentCourse != null && CurrentCourse["department"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentCourse["department"])) : "Department" %> • <%= CurrentCourse != null && CurrentCourse["level"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentCourse["level"])) : "Program" %></p>
                     <div class="course-header-meta">
-                        <div class="header-meta-item"><i class="far fa-clock"></i> 4 Years (8 Semesters)</div>
-                        <div class="header-meta-item"><i class="fas fa-chair"></i> 120 Seats</div>
-                        <div class="header-meta-item"><i class="fas fa-users"></i> 98 Enrolled</div>
-                        <div class="header-meta-item"><i class="fas fa-rupee-sign"></i> ₹3,80,000/year</div>
-                        <div class="header-meta-item"><i class="fas fa-laptop"></i> Full-Time</div>
+                        <div class="header-meta-item"><i class="far fa-clock"></i> <%= CurrentCourse != null ? Server.HtmlEncode(Convert.ToString(CurrentCourse["duration"])) : "—" %></div>
+                        <div class="header-meta-item"><i class="fas fa-chair"></i> <%= CurrentCourse != null && CurrentCourse["total_seats"] != DBNull.Value ? CurrentCourse["total_seats"] : (object)"—" %> Seats</div>
+                        <div class="header-meta-item"><i class="fas fa-rupee-sign"></i> ₹<%= CurrentCourse != null && CurrentCourse["tuition_fee"] != DBNull.Value ? string.Format("{0:N0}", CurrentCourse["tuition_fee"]) : "—" %>/year</div>
+                        <div class="header-meta-item"><i class="fas fa-laptop"></i> <%= CurrentCourse != null && CurrentCourse["mode"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentCourse["mode"])) : "Full-Time" %></div>
                     </div>
                 </div>
 
@@ -454,7 +457,7 @@
                         <!-- About -->
                         <div class="detail-section">
                             <div class="section-header"><div class="section-title-icon"><div class="section-icon-circle"><i class="fas fa-info-circle"></i></div><div class="section-title-text"><h3>About This Course</h3></div></div></div>
-                            <p style="font-size:15px;line-height:1.8;color:var(--on-surface-variant);margin:0">The B.Tech in Computer Science and Engineering is a comprehensive 4-year undergraduate program designed to equip students with strong foundations in programming, data structures, algorithms, artificial intelligence, machine learning, and software engineering. The curriculum is industry-aligned and includes hands-on labs, projects, internships, and industry collaborations. Graduates are well-prepared for careers in software development, data science, AI research, and technology leadership.</p>
+                            <p style="font-size:15px;line-height:1.8;color:var(--on-surface-variant);margin:0"><%= CurrentCourse != null && CurrentCourse["description"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentCourse["description"])) : "No description available." %></p>
                         </div>
 
                         <!-- Curriculum -->

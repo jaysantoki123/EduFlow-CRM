@@ -611,8 +611,8 @@
     <main class="main-content" id="mainContent">
         <header class="topbar">
             <div class="topbar-left">
-                <button class="sidebar-toggle" id="sidebarToggle"><i class="fas fa-bars"></i></button>
-            </div
+                <button type="button" class="sidebar-toggle" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+            </div>
         </header>
 
         <div class="content-area">
@@ -621,32 +621,32 @@
             <!-- Header -->
             <div class="detail-header">
                 <div class="header-top">
-                    <div class="d-flex gap-2 flex-wrap"><span class="header-badge"><i class="fas fa-hashtag"></i>APP-2024-0090</span><span class="header-badge" style="background: rgba(245,158,11,0.3)"><i class="fas fa-search"></i> Under Review</span></div>
-                    
+                    <div class="d-flex gap-2 flex-wrap">
+                        <span class="header-badge"><i class="fas fa-hashtag"></i><%= CurrentApplication != null ? Server.HtmlEncode(Convert.ToString(CurrentApplication["application_no"])) : "APP-2026-001" %></span>
+                        <span class="header-badge" style="background: rgba(245,158,11,0.3)"><i class="fas fa-search"></i> <%= CurrentApplication != null ? Server.HtmlEncode(Convert.ToString(CurrentApplication["status"])) : "Under Review" %></span>
+                    </div>
                 </div>
                 <div class="header-body">
                     <div>
                         <div class="header-section-label">Student</div>
                         <div class="header-person">
-                            <div class="header-avatar">PS</div>
+                            <div class="header-avatar"><%= CurrentApplication != null ? GetInitials(CurrentApplication["applicant_name"]) : "U" %></div>
                             <div>
-                                <p class="header-section-value" style="font-size: 22px">Priya Sharma</p>
-                                <p class="header-section-sub">priya.sharma@email.com</p>
-                                <p class="header-section-sub">+91 98765 43211</p>
+                                <p class="header-section-value" style="font-size: 22px"><%= CurrentApplication != null ? Server.HtmlEncode(Convert.ToString(CurrentApplication["applicant_name"])) : "Applicant" %></p>
+                                <p class="header-section-sub"><%= CurrentApplication != null ? Server.HtmlEncode(Convert.ToString(CurrentApplication["applicant_email"])) : "—" %></p>
+                                <p class="header-section-sub"><%= CurrentApplication != null ? Server.HtmlEncode(Convert.ToString(CurrentApplication["applicant_phone"])) : "—" %></p>
                             </div>
                         </div>
                     </div>
                     <div>
                         <div class="header-section-label">Course Applied</div>
-                        <p class="header-section-value">MBA Finance</p>
-                        <p class="header-section-sub">Session: 2024-2025</p>
-                        <p class="header-section-sub">Full-Time Program</p>
+                        <p class="header-section-value"><%= CurrentApplication != null ? Server.HtmlEncode(Convert.ToString(CurrentApplication["course_name"])) : "—" %></p>
+                        <p class="header-section-sub"><%= CurrentApplication != null && CurrentApplication["remarks"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentApplication["remarks"])) : "—" %></p>
                     </div>
                     <div>
                         <div class="header-section-label">Applied On</div>
-                        <p class="header-section-value">Dec 14, 2024</p>
-                        <p class="header-section-sub">Source: Counselor Referral</p>
-                        <p class="header-section-sub">Counselor: Rahul Gupta</p>
+                        <p class="header-section-value"><%= CurrentApplication != null ? FormatDate(CurrentApplication["application_date"]) : "—" %></p>
+                        <p class="header-section-sub">Counselor: <%= CurrentApplication != null && CurrentApplication["counselor_name"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentApplication["counselor_name"])) : "Unassigned" %></p>
                     </div>
                 </div>
             </div>
@@ -688,12 +688,12 @@
                             </div>
                         </div>
                         <div class="info-grid">
-                            <div class="info-item"><span class="info-label">Full Name</span><span class="info-value">Priya Sharma</span></div>
-                            <div class="info-item"><span class="info-label">Date of Birth</span><span class="info-value">Aug 22, 1999</span></div>
-                            <div class="info-item"><span class="info-label">Gender</span><span class="info-value">Female</span></div>
-                            <div class="info-item"><span class="info-label">Email</span><span class="info-value highlighted">priya.sharma@email.com</span></div>
-                            <div class="info-item"><span class="info-label">Phone</span><span class="info-value highlighted">+91 98765 43211</span></div>
-                            <div class="info-item"><span class="info-label">Address</span><span class="info-value">456 Park Avenue, Mumbai, Maharashtra — 400002</span></div>
+                            <div class="info-item"><span class="info-label">Full Name</span><span class="info-value"><%= CurrentApplication != null ? Server.HtmlEncode(Convert.ToString(CurrentApplication["applicant_name"])) : "&mdash;" %></span></div>
+                            <div class="info-item"><span class="info-label">Date of Birth</span><span class="info-value"><%= CurrentApplication != null ? FormatDate(CurrentApplication["applicant_dob"]) : "&mdash;" %></span></div>
+                            <div class="info-item"><span class="info-label">Gender</span><span class="info-value"><%= CurrentApplication != null && CurrentApplication["applicant_gender"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentApplication["applicant_gender"])) : "&mdash;" %></span></div>
+                            <div class="info-item"><span class="info-label">Email</span><span class="info-value highlighted"><%= CurrentApplication != null ? Server.HtmlEncode(Convert.ToString(CurrentApplication["applicant_email"])) : "&mdash;" %></span></div>
+                            <div class="info-item"><span class="info-label">Phone</span><span class="info-value highlighted"><%= CurrentApplication != null ? Server.HtmlEncode(Convert.ToString(CurrentApplication["applicant_phone"])) : "&mdash;" %></span></div>
+                            <div class="info-item"><span class="info-label">City / Address</span><span class="info-value"><%= CurrentApplication != null && CurrentApplication["applicant_city"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentApplication["applicant_city"])) : "&mdash;" %></span></div>
                         </div>
                     </div>
 
@@ -708,12 +708,12 @@
                             </div>
                         </div>
                         <div class="info-grid">
-                            <div class="info-item"><span class="info-label">Highest Qualification</span><span class="info-value">Bachelor's Degree (B.Com)</span></div>
-                            <div class="info-item"><span class="info-label">University</span><span class="info-value">Mumbai University</span></div>
-                            <div class="info-item"><span class="info-label">CGPA / Percentage</span><span class="info-value highlighted">8.2 CGPA (82%)</span></div>
-                            <div class="info-item"><span class="info-label">Year of Passing</span><span class="info-value">2022</span></div>
-                            <div class="info-item"><span class="info-label">Entrance Exam</span><span class="info-value">CAT 2024 — 92 Percentile</span></div>
-                            <div class="info-item"><span class="info-label">Work Experience</span><span class="info-value">2 years — Finance Analyst at ABC Corp</span></div>
+                            <div class="info-item"><span class="info-label">Previous Qualification</span><span class="info-value"><%= CurrentApplication != null && CurrentApplication["previous_qualification"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentApplication["previous_qualification"])) : "&mdash;" %></span></div>
+                            <div class="info-item"><span class="info-label">Previous Institution</span><span class="info-value"><%= CurrentApplication != null && CurrentApplication["previous_institution"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentApplication["previous_institution"])) : "&mdash;" %></span></div>
+                            <div class="info-item"><span class="info-label">Course Applied</span><span class="info-value highlighted"><%= CurrentApplication != null ? Server.HtmlEncode(Convert.ToString(CurrentApplication["course_name"])) : "&mdash;" %></span></div>
+                            <div class="info-item"><span class="info-label">Application Status</span><span class="info-value"><%= CurrentApplication != null ? Server.HtmlEncode(Convert.ToString(CurrentApplication["status"])) : "&mdash;" %></span></div>
+                            <div class="info-item"><span class="info-label">Application No</span><span class="info-value"><%= CurrentApplication != null ? Server.HtmlEncode(Convert.ToString(CurrentApplication["application_no"])) : "&mdash;" %></span></div>
+                            <div class="info-item"><span class="info-label">Remarks</span><span class="info-value"><%= CurrentApplication != null && CurrentApplication["remarks"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentApplication["remarks"])) : "&mdash;" %></span></div>
                         </div>
                     </div>
 
@@ -724,76 +724,24 @@
                                 <div class="section-icon-circle"><i class="fas fa-file-alt"></i></div>
                                 <div class="section-title-text">
                                     <h3>Documents</h3>
-                                    <p>8 of 8 uploaded</p>
+                                    <p><%= ApplicationDocuments != null ? ApplicationDocuments.Rows.Count : 0 %> uploaded</p>
                                 </div>
                             </div>
                           
                         </div>
                         <div class="doc-grid">
-                            <div class="doc-card">
-                                <div class="doc-icon verified"><i class="fas fa-file-pdf"></i></div>
-                                <div class="doc-info">
-                                    <p class="doc-name">10th Marksheet</p>
-                                    <p class="doc-meta">PDF • 2.4 MB</p>
-                                </div>
-                                <div class="doc-status"><span class="doc-status-badge verified"><i class="fas fa-check-circle"></i>Verified</span></div>
-                            </div>
-                            <div class="doc-card">
-                                <div class="doc-icon verified"><i class="fas fa-file-pdf"></i></div>
-                                <div class="doc-info">
-                                    <p class="doc-name">12th Marksheet</p>
-                                    <p class="doc-meta">PDF • 2.1 MB</p>
-                                </div>
-                                <div class="doc-status"><span class="doc-status-badge verified"><i class="fas fa-check-circle"></i>Verified</span></div>
-                            </div>
-                            <div class="doc-card">
-                                <div class="doc-icon verified"><i class="fas fa-file-pdf"></i></div>
-                                <div class="doc-info">
-                                    <p class="doc-name">Graduation Certificate</p>
-                                    <p class="doc-meta">PDF • 3.2 MB</p>
-                                </div>
-                                <div class="doc-status"><span class="doc-status-badge verified"><i class="fas fa-check-circle"></i>Verified</span></div>
-                            </div>
-                            <div class="doc-card">
-                                <div class="doc-icon pending"><i class="fas fa-file-pdf"></i></div>
-                                <div class="doc-info">
-                                    <p class="doc-name">CAT Scorecard</p>
-                                    <p class="doc-meta">PDF • 1.5 MB</p>
-                                </div>
-                                <div class="doc-status"><span class="doc-status-badge pending"><i class="fas fa-clock"></i>Pending</span></div>
-                            </div>
-                            <div class="doc-card">
-                                <div class="doc-icon pending"><i class="fas fa-file-image"></i></div>
-                                <div class="doc-info">
-                                    <p class="doc-name">Passport Photo</p>
-                                    <p class="doc-meta">JPG • 800 KB</p>
-                                </div>
-                                <div class="doc-status"><span class="doc-status-badge pending"><i class="fas fa-clock"></i>Pending</span></div>
-                            </div>
-                            <div class="doc-card">
-                                <div class="doc-icon verified"><i class="fas fa-file-pdf"></i></div>
-                                <div class="doc-info">
-                                    <p class="doc-name">Aadhar Card</p>
-                                    <p class="doc-meta">PDF • 1.2 MB</p>
-                                </div>
-                                <div class="doc-status"><span class="doc-status-badge verified"><i class="fas fa-check-circle"></i>Verified</span></div>
-                            </div>
-                            <div class="doc-card">
-                                <div class="doc-icon pending"><i class="fas fa-file-pdf"></i></div>
-                                <div class="doc-info">
-                                    <p class="doc-name">Experience Letter</p>
-                                    <p class="doc-meta">PDF • 1.8 MB</p>
-                                </div>
-                                <div class="doc-status"><span class="doc-status-badge pending"><i class="fas fa-clock"></i>Pending</span></div>
-                            </div>
-                            <div class="doc-card">
-                                <div class="doc-icon verified"><i class="fas fa-file-pdf"></i></div>
-                                <div class="doc-info">
-                                    <p class="doc-name">Transfer Certificate</p>
-                                    <p class="doc-meta">PDF • 1.6 MB</p>
-                                </div>
-                                <div class="doc-status"><span class="doc-status-badge verified"><i class="fas fa-check-circle"></i>Verified</span></div>
-                            </div>
+                            <asp:Repeater ID="rptDocuments" runat="server">
+                                <ItemTemplate>
+                                    <div class="doc-card">
+                                        <div class='doc-icon <%# Convert.ToString(Eval("verification_status")).ToLowerInvariant() %>'><i class="fas fa-file-pdf"></i></div>
+                                        <div class="doc-info">
+                                            <p class="doc-name"><%#: Eval("document_name") %></p>
+                                            <p class="doc-meta"><%#: string.IsNullOrEmpty(Convert.ToString(Eval("remarks"))) ? "Uploaded " + FormatDate(Eval("uploaded_at")) : Eval("remarks") %></p>
+                                        </div>
+                                        <div class="doc-status"><span class='doc-status-badge <%# Convert.ToString(Eval("verification_status")).ToLowerInvariant() %>'><i class="fas fa-check-circle"></i><%#: Eval("verification_status") %></span></div>
+                                    </div>
+                                </ItemTemplate>
+                            </asp:Repeater>
                         </div>
 
                        
@@ -814,32 +762,32 @@
                         <table class="fee-table">
                             <tr>
                                 <td>Tuition Fee</td>
-                                <td style="text-align: right">₹4,50,000</td>
+                                <td style="text-align: right">&#8377;4,50,000</td>
                             </tr>
                             <tr>
                                 <td>Registration Fee</td>
-                                <td style="text-align: right">₹10,000</td>
+                                <td style="text-align: right">&#8377;10,000</td>
                             </tr>
                             <tr>
-                                <td>Library & Lab</td>
-                                <td style="text-align: right">₹25,000</td>
+                                <td>Library &amp; Lab</td>
+                                <td style="text-align: right">&#8377;25,000</td>
                             </tr>
                             <tr>
                                 <td>Exam Fee</td>
-                                <td style="text-align: right">₹15,000</td>
+                                <td style="text-align: right">&#8377;15,000</td>
                             </tr>
                             <tr>
                                 <td style="color: var(--success)">Scholarship (-20%)</td>
-                                <td style="text-align: right; color: var(--success)">-₹90,000</td>
+                                <td style="text-align: right; color: var(--success)">-&#8377;90,000</td>
                             </tr>
                             <tr>
                                 <td style="color: var(--primary)">Total Payable</td>
-                                <td style="text-align: right; color: var(--primary)">₹4,10,000</td>
+                                <td style="text-align: right; color: var(--primary)">&#8377;4,10,000</td>
                             </tr>
                         </table>
                         <div style="margin-top: var(--spacing-md); padding: var(--spacing-md); background: rgba(34,197,94,0.1); border-radius: var(--radius-lg); text-align: center">
                             <p style="font-size: 12px; color: var(--success); font-weight: 600; margin: 0">PAYMENT STATUS</p>
-                            <p style="font-size: 16px; font-weight: 700; color: var(--on-surface); margin: 4px 0 0 0">₹0 / ₹4,10,000 Paid</p>
+                            <p style="font-size: 16px; font-weight: 700; color: var(--on-surface); margin: 4px 0 0 0">&#8377;0 / &#8377;4,10,000 Paid</p>
                         </div>
                     </div>
 
@@ -956,28 +904,28 @@
                                 <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--warning); margin-top: 6px; flex-shrink: 0"></div>
                                 <div>
                                     <p style="margin: 0; font-size: 13px; font-weight: 600">Application moved to Under Review</p>
-                                    <p style="margin: 0; font-size: 11px; color: var(--on-surface-variant)">Dec 15, 2024 at 2:30 PM • Admin</p>
+                                    <p style="margin: 0; font-size: 11px; color: var(--on-surface-variant)">Dec 15, 2024 at 2:30 PM &bull; Admin</p>
                                 </div>
                             </div>
                             <div class="d-flex gap-2">
                                 <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--success); margin-top: 6px; flex-shrink: 0"></div>
                                 <div>
                                     <p style="margin: 0; font-size: 13px; font-weight: 600">4 documents verified</p>
-                                    <p style="margin: 0; font-size: 11px; color: var(--on-surface-variant)">Dec 15, 2024 at 11:00 AM • Admin</p>
+                                    <p style="margin: 0; font-size: 11px; color: var(--on-surface-variant)">Dec 15, 2024 at 11:00 AM &bull; Admin</p>
                                 </div>
                             </div>
                             <div class="d-flex gap-2">
                                 <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--primary); margin-top: 6px; flex-shrink: 0"></div>
                                 <div>
                                     <p style="margin: 0; font-size: 13px; font-weight: 600">All documents uploaded</p>
-                                    <p style="margin: 0; font-size: 11px; color: var(--on-surface-variant)">Dec 14, 2024 at 4:00 PM • Student</p>
+                                    <p style="margin: 0; font-size: 11px; color: var(--on-surface-variant)">Dec 14, 2024 at 4:00 PM &bull; Student</p>
                                 </div>
                             </div>
                             <div class="d-flex gap-2">
                                 <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--primary); margin-top: 6px; flex-shrink: 0"></div>
                                 <div>
                                     <p style="margin: 0; font-size: 13px; font-weight: 600">Application submitted</p>
-                                    <p style="margin: 0; font-size: 11px; color: var(--on-surface-variant)">Dec 14, 2024 at 2:30 PM • Student</p>
+                                    <p style="margin: 0; font-size: 11px; color: var(--on-surface-variant)">Dec 14, 2024 at 2:30 PM &bull; Student</p>
                                 </div>
                             </div>
                         </div>

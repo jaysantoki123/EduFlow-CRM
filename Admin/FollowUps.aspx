@@ -270,6 +270,8 @@
     </style>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="MainContent" runat="server">
+    <form id="form1" runat="server">
+    <asp:HiddenField ID="hfFollowupId" runat="server" ClientIDMode="Static" />
     <main class="main-content" id="mainContent">
         <header class="topbar">
             <div class="topbar-left">
@@ -294,13 +296,16 @@
                 </div>
                 <div class="d-flex gap-2 align-items-center flex-wrap">
                     <div class="view-toggle">
-                        <button type="button" class="view-toggle-btn active" id="kanbanViewBtn"><i class="fas fa-columns"></i>Board</button>
-                        <button type="button" class="view-toggle-btn" id="listViewBtn"><i class="fas fa-list"></i>Table List</button>
+                        <button type="button" class="view-toggle-btn" id="kanbanViewBtn"><i class="fas fa-columns"></i>Board</button>
+                        <button type="button" class="view-toggle-btn active" id="listViewBtn"><i class="fas fa-list"></i>Table List</button>
                         <button type="button" class="view-toggle-btn" id="counselorActivityBtn"><i class="fas fa-user-clock"></i>Counselor Activities</button>
                     </div>
                     <a href="<%= ResolveUrl("~/Admin/Followup_Calendar.aspx") %>" class="btn btn-outline-primary">
                         <i class="far fa-calendar-alt me-1"></i>Follow-up Calendar
                     </a>
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addFollowupModal">
+                        <i class="fas fa-plus me-1"></i>Add Follow-up
+                    </button>
                 </div>
             </div>
 
@@ -311,8 +316,8 @@
                         <div class="stats-icon primary"><i class="fas fa-tasks"></i></div>
                         <div class="stats-content">
                             <div class="stats-label">Total Follow-ups</div>
-                            <div class="stats-value">52</div>
-                            <div class="stats-change positive"><i class="fas fa-arrow-up"></i>Across all counselors</div>
+                            <asp:Label ID="lblTotalFollowups" runat="server" CssClass="stats-value" Text="0" />
+                            <div class="stats-change positive"><i class="fas fa-database"></i>Live from database</div>
                         </div>
                     </div>
                 </div>
@@ -320,9 +325,9 @@
                     <div class="stats-card">
                         <div class="stats-icon warning"><i class="fas fa-hourglass-half"></i></div>
                         <div class="stats-content">
-                            <div class="stats-label">Pending / Due Today</div>
-                            <div class="stats-value">12</div>
-                            <div class="stats-change positive"><i class="fas fa-clock"></i>5 completed today</div>
+                            <div class="stats-label">Pending Follow-ups</div>
+                            <asp:Label ID="lblPendingFollowups" runat="server" CssClass="stats-value" Text="0" />
+                            <div class="stats-change positive"><i class="fas fa-clock"></i>Pending</div>
                         </div>
                     </div>
                 </div>
@@ -331,8 +336,8 @@
                         <div class="stats-icon danger"><i class="fas fa-exclamation-triangle"></i></div>
                         <div class="stats-content">
                             <div class="stats-label">Overdue Follow-ups</div>
-                            <div class="stats-value">7</div>
-                            <div class="stats-change negative"><i class="fas fa-exclamation-circle"></i>Needs immediate action</div>
+                            <asp:Label ID="lblOverdueFollowups" runat="server" CssClass="stats-value" Text="0" />
+                            <div class="stats-change negative"><i class="fas fa-exclamation-circle"></i>Past due date</div>
                         </div>
                     </div>
                 </div>
@@ -341,8 +346,8 @@
                         <div class="stats-icon success"><i class="fas fa-check-circle"></i></div>
                         <div class="stats-content">
                             <div class="stats-label">Completed Follow-ups</div>
-                            <div class="stats-value">33</div>
-                            <div class="stats-change positive"><i class="fas fa-chart-line"></i>82.5% Response Rate</div>
+                            <asp:Label ID="lblCompletedFollowups" runat="server" CssClass="stats-value" Text="0" />
+                            <div class="stats-change positive"><i class="fas fa-chart-line"></i>Completed</div>
                         </div>
                     </div>
                 </div>
@@ -365,7 +370,7 @@
             </div>
 
             <!-- 1. Board / Kanban View -->
-            <div class="kanban-board" id="kanbanView">
+            <div class="kanban-board" id="kanbanView" style="display: none;">
                 <!-- Overdue Column -->
                 <div class="kanban-column" data-col="overdue">
                     <div class="kanban-header">
@@ -460,7 +465,7 @@
             </div>
 
             <!-- 2. Table List View -->
-            <div class="list-view-container" id="listView">
+            <div class="list-view-container active" id="listView" style="display: block;">
                 <div class="followup-table-card">
                     <div style="overflow-x: auto;">
                         <table class="followup-table">
@@ -492,7 +497,19 @@
                                             <td><%#: string.IsNullOrEmpty(Convert.ToString(Eval("counselor_name"))) ? "—" : Eval("counselor_name") %></td>
                                             <td><span class="badge bg-secondary-subtle text-dark"><%#: Eval("status") %></span></td>
                                             <td><%#: string.IsNullOrEmpty(Convert.ToString(Eval("description"))) ? "—" : Eval("description") %></td>
-                                            <td><a class="btn btn-sm btn-outline-primary" href='<%# ResolveUrl("~/Admin/FollowupDetails.aspx?id=") + Eval("id") %>'><i class="fas fa-eye me-1"></i>View</a></td>
+                                            <td>
+                                                <a class="btn btn-sm btn-outline-primary" href='<%# ResolveUrl("~/Admin/FollowupDetails.aspx?id=") + Eval("id") %>'><i class="fas fa-eye"></i></a>
+                                                <button type="button" class="btn btn-sm btn-outline-secondary" title="Update Status"
+                                                        data-id='<%# Eval("id") %>' data-status='<%# Eval("status") %>'
+                                                        onclick="openEditFollowupModal(this.getAttribute('data-id'), this.getAttribute('data-status'))">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-sm btn-outline-danger" title="Delete"
+                                                        data-id='<%# Eval("id") %>'
+                                                        onclick="openDeleteFollowupModal(this.getAttribute('data-id'))">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </td>
                                         </tr>
                                     </ItemTemplate>
                                 </asp:Repeater>
@@ -575,8 +592,120 @@
         </div>
     </main>
 
+    <!-- Add Follow-up Modal -->
+    <div class="modal fade" id="addFollowupModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header bg-primary text-white rounded-top-4">
+                    <h5 class="modal-title fw-bold"><i class="fas fa-phone-plus me-2"></i>Add Follow-up</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Inquiry *</label>
+                        <asp:DropDownList ID="ddlFupInquiry" runat="server" CssClass="form-select" />
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Counselor *</label>
+                        <asp:DropDownList ID="ddlFupCounselor" runat="server" CssClass="form-select" />
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Type</label>
+                            <asp:DropDownList ID="ddlFupType" runat="server" CssClass="form-select">
+                                <asp:ListItem Text="Phone Call" Value="Phone Call" />
+                                <asp:ListItem Text="Email" Value="Email" />
+                                <asp:ListItem Text="WhatsApp" Value="WhatsApp" />
+                                <asp:ListItem Text="SMS" Value="SMS" />
+                                <asp:ListItem Text="Meeting" Value="Meeting" />
+                                <asp:ListItem Text="Office Visit" Value="Office Visit" />
+                            </asp:DropDownList>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Priority</label>
+                            <asp:DropDownList ID="ddlFupPriority" runat="server" CssClass="form-select">
+                                <asp:ListItem Text="Medium" Value="Medium" />
+                                <asp:ListItem Text="High" Value="High" />
+                                <asp:ListItem Text="Low" Value="Low" />
+                            </asp:DropDownList>
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Follow-up Date *</label>
+                            <asp:TextBox ID="txtFupDate" runat="server" CssClass="form-control" TextMode="Date" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Subject *</label>
+                            <asp:TextBox ID="txtFupSubject" runat="server" CssClass="form-control" placeholder="e.g. Fee discussion" />
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Description</label>
+                        <asp:TextBox ID="txtFupDesc" runat="server" CssClass="form-control" TextMode="MultiLine" Rows="2" placeholder="Details..." />
+                    </div>
+                </div>
+                <div class="modal-footer border-0 bg-light rounded-bottom-4">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <asp:Button ID="btnSaveFollowup" runat="server" CssClass="btn btn-primary" Text="Save Follow-up" OnClick="btnSaveFollowup_Click" />
+                </div>
+            </div>
+        </div>
+    </div>
 
+    <!-- Edit Follow-up Status Modal -->
+    <div class="modal fade" id="editFollowupModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header bg-primary text-white rounded-top-4">
+                    <h5 class="modal-title fw-bold"><i class="fas fa-edit me-2"></i>Update Follow-up Status</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <label class="form-label small fw-semibold">Status</label>
+                    <asp:DropDownList ID="ddlEditFupStatus" runat="server" CssClass="form-select" ClientIDMode="Static">
+                        <asp:ListItem Text="Pending" Value="Pending" />
+                        <asp:ListItem Text="Completed" Value="Completed" />
+                        <asp:ListItem Text="Rescheduled" Value="Rescheduled" />
+                        <asp:ListItem Text="Cancelled" Value="Cancelled" />
+                    </asp:DropDownList>
+                </div>
+                <div class="modal-footer border-0 bg-light rounded-bottom-4">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <asp:Button ID="btnUpdateFollowup" runat="server" CssClass="btn btn-primary" Text="Update" OnClick="btnUpdateFollowup_Click" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Follow-up Modal -->
+    <div class="modal fade" id="deleteFollowupModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header bg-danger text-white rounded-top-4">
+                    <h5 class="modal-title fw-bold"><i class="fas fa-trash me-2"></i>Delete Follow-up</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">Are you sure you want to delete this follow-up?</div>
+                <div class="modal-footer border-0 bg-light rounded-bottom-4">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <asp:LinkButton ID="btnDeleteFollowup" runat="server" CssClass="btn btn-danger" OnClick="btnDeleteFollowup_Click">Delete</asp:LinkButton>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        function openEditFollowupModal(id, status) {
+            document.getElementById('hfFollowupId').value = id;
+            document.getElementById('ddlEditFupStatus').value = status;
+            new bootstrap.Modal(document.getElementById('editFollowupModal')).show();
+        }
+        function openDeleteFollowupModal(id) {
+            document.getElementById('hfFollowupId').value = id;
+            new bootstrap.Modal(document.getElementById('deleteFollowupModal')).show();
+        }
         // Sidebar Toggle
         document.getElementById('sidebarToggle').addEventListener('click', function () {
             document.getElementById('sidebar').classList.toggle('collapsed');
@@ -638,5 +767,21 @@
                 });
             });
         });
+
+        document.querySelectorAll('.stats-card').forEach(function (card, idx) {
+            card.style.cursor = 'pointer';
+            card.addEventListener('click', function () {
+                document.getElementById('listViewBtn').click();
+                document.querySelectorAll('.stats-card').forEach(function (c) { c.style.outline = 'none'; });
+                card.style.outline = '2px solid var(--primary)';
+                var map = ['all', 'pending', 'overdue', 'completed'];
+                var target = map[idx] || 'all';
+                document.querySelectorAll('#listView tbody tr').forEach(function (row) {
+                    var st = (row.getAttribute('data-status') || '').toLowerCase();
+                    row.style.display = (target === 'all' || st === target) ? '' : 'none';
+                });
+            });
+        });
     </script>
+    </form>
 </asp:Content>

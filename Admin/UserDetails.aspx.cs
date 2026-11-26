@@ -14,10 +14,12 @@ namespace EduFlow.Admin
             if (!IsPostBack)
             {
                 int id = GetQueryId("id");
-                if (id > 0)
+                if (id <= 0)
                 {
-                    CurrentUser = _userRepo.GetUserById(id);
+                    DataTable all = _userRepo.GetAllUsers();
+                    if (all.Rows.Count > 0) id = Convert.ToInt32(all.Rows[0]["id"]);
                 }
+                if (id > 0) CurrentUser = _userRepo.GetUserById(id);
             }
         }
     }

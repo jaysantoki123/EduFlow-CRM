@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Configuration;
 using System.Data;
 using System.Web;
@@ -49,15 +49,17 @@ namespace EduFlow.Admin
                 {
                     string query = @"
                         SELECT
-                            id,
-                            role_id,
-                            name,
-                            email,
-                            phone,
-                            status,
-                            created_at
-                        FROM users
-                        ORDER BY id DESC";
+                            u.id,
+                            u.role_id,
+                            u.name,
+                            u.email,
+                            u.phone,
+                            u.status,
+                            u.created_at,
+                            (SELECT COUNT(*) FROM inquiries i WHERE i.counselor_id = u.id) AS lead_count,
+                            (SELECT COUNT(*) FROM counseling_sessions cs WHERE cs.counselor_id = u.id) AS session_count
+                        FROM users u
+                        ORDER BY u.id DESC";
 
                     using (MySqlDataAdapter adapter =
                         new MySqlDataAdapter(query, con))

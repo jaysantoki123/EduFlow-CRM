@@ -399,6 +399,8 @@
 
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="MainContent" runat="server">
+    <form id="form1" runat="server">
+    <asp:HiddenField ID="hfSessionId" runat="server" ClientIDMode="Static" />
     <main class="main-content" id="mainContent">
             <header class="topbar">
                 <div class="topbar-left">
@@ -420,12 +422,12 @@
                     </div>
                     <div class="d-flex gap-2 align-items-center flex-wrap">
                         <div class="view-toggle">
-                            <button type="button" class="view-toggle-btn active" id="cardViewBtn"><i class="fas fa-th-large"></i> Cards</button>
-                            <button type="button" class="view-toggle-btn" id="tableViewBtn"><i class="fas fa-list"></i> Table</button>
-
+                            <button type="button" class="view-toggle-btn" id="cardViewBtn"><i class="fas fa-th-large"></i> Cards</button>
+                            <button type="button" class="view-toggle-btn active" id="tableViewBtn"><i class="fas fa-list"></i> Table</button>
                         </div>
-                       
-                       
+                        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addSessionModal">
+                            <i class="fas fa-plus me-1"></i>Schedule Session
+                        </button>
                     </div>
                 </div>
 
@@ -435,9 +437,9 @@
                         <div class="stats-card">
                             <div class="stats-icon primary"><i class="fas fa-calendar-check"></i></div>
                             <div class="stats-content">
-                                <div class="stats-label">Today's Sessions</div>
-                                <div class="stats-value">8</div>
-                                <div class="stats-change positive"><i class="fas fa-arrow-up"></i> 3 scheduled today</div>
+                                <div class="stats-label">Total Sessions</div>
+                                <asp:Label ID="lblTotalSessions" runat="server" CssClass="stats-value" Text="0" />
+                                <div class="stats-change positive"><i class="fas fa-database"></i> Live from database</div>
                             </div>
                         </div>
                     </div>
@@ -446,18 +448,18 @@
                             <div class="stats-icon success"><i class="fas fa-check-double"></i></div>
                             <div class="stats-content">
                                 <div class="stats-label">Completed Sessions</div>
-                                <div class="stats-value">124</div>
-                                <div class="stats-change positive"><i class="fas fa-chart-line"></i> 85% completion rate</div>
+                                <asp:Label ID="lblCompletedSessions" runat="server" CssClass="stats-value" Text="0" />
+                                <div class="stats-change positive"><i class="fas fa-chart-line"></i> Completed</div>
                             </div>
                         </div>
                     </div>
                     <div class="col-md-3">
                         <div class="stats-card">
-                            <div class="stats-icon warning"><i class="fas fa-star"></i></div>
+                            <div class="stats-icon warning"><i class="fas fa-clock"></i></div>
                             <div class="stats-content">
-                                <div class="stats-label">Avg Counselor Rating</div>
-                                <div class="stats-value">4.8 / 5.0</div>
-                                <div class="stats-change positive"><i class="fas fa-smile"></i> High student feedback</div>
+                                <div class="stats-label">Scheduled Sessions</div>
+                                <asp:Label ID="lblScheduledSessions" runat="server" CssClass="stats-value" Text="0" />
+                                <div class="stats-change positive"><i class="fas fa-calendar"></i> Upcoming</div>
                             </div>
                         </div>
                     </div>
@@ -466,8 +468,8 @@
                             <div class="stats-icon info"><i class="fas fa-user-friends"></i></div>
                             <div class="stats-content">
                                 <div class="stats-label">Active Counselors</div>
-                                <div class="stats-value">8 Counselors</div>
-                                <div class="stats-change positive"><i class="fas fa-check-circle"></i> 100% capacity</div>
+                                <asp:Label ID="lblActiveCounselors" runat="server" CssClass="stats-value" Text="0" />
+                                <div class="stats-change positive"><i class="fas fa-check-circle"></i> Active</div>
                             </div>
                         </div>
                     </div>
@@ -483,7 +485,7 @@
                 </div>
 
                 <!-- 1. Card View -->
-                <div class="sessions-grid active" id="cardView">
+                <div class="sessions-grid" id="cardView">
                     <!-- Session Card 1 -->
                     <div class="session-card">
                         <div class="session-card-stripe scheduled"></div>
@@ -588,7 +590,7 @@
                 </div>
 
                 <!-- 2. Table View -->
-                <div class="table-view" id="tableView">
+                <div class="table-view active" id="tableView">
                     <div class="sessions-table-card">
                         <div style="overflow-x:auto;">
                             <table class="sessions-table">
@@ -615,7 +617,19 @@
                                                 <td><%#: Eval("mode") %></td>
                                                 <td><%#: string.IsNullOrEmpty(Convert.ToString(Eval("agenda"))) ? "—" : Eval("agenda") %></td>
                                                 <td><span class='session-status <%# Convert.ToString(Eval("status")).ToLowerInvariant().Replace(" ", "") %>'><i class="fas fa-circle" style="font-size:8px"></i> <%#: Eval("status") %></span></td>
-                                                <td><a class="action-btn" href='<%# ResolveUrl("~/Admin/CounselingDetails.aspx?id=") + Eval("id") %>'><i class="fas fa-eye"></i></a></td>
+                                                <td>
+                                                    <a class="action-btn" href='<%# ResolveUrl("~/Admin/CounselingDetails.aspx?id=") + Eval("id") %>'><i class="fas fa-eye"></i></a>
+                                                    <button type="button" class="action-btn" title="Update Status"
+                                                            data-id='<%# Eval("id") %>' data-status='<%# Eval("status") %>'
+                                                            onclick="openEditSessionModal(this.getAttribute('data-id'), this.getAttribute('data-status'))">
+                                                        <i class="fas fa-edit"></i>
+                                                    </button>
+                                                    <button type="button" class="action-btn text-danger" title="Delete Session"
+                                                            data-id='<%# Eval("id") %>'
+                                                            onclick="openDeleteSessionModal(this.getAttribute('data-id'))">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </td>
                                             </tr>
                                         </ItemTemplate>
                                     </asp:Repeater>
@@ -629,8 +643,109 @@
 
             </div>
         </main>
+
+        <!-- Schedule Session Modal -->
+        <div class="modal fade" id="addSessionModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content rounded-4 border-0 shadow-lg">
+                    <div class="modal-header bg-primary text-white rounded-top-4">
+                        <h5 class="modal-title fw-bold"><i class="fas fa-calendar-plus me-2"></i>Schedule Counseling Session</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Inquiry / Student *</label>
+                            <asp:DropDownList ID="ddlSessInquiry" runat="server" CssClass="form-select" />
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Counselor *</label>
+                            <asp:DropDownList ID="ddlSessCounselor" runat="server" CssClass="form-select" />
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Date *</label>
+                                <asp:TextBox ID="txtSessDate" runat="server" CssClass="form-control" TextMode="Date" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Time</label>
+                                <asp:TextBox ID="txtSessTime" runat="server" CssClass="form-control" TextMode="Time" />
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Mode</label>
+                            <asp:DropDownList ID="ddlSessMode" runat="server" CssClass="form-select">
+                                <asp:ListItem Text="In Person" Value="In Person" />
+                                <asp:ListItem Text="Online" Value="Online" />
+                                <asp:ListItem Text="Zoom" Value="Zoom" />
+                                <asp:ListItem Text="Phone" Value="Phone" />
+                            </asp:DropDownList>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Agenda</label>
+                            <asp:TextBox ID="txtSessAgenda" runat="server" CssClass="form-control" placeholder="Session agenda..." />
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 bg-light rounded-bottom-4">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <asp:Button ID="btnSaveSession" runat="server" CssClass="btn btn-primary" Text="Schedule" OnClick="btnSaveSession_Click" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Session Status Modal -->
+        <div class="modal fade" id="editSessionModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content rounded-4 border-0 shadow-lg">
+                    <div class="modal-header bg-primary text-white rounded-top-4">
+                        <h5 class="modal-title fw-bold"><i class="fas fa-edit me-2"></i>Update Session Status</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <label class="form-label small fw-semibold">Status</label>
+                        <asp:DropDownList ID="ddlEditSessStatus" runat="server" CssClass="form-select" ClientIDMode="Static">
+                            <asp:ListItem Text="Scheduled" Value="Scheduled" />
+                            <asp:ListItem Text="Completed" Value="Completed" />
+                            <asp:ListItem Text="Cancelled" Value="Cancelled" />
+                            <asp:ListItem Text="No Show" Value="No Show" />
+                        </asp:DropDownList>
+                    </div>
+                    <div class="modal-footer border-0 bg-light rounded-bottom-4">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <asp:Button ID="btnUpdateSession" runat="server" CssClass="btn btn-primary" Text="Update" OnClick="btnUpdateSession_Click" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Delete Session Modal -->
+        <div class="modal fade" id="deleteSessionModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content rounded-4 border-0 shadow-lg">
+                    <div class="modal-header bg-danger text-white rounded-top-4">
+                        <h5 class="modal-title fw-bold"><i class="fas fa-trash me-2"></i>Delete Session</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4">Are you sure you want to delete this counseling session?</div>
+                    <div class="modal-footer border-0 bg-light rounded-bottom-4">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <asp:LinkButton ID="btnDeleteSession" runat="server" CssClass="btn btn-danger" OnClick="btnDeleteSession_Click">Delete</asp:LinkButton>
+                    </div>
+                </div>
+            </div>
+        </div>
+
      <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
+    function openEditSessionModal(id, status) {
+        document.getElementById('hfSessionId').value = id;
+        document.getElementById('ddlEditSessStatus').value = status;
+        new bootstrap.Modal(document.getElementById('editSessionModal')).show();
+    }
+    function openDeleteSessionModal(id) {
+        document.getElementById('hfSessionId').value = id;
+        new bootstrap.Modal(document.getElementById('deleteSessionModal')).show();
+    }
     // Sidebar Toggle
     document.getElementById('sidebarToggle').addEventListener('click', function () {
         document.getElementById('sidebar').classList.toggle('collapsed');
@@ -668,11 +783,37 @@
 
 
     // Tab Navigation Filtering
+    function filterCounselingRows(statusFilter) {
+        document.querySelectorAll('#tableView tbody tr').forEach(function (row) {
+            var badge = row.querySelector('.session-status');
+            var st = badge ? badge.textContent.trim().toLowerCase() : '';
+            if (statusFilter === 'all' || st === statusFilter) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    }
+
     document.querySelectorAll('.tab-btn').forEach(tab => {
         tab.addEventListener('click', function () {
             document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
             this.classList.add('active');
+            filterCounselingRows((this.getAttribute('data-tab') || 'all').toLowerCase());
+        });
+    });
+
+    document.querySelectorAll('.stats-card').forEach(function (card, idx) {
+        card.style.cursor = 'pointer';
+        card.addEventListener('click', function () {
+            document.getElementById('tableViewBtn').click();
+            document.querySelectorAll('.stats-card').forEach(function (c) { c.style.outline = 'none'; });
+            card.style.outline = '2px solid var(--primary)';
+            if (idx === 0 || idx === 3) filterCounselingRows('all');
+            else if (idx === 1) filterCounselingRows('completed');
+            else if (idx === 2) filterCounselingRows('scheduled');
         });
     });
 </script>
+</form>
 </asp:Content>

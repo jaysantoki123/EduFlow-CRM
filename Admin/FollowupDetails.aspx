@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Admin/Site1.Master" AutoEventWireup="true" CodeBehind="FollowupDetails.aspx.cs" Inherits="EduFlow.Admin.FollowupDetails" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Admin/Site1.Master" AutoEventWireup="true" CodeBehind="FollowupDetails.aspx.cs" Inherits="EduFlow.Admin.FollowupDetails" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="TitleContent" runat="server">
     Followup Details - EduFlow
@@ -770,20 +770,20 @@
 
                     <div class="detail-header-body">
                         <div>
-                            <div class="header-schedule-label">Student</div>
+                            <div class="header-schedule-label">Contact</div>
                             <div class="header-student">
-                                <div class="header-avatar">NK</div>
+                                <div class="header-avatar"><%= CurrentFollowup != null ? GetInitials(CurrentFollowup["contact_name"]) : "C" %></div>
                                 <div>
-                                    <p class="header-student-name">Nikhil Kumar</p>
-                                    <p class="header-student-info">M.Tech Artificial Intelligence</p>
-                                    <p class="header-student-info" style="margin-top:4px"><i class="fas fa-phone"></i> +91 98765 43214 &nbsp;|&nbsp; <i class="fas fa-envelope"></i> nikhil@email.com</p>
+                                    <p class="header-student-name"><%= CurrentFollowup != null ? Server.HtmlEncode(Convert.ToString(CurrentFollowup["contact_name"])) : "Contact" %></p>
+                                    <p class="header-student-info"><%= CurrentFollowup != null && CurrentFollowup["subject"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentFollowup["subject"])) : "—" %></p>
+                                    <p class="header-student-info" style="margin-top:4px"><i class="fas fa-phone"></i> <%= CurrentFollowup != null && CurrentFollowup["contact_phone"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentFollowup["contact_phone"])) : "—" %> &nbsp;|&nbsp; <i class="fas fa-envelope"></i> <%= CurrentFollowup != null && CurrentFollowup["contact_email"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentFollowup["contact_email"])) : "—" %></p>
                                 </div>
                             </div>
                         </div>
                         <div class="header-schedule">
                             <div class="header-schedule-label">Scheduled For</div>
-                            <p class="header-schedule-date">December 14, 2024</p>
-                            <p class="header-schedule-time"><i class="far fa-clock"></i> 10:00 AM — Saturday</p>
+                            <p class="header-schedule-date"><%= CurrentFollowup != null ? FormatDate(CurrentFollowup["followup_date"]) : "—" %></p>
+                            <p class="header-schedule-time"><i class="far fa-clock"></i> <%= CurrentFollowup != null ? Server.HtmlEncode(Convert.ToString(CurrentFollowup["followup_type"])) : "—" %></p>
                         </div>
                     </div>
                 </div>
@@ -791,23 +791,23 @@
                 <div class="status-strip">
                     <div class="status-strip-item">
                         <p class="strip-label">Follow-up ID</p>
-                        <p class="strip-value" style="color:var(--primary)">#FU-2024-0089</p>
+                        <p class="strip-value" style="color:var(--primary)">#FU-<%= CurrentFollowup != null ? CurrentFollowup["id"] : (object)0 %></p>
                     </div>
                     <div class="status-strip-item">
                         <p class="strip-label">Status</p>
-                        <p class="strip-value overdue"><i class="fas fa-exclamation-circle"></i> Overdue</p>
+                        <p class="strip-value"><i class="fas fa-info-circle"></i> <%= CurrentFollowup != null ? Server.HtmlEncode(Convert.ToString(CurrentFollowup["status"])) : "Pending" %></p>
                     </div>
                     <div class="status-strip-item">
                         <p class="strip-label">Assigned To</p>
-                        <p class="strip-value">Sarah Patel</p>
+                        <p class="strip-value"><%= CurrentFollowup != null && CurrentFollowup["counselor_name"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentFollowup["counselor_name"])) : "—" %></p>
                     </div>
                     <div class="status-strip-item">
-                        <p class="strip-label">Attempts</p>
-                        <p class="strip-value">3 of 5</p>
+                        <p class="strip-label">Priority</p>
+                        <p class="strip-value"><%= CurrentFollowup != null ? Server.HtmlEncode(Convert.ToString(CurrentFollowup["priority"])) : "Medium" %></p>
                     </div>
                     <div class="status-strip-item">
                         <p class="strip-label">Created On</p>
-                        <p class="strip-value">Dec 12, 2024</p>
+                        <p class="strip-value"><%= CurrentFollowup != null ? FormatDate(CurrentFollowup["created_at"]) : "—" %></p>
                     </div>
                 </div>
             </div>
@@ -826,38 +826,30 @@
                         <div class="info-grid">
                             <div class="info-item">
                                 <span class="info-label">Type</span>
-                                <span class="info-value"><i class="fas fa-phone" style="color:var(--primary);margin-right:6px"></i> Phone Call</span>
+                                <span class="info-value"><i class="fas fa-phone" style="color:var(--primary);margin-right:6px"></i> <%= CurrentFollowup != null ? Server.HtmlEncode(Convert.ToString(CurrentFollowup["followup_type"])) : "—" %></span>
                             </div>
                             <div class="info-item">
                                 <span class="info-label">Priority</span>
-                                <span class="info-value"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--danger);margin-right:6px"></span> High</span>
+                                <span class="info-value"><%= CurrentFollowup != null ? Server.HtmlEncode(Convert.ToString(CurrentFollowup["priority"])) : "—" %></span>
                             </div>
                             <div class="info-item">
-                                <span class="info-label">Related Inquiry</span>
-                                <span class="info-value highlighted" style="cursor:pointer">#INQ-2024-006</span>
+                                <span class="info-label">Status</span>
+                                <span class="info-value highlighted"><%= CurrentFollowup != null ? Server.HtmlEncode(Convert.ToString(CurrentFollowup["status"])) : "—" %></span>
                             </div>
                             <div class="info-item">
-                                <span class="info-label">Course Interest</span>
-                                <span class="info-value">M.Tech Artificial Intelligence</span>
-                            </div>
-                            <div class="info-item">
-                                <span class="info-label">Reminder Set</span>
-                                <span class="info-value">30 minutes before</span>
-                            </div>
-                            <div class="info-item">
-                                <span class="info-label">Recurring</span>
-                                <span class="info-value">No</span>
+                                <span class="info-label">Counselor</span>
+                                <span class="info-value"><%= CurrentFollowup != null && CurrentFollowup["counselor_name"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentFollowup["counselor_name"])) : "—" %></span>
                             </div>
                         </div>
 
                         <div class="info-item" style="margin-top:var(--spacing-lg)">
                             <span class="info-label">Subject</span>
-                            <span class="info-value">No-show follow-up — Reschedule counseling session</span>
+                            <span class="info-value"><%= CurrentFollowup != null && CurrentFollowup["subject"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentFollowup["subject"])) : "—" %></span>
                         </div>
 
                         <div class="info-item" style="margin-top:var(--spacing-md)">
                             <span class="info-label">Notes / Description</span>
-                            <span class="info-value" style="line-height:1.6">Student didn't attend the scheduled counseling session on Dec 12. Need to call and understand the reason, reschedule the counseling, and share necessary documents. Student had shown high interest in AI/ML specialization. Important to maintain engagement.</span>
+                            <span class="info-value" style="line-height:1.6"><%= CurrentFollowup != null && CurrentFollowup["description"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentFollowup["description"])) : "No description." %></span>
                         </div>
                     </div>
 

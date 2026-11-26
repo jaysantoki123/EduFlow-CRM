@@ -438,28 +438,28 @@
                     <div class="header-section">
                         <h3>Student</h3>
                         <div class="header-person">
-                            <div class="header-avatar">RK</div>
+                            <div class="header-avatar"><%= CurrentSession != null ? GetInitials(CurrentSession["student_name"]) : "S" %></div>
                             <div>
-                                <p class="header-person-name">Rajesh Kumar</p>
-                                <p class="header-person-role">B.Tech Computer Science</p>
+                                <p class="header-person-name"><%= CurrentSession != null ? Server.HtmlEncode(Convert.ToString(CurrentSession["student_name"])) : "Student" %></p>
+                                <p class="header-person-role"><%= CurrentSession != null && CurrentSession["student_phone"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentSession["student_phone"])) : "—" %></p>
                             </div>
                         </div>
                     </div>
                     <div class="header-section">
                         <h3>Counselor</h3>
                         <div class="header-person">
-                            <div class="header-avatar">SP</div>
+                            <div class="header-avatar"><%= CurrentSession != null ? GetInitials(CurrentSession["counselor_name"]) : "C" %></div>
                             <div>
-                                <p class="header-person-name">Sarah Patel</p>
-                                <p class="header-person-role">Senior Counselor</p>
+                                <p class="header-person-name"><%= CurrentSession != null ? Server.HtmlEncode(Convert.ToString(CurrentSession["counselor_name"])) : "Counselor" %></p>
+                                <p class="header-person-role">Counselor</p>
                             </div>
                         </div>
                     </div>
                     <div class="header-section">
                         <h3>Schedule</h3>
-                        <div class="header-schedule-item"><i class="far fa-calendar"></i><span>December 18, 2024</span></div>
-                        <div class="header-schedule-item"><i class="far fa-clock"></i><span>10:00 AM - 11:00 AM</span></div>
-                        <div class="header-schedule-item"><i class="fas fa-video"></i><span>Online (Zoom)</span></div>
+                        <div class="header-schedule-item"><i class="far fa-calendar"></i><span><%= CurrentSession != null ? FormatDate(CurrentSession["session_date"]) : "—" %></span></div>
+                        <div class="header-schedule-item"><i class="far fa-clock"></i><span><%= CurrentSession != null && CurrentSession["session_time"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentSession["session_time"])) : "—" %></span></div>
+                        <div class="header-schedule-item"><i class="fas fa-video"></i><span><%= CurrentSession != null ? Server.HtmlEncode(Convert.ToString(CurrentSession["mode"])) : "—" %></span></div>
                     </div>
                 </div>
             </div>
@@ -480,28 +480,28 @@
 
                         <div class="info-grid">
                             <div class="info-item">
-                                <span class="info-label">Session Type</span>
-                                <span class="info-value">First Counseling</span>
+                                <span class="info-label">Session No</span>
+                                <span class="info-value"><%= CurrentSession != null && CurrentSession["session_no"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentSession["session_no"])) : "—" %></span>
                             </div>
                             <div class="info-item">
-                                <span class="info-label">Duration</span>
-                                <span class="info-value">60 Minutes</span>
+                                <span class="info-label">Mode</span>
+                                <span class="info-value"><%= CurrentSession != null ? Server.HtmlEncode(Convert.ToString(CurrentSession["mode"])) : "—" %></span>
                             </div>
                             <div class="info-item">
                                 <span class="info-label">Status</span>
-                                <span class="badge badge-primary" style="width: fit-content; padding: 6px 14px">Scheduled</span>
+                                <span class="badge badge-primary" style="width: fit-content; padding: 6px 14px"><%= CurrentSession != null ? Server.HtmlEncode(Convert.ToString(CurrentSession["status"])) : "Scheduled" %></span>
                             </div>
                             <div class="info-item">
-                                <span class="info-label">Related Inquiry</span>
-                                <span class="info-value" style="color: var(--primary); cursor: pointer">#INQ-2024-001</span>
+                                <span class="info-label">Agenda</span>
+                                <span class="info-value"><%= CurrentSession != null && CurrentSession["agenda"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentSession["agenda"])) : "—" %></span>
                             </div>
                             <div class="info-item">
-                                <span class="info-label">Meeting Link</span>
-                                <a href="#" style="color: var(--primary); font-size: 14px; font-weight: 500">https://zoom.us/j/meeting123</a>
+                                <span class="info-label">Outcome</span>
+                                <span class="info-value"><%= CurrentSession != null && CurrentSession["outcome"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentSession["outcome"])) : "Pending" %></span>
                             </div>
                             <div class="info-item">
                                 <span class="info-label">Created On</span>
-                                <span class="info-value">Dec 15, 2024 at 10:30 AM</span>
+                                <span class="info-value"><%= CurrentSession != null ? FormatDate(CurrentSession["created_at"]) : "—" %></span>
                             </div>
                         </div>
                     </div>

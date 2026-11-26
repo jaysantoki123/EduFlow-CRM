@@ -960,12 +960,12 @@
 
                             <div class="user-card-stats">
                                 <div class="card-stat">
-                                    <div class="card-stat-value">—</div>
+                                    <div class="card-stat-value"><%# Eval("lead_count") %></div>
                                     <div class="card-stat-label">Leads</div>
                                 </div>
 
                                 <div class="card-stat">
-                                    <div class="card-stat-value">—</div>
+                                    <div class="card-stat-value"><%# Eval("session_count") %></div>
                                     <div class="card-stat-label">Sessions</div>
                                 </div>
 

@@ -671,7 +671,7 @@
              <button onclick="this.parentElement.remove()">&times;</button>
                                 </div>
                                 <asp:TextBox ID="eligInput" runat="server" ClientIDMode="Static" CssClass="elig-input" Text="" placeholder="Type &amp; press Enter..." />
-                                <asp:RequiredFieldValidator ID="rfveligInput" runat="server" ControlToValidate="eligInput" ErrorMessage="Additional criteria is required." CssClass="validation-error" ValidationGroup="AddCourse" Display="Dynamic" ForeColor="Red" />
+                                <asp:RequiredFieldValidator ID="rfveligInput" runat="server" ControlToValidate="eligInput" Enabled="false" ErrorMessage="Additional criteria is required." CssClass="validation-error" ValidationGroup="AddCourse" Display="Dynamic" ForeColor="Red" />
                                 <asp:RegularExpressionValidator ID="reveligInput" runat="server" ControlToValidate="eligInput" ValidationExpression="^[A-Za-z0-9][A-Za-z0-9 ,.&amp;()'/-]{1,199}$" ErrorMessage="Enter valid additional criteria (2-200 characters)." CssClass="validation-error" ValidationGroup="AddCourse" Display="Dynamic" ForeColor="Red" />
                             </div>
                         </div>
@@ -750,7 +750,7 @@
 
                     <div class="form-actions">
                         <a href="<%= ResolveUrl("~/Admin/Courses.aspx") %>" class="btn btn-secondary"><i class="fas fa-times"></i>Cancel</a>
-                        <asp:Button ID="btnSaveCourse" runat="server" CssClass="btn btn-primary" Text="Save Course" ValidationGroup="AddCourse" CausesValidation="true" />
+                        <asp:Button ID="btnSaveCourse" runat="server" CssClass="btn btn-primary" Text="Save Course" ValidationGroup="AddCourse" CausesValidation="true" OnClick="btnSaveCourse_Click" />
                     </div>
                 </div>
             </div>
@@ -850,9 +850,6 @@ function validateScholarship(source, args) {
 
         // Eligibility Tags
         document.getElementById('eligInput').addEventListener('keydown', function (e) { if (e.key === 'Enter' && this.value.trim()) { e.preventDefault(); const tag = document.createElement('div'); tag.className = 'elig-tag'; tag.innerHTML = `${this.value.trim()} <button onclick="this.parentElement.remove()">&times;</button>`; this.parentElement.insertBefore(tag, this); this.value = '' } });
-
-        // Form Submit
-        document.getElementById('courseForm').addEventListener('submit', function (e) { e.preventDefault(); let valid = true;['courseName', 'courseCode', 'department', 'description'].forEach(id => { const el = document.getElementById(id); if (!el.value.trim()) { el.classList.add('is-invalid'); valid = false } else { el.classList.remove('is-invalid') } }); if (valid) { alert('Course saved successfully!'); window.location.href = 'course-list.html' } });
 
         document.querySelectorAll('.form-control,.form-select').forEach(el => { el.addEventListener('input', function () { this.classList.remove('is-invalid') }) });
     </script>

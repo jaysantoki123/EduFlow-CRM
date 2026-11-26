@@ -325,6 +325,8 @@
     </style>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="MainContent" runat="server">
+    <form id="form1" runat="server">
+    <asp:HiddenField ID="hfInquiryId" runat="server" ClientIDMode="Static" />
     <main class="main-content" id="mainContent">
         <header class="topbar">
             <div class="topbar-left">
@@ -355,10 +357,11 @@
             <!-- Page Header -->
             <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
                 <div>
-                    <h1 class="headline-lg mb-1">Inquiry Monitoring & Analytics</h1>
-
+                    <h1 class="headline-lg mb-1">Inquiry Monitoring &amp; Analytics</h1>
                 </div>
-
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addInquiryModal">
+                    <i class="fas fa-plus me-1"></i>Add Inquiry
+                </button>
             </div>
 
             <!-- Inquiry Statistics Overview (5 Cards) -->
@@ -368,8 +371,8 @@
                         <div class="stats-icon primary"><i class="fas fa-inbox"></i></div>
                         <div class="stats-content">
                             <div class="stats-label">Total Inquiries</div>
-                            <div class="stats-value">284</div>
-                            <div class="stats-change positive"><i class="fas fa-arrow-up"></i><span>+12% this month</span></div>
+                            <asp:Label ID="lblTotalInquiries" runat="server" CssClass="stats-value" Text="0" />
+                            <div class="stats-change positive"><i class="fas fa-database"></i><span>Live from database</span></div>
                         </div>
                     </div>
                 </div>
@@ -377,9 +380,9 @@
                     <div class="stats-card">
                         <div class="stats-icon info"><i class="fas fa-star"></i></div>
                         <div class="stats-content">
-                            <div class="stats-label">New Today</div>
-                            <div class="stats-value">42</div>
-                            <div class="stats-change positive"><i class="fas fa-clock"></i><span>8 added last 2 hrs</span></div>
+                            <div class="stats-label">New Inquiries</div>
+                            <asp:Label ID="lblNewInquiries" runat="server" CssClass="stats-value" Text="0" />
+                            <div class="stats-change positive"><i class="fas fa-clock"></i><span>Status: New</span></div>
                         </div>
                     </div>
                 </div>
@@ -387,9 +390,9 @@
                     <div class="stats-card">
                         <div class="stats-icon warning"><i class="fas fa-hourglass-half"></i></div>
                         <div class="stats-content">
-                            <div class="stats-label">Counseling Pending</div>
-                            <div class="stats-value">58</div>
-                            <div class="stats-change negative"><i class="fas fa-user-clock"></i><span>Requires assignment</span></div>
+                            <div class="stats-label">Pending / Contacted</div>
+                            <asp:Label ID="lblPendingInquiries" runat="server" CssClass="stats-value" Text="0" />
+                            <div class="stats-change negative"><i class="fas fa-user-clock"></i><span>In progress</span></div>
                         </div>
                     </div>
                 </div>
@@ -398,8 +401,8 @@
                         <div class="stats-icon success"><i class="fas fa-check-circle"></i></div>
                         <div class="stats-content">
                             <div class="stats-label">Converted Admissions</div>
-                            <div class="stats-value">156</div>
-                            <div class="stats-change positive"><i class="fas fa-chart-line"></i><span>55% Conversion Rate</span></div>
+                            <asp:Label ID="lblConvertedInquiries" runat="server" CssClass="stats-value" Text="0" />
+                            <div class="stats-change positive"><i class="fas fa-chart-line"></i><span>Converted</span></div>
                         </div>
                     </div>
                 </div>
@@ -501,6 +504,16 @@
                                         <td><%#: FormatDate(Eval("created_at")) %></td>
                                         <td>
                                             <a class="action-btn" title="View Details" href='<%# ResolveUrl("~/Admin/InquireDetails.aspx?id=") + Eval("id") %>'><i class="fas fa-eye"></i></a>
+                                            <button type="button" class="action-btn" title="Update Status"
+                                                    data-id='<%# Eval("id") %>' data-status='<%# Eval("status") %>' data-priority='<%# Eval("priority") %>'
+                                                    onclick="openEditInquiryModal(this.getAttribute('data-id'), this.getAttribute('data-status'), this.getAttribute('data-priority'))">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button type="button" class="action-btn text-danger" title="Delete Inquiry"
+                                                    data-id='<%# Eval("id") %>' data-name='<%#: Eval("first_name") + " " + Eval("last_name") %>'
+                                                    onclick="openDeleteInquiryModal(this.getAttribute('data-id'), this.getAttribute('data-name'))">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
                                         </td>
                                     </tr>
                                 </ItemTemplate>
@@ -510,7 +523,7 @@
                 </div>
 
                 <div class="pagination">
-                    <div class="pagination-info">Showing <strong>1-4</strong> of <strong>284</strong> inquiries</div>
+                    <div class="pagination-info">Total: <strong><asp:Label ID="lblShowingTotal" runat="server" Text="0" /></strong> inquiries</div>
                     <div class="pagination-controls">
                         <button class="page-btn" disabled><i class="fas fa-chevron-left"></i></button>
                         <button class="page-btn active">1</button>
@@ -522,4 +535,165 @@
             </div>
         </div>
     </main>
+
+    <!-- Add Inquiry Modal -->
+    <div class="modal fade" id="addInquiryModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header bg-primary text-white rounded-top-4">
+                    <h5 class="modal-title fw-bold"><i class="fas fa-user-plus me-2"></i>Add New Inquiry</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">First Name *</label>
+                            <asp:TextBox ID="txtInqFirstName" runat="server" CssClass="form-control" placeholder="First name" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Last Name *</label>
+                            <asp:TextBox ID="txtInqLastName" runat="server" CssClass="form-control" placeholder="Last name" />
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Phone *</label>
+                            <asp:TextBox ID="txtInqPhone" runat="server" CssClass="form-control" placeholder="+91 98765 00000" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Email</label>
+                            <asp:TextBox ID="txtInqEmail" runat="server" CssClass="form-control" placeholder="email@example.com" />
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Course</label>
+                            <asp:DropDownList ID="ddlInqCourse" runat="server" CssClass="form-select" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Counselor</label>
+                            <asp:DropDownList ID="ddlInqCounselor" runat="server" CssClass="form-select" />
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Source</label>
+                            <asp:DropDownList ID="ddlInqSource" runat="server" CssClass="form-select">
+                                <asp:ListItem Text="Website" Value="Website" />
+                                <asp:ListItem Text="Walk-in" Value="Walk-in" />
+                                <asp:ListItem Text="Referral" Value="Referral" />
+                                <asp:ListItem Text="Social Media" Value="Social Media" />
+                                <asp:ListItem Text="Education Fair" Value="Education Fair" />
+                            </asp:DropDownList>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Priority</label>
+                            <asp:DropDownList ID="ddlInqPriority" runat="server" CssClass="form-select">
+                                <asp:ListItem Text="Medium" Value="Medium" />
+                                <asp:ListItem Text="High" Value="High" />
+                                <asp:ListItem Text="Low" Value="Low" />
+                            </asp:DropDownList>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Notes</label>
+                        <asp:TextBox ID="txtInqNotes" runat="server" CssClass="form-control" TextMode="MultiLine" Rows="2" placeholder="Optional notes..." />
+                    </div>
+                </div>
+                <div class="modal-footer border-0 bg-light rounded-bottom-4">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <asp:Button ID="btnSaveInquiry" runat="server" CssClass="btn btn-primary" Text="Save Inquiry" OnClick="btnSaveInquiry_Click" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Inquiry Status Modal -->
+    <div class="modal fade" id="editInquiryModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header bg-primary text-white rounded-top-4">
+                    <h5 class="modal-title fw-bold"><i class="fas fa-edit me-2"></i>Update Inquiry Status</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Status</label>
+                        <asp:DropDownList ID="ddlEditInqStatus" runat="server" CssClass="form-select" ClientIDMode="Static">
+                            <asp:ListItem Text="New" Value="New" />
+                            <asp:ListItem Text="Contacted" Value="Contacted" />
+                            <asp:ListItem Text="Qualified" Value="Qualified" />
+                            <asp:ListItem Text="Pending" Value="Pending" />
+                            <asp:ListItem Text="Converted" Value="Converted" />
+                            <asp:ListItem Text="Lost" Value="Lost" />
+                        </asp:DropDownList>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Priority</label>
+                        <asp:DropDownList ID="ddlEditInqPriority" runat="server" CssClass="form-select" ClientIDMode="Static">
+                            <asp:ListItem Text="Low" Value="Low" />
+                            <asp:ListItem Text="Medium" Value="Medium" />
+                            <asp:ListItem Text="High" Value="High" />
+                        </asp:DropDownList>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 bg-light rounded-bottom-4">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <asp:Button ID="btnUpdateInquiry" runat="server" CssClass="btn btn-primary" Text="Update" OnClick="btnUpdateInquiry_Click" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Inquiry Modal -->
+    <div class="modal fade" id="deleteInquiryModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header bg-danger text-white rounded-top-4">
+                    <h5 class="modal-title fw-bold"><i class="fas fa-trash me-2"></i>Delete Inquiry</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    Are you sure you want to delete inquiry for <strong id="deleteInqName"></strong>?
+                </div>
+                <div class="modal-footer border-0 bg-light rounded-bottom-4">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <asp:LinkButton ID="btnDeleteInquiry" runat="server" CssClass="btn btn-danger" OnClick="btnDeleteInquiry_Click">
+                        <i class="fas fa-trash me-1"></i>Delete
+                    </asp:LinkButton>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function openEditInquiryModal(id, status, priority) {
+            document.getElementById('hfInquiryId').value = id;
+            document.getElementById('ddlEditInqStatus').value = status;
+            document.getElementById('ddlEditInqPriority').value = priority;
+            new bootstrap.Modal(document.getElementById('editInquiryModal')).show();
+        }
+        function openDeleteInquiryModal(id, name) {
+            document.getElementById('hfInquiryId').value = id;
+            document.getElementById('deleteInqName').textContent = name;
+            new bootstrap.Modal(document.getElementById('deleteInquiryModal')).show();
+        }
+        document.querySelectorAll('.stats-card').forEach(function (card, idx) {
+            card.style.cursor = 'pointer';
+            card.addEventListener('click', function () {
+                document.querySelectorAll('.stats-card').forEach(function (c) { c.style.outline = 'none'; });
+                card.style.outline = '2px solid var(--primary)';
+                document.querySelectorAll('#inquiryTableBody tr').forEach(function (row) {
+                    var badge = row.querySelector('.status-badge');
+                    var st = badge ? badge.textContent.trim().toLowerCase() : '';
+                    if (idx === 0) row.style.display = '';
+                    else if (idx === 1) row.style.display = (st === 'new') ? '' : 'none';
+                    else if (idx === 2) row.style.display = (st !== 'new' && st !== 'converted' && st !== 'lost') ? '' : 'none';
+                    else if (idx === 3) row.style.display = (st === 'converted') ? '' : 'none';
+                });
+            });
+        });
+    </script>
+    </form>
 </asp:Content>

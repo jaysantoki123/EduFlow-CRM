@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Admin/Site1.Master" AutoEventWireup="true" CodeBehind="UserDetails.aspx.cs" Inherits="EduFlow.Admin.UserDetails" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Admin/Site1.Master" AutoEventWireup="true" CodeBehind="UserDetails.aspx.cs" Inherits="EduFlow.Admin.UserDetails" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="TitleContent" runat="server">
 </asp:Content>
@@ -456,20 +456,18 @@
             <div class="profile-banner"></div>
             <div class="profile-header-card">
                 <div class="profile-top">
-                    <div class="profile-avatar">SP<div class="profile-online"></div>
+                    <div class="profile-avatar"><%= CurrentUser != null ? GetInitials(CurrentUser["name"]) : "U" %><div class="profile-online"></div>
                     </div>
                     <div class="profile-info">
-                        <h1 class="profile-name">Sarah Patel</h1>
+                        <h1 class="profile-name"><%= CurrentUser != null ? Server.HtmlEncode(Convert.ToString(CurrentUser["name"])) : "User" %></h1>
                         <div class="profile-meta">
-                            <div class="profile-meta-item"><i class="fas fa-shield-alt"></i>Senior Counselor</div>
-                            <div class="profile-meta-item"><i class="fas fa-building"></i>Counseling Department</div>
-                            <div class="profile-meta-item"><i class="fas fa-envelope"></i>sarah.patel@institution.edu</div>
-                            <div class="profile-meta-item"><i class="fas fa-circle" style="color: var(--success); font-size: 8px"></i>Online</div>
+                            <div class="profile-meta-item"><i class="fas fa-shield-alt"></i><%= CurrentUser != null ? Server.HtmlEncode(Convert.ToString(CurrentUser["role_name"])) : "—" %></div>
+                            <div class="profile-meta-item"><i class="fas fa-envelope"></i><%= CurrentUser != null ? Server.HtmlEncode(Convert.ToString(CurrentUser["email"])) : "—" %></div>
+                            <div class="profile-meta-item"><i class="fas fa-circle" style="color: var(--success); font-size: 8px"></i><%= CurrentUser != null ? Server.HtmlEncode(Convert.ToString(CurrentUser["status"])) : "Active" %></div>
                         </div>
                     </div>
                     <div class="profile-actions">
-                        <button class="btn btn-primary" onclick="window.location.href='add-user.html?edit=1'"><i class="fas fa-edit"></i>Edit</button>
-                        <button class="btn btn-secondary"><i class="fas fa-key"></i>Reset Password</button>
+                        <button type="button" class="btn btn-primary" onclick="window.location.href='<%= ResolveUrl("~/Admin/EditUser.aspx?id=") + (CurrentUser != null ? CurrentUser["id"] : (object)GetQueryId("id")) %>'"><i class="fas fa-edit"></i>Edit</button>
                     </div>
                 </div>
             </div>
@@ -516,14 +514,13 @@
                             </div>
                         </div>
                         <div class="info-grid">
-                            <div class="info-item"><span class="info-label">Full Name</span><span class="info-value">Sarah Patel</span></div>
-                            <div class="info-item"><span class="info-label">Email</span><span class="info-value highlighted">sarah.patel@institution.edu</span></div>
-                            <div class="info-item"><span class="info-label">Phone</span><span class="info-value highlighted">+91 98765 00003</span></div>
-                            <div class="info-item"><span class="info-label">Department</span><span class="info-value">Counseling</span></div>
-                            <div class="info-item"><span class="info-label">Designation</span><span class="info-value">Senior Counselor</span></div>
-                            <div class="info-item"><span class="info-label">Joined</span><span class="info-value">March 15, 2021</span></div>
-                            <div class="info-item"><span class="info-label">Employee ID</span><span class="info-value highlighted">EMP-2021-045</span></div>
-                            <div class="info-item"><span class="info-label">Last Login</span><span class="info-value">Today at 9:15 AM</span></div>
+                            <div class="info-item"><span class="info-label">Full Name</span><span class="info-value"><%= CurrentUser != null ? Server.HtmlEncode(Convert.ToString(CurrentUser["name"])) : "—" %></span></div>
+                            <div class="info-item"><span class="info-label">Email</span><span class="info-value highlighted"><%= CurrentUser != null ? Server.HtmlEncode(Convert.ToString(CurrentUser["email"])) : "—" %></span></div>
+                            <div class="info-item"><span class="info-label">Phone</span><span class="info-value highlighted"><%= CurrentUser != null && CurrentUser["phone"] != DBNull.Value ? Server.HtmlEncode(Convert.ToString(CurrentUser["phone"])) : "—" %></span></div>
+                            <div class="info-item"><span class="info-label">Role</span><span class="info-value"><%= CurrentUser != null ? Server.HtmlEncode(Convert.ToString(CurrentUser["role_name"])) : "—" %></span></div>
+                            <div class="info-item"><span class="info-label">Status</span><span class="info-value"><%= CurrentUser != null ? Server.HtmlEncode(Convert.ToString(CurrentUser["status"])) : "—" %></span></div>
+                            <div class="info-item"><span class="info-label">Joined</span><span class="info-value"><%= CurrentUser != null ? FormatDate(CurrentUser["created_at"]) : "—" %></span></div>
+                            <div class="info-item"><span class="info-label">User ID</span><span class="info-value highlighted">#USR-<%= CurrentUser != null ? CurrentUser["id"] : (object)0 %></span></div>
                         </div>
                     </div>
 

@@ -250,6 +250,8 @@
     </style>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="MainContent" runat="server">
+    <form id="form1" runat="server">
+    <asp:HiddenField ID="hfDeleteCourseId" runat="server" ClientIDMode="Static" />
     <main class="main-content" id="mainContent">
         <header class="topbar">
             <div class="topbar-left">
@@ -291,7 +293,7 @@
                         <div class="stats-icon primary"><i class="fas fa-book-open"></i></div>
                         <div class="stats-content">
                             <div class="stats-label">Total Courses</div>
-                            <div class="stats-value">12</div>
+                            <asp:Label ID="lblTotalCourses" runat="server" CssClass="stats-value" Text="0" />
                         </div>
                     </div>
                 </div>
@@ -300,7 +302,7 @@
                         <div class="stats-icon success"><i class="fas fa-check-circle"></i></div>
                         <div class="stats-content">
                             <div class="stats-label">Active Programs</div>
-                            <div class="stats-value">10</div>
+                            <asp:Label ID="lblActiveCourses" runat="server" CssClass="stats-value" Text="0" />
                         </div>
                     </div>
                 </div>
@@ -309,16 +311,16 @@
                         <div class="stats-icon warning"><i class="fas fa-pause-circle"></i></div>
                         <div class="stats-content">
                             <div class="stats-label">Inactive Programs</div>
-                            <div class="stats-value">2</div>
+                            <asp:Label ID="lblInactiveCourses" runat="server" CssClass="stats-value" Text="0" />
                         </div>
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="stats-card">
-                        <div class="stats-icon info"><i class="fas fa-layer-group"></i></div>
+                        <div class="stats-icon info"><i class="fas fa-user-graduate"></i></div>
                         <div class="stats-content">
-                            <div class="stats-label">Departments</div>
-                            <div class="stats-value">5</div>
+                            <div class="stats-label">Enrolled Students</div>
+                            <asp:Label ID="lblEnrolledStudents" runat="server" CssClass="stats-value" Text="0" />
                         </div>
                     </div>
                 </div>
@@ -353,6 +355,11 @@
                                 <a class="btn btn-sm btn-outline-secondary" href='<%# ResolveUrl("~/Admin/CourseDetails.aspx?id=") + Eval("id") %>'><i class="fas fa-eye me-1"></i>Details</a>
                                 <div class="d-flex gap-1">
                                     <a class="btn btn-sm btn-outline-primary" title="Edit Course" href='<%# ResolveUrl("~/Admin/EditCourse.aspx?id=") + Eval("id") %>'><i class="fas fa-edit me-1"></i>Edit</a>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" title="Delete Course"
+                                            data-id='<%# Eval("id") %>' data-name='<%#: Eval("course_name") %>'
+                                            onclick="openDeleteCourseModal(this.getAttribute('data-id'), this.getAttribute('data-name'))">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -390,6 +397,11 @@
                                                 <div class="d-flex gap-1">
                                                     <a class="btn btn-sm btn-outline-secondary" title="View Course" href='<%# ResolveUrl("~/Admin/CourseDetails.aspx?id=") + Eval("id") %>'><i class="fas fa-eye"></i></a>
                                                     <a class="btn btn-sm btn-outline-primary" title="Edit Course" href='<%# ResolveUrl("~/Admin/EditCourse.aspx?id=") + Eval("id") %>'><i class="fas fa-edit me-1"></i>Edit</a>
+                                                    <button type="button" class="btn btn-sm btn-outline-danger" title="Delete Course"
+                                                            data-id='<%# Eval("id") %>' data-name='<%#: Eval("course_name") %>'
+                                                            onclick="openDeleteCourseModal(this.getAttribute('data-id'), this.getAttribute('data-name'))">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
                                                 </div>
                                             </td>
                                         </tr>
@@ -403,7 +415,34 @@
         </div>
     </main>
 
+    <!-- Delete Course Modal -->
+    <div class="modal fade" id="deleteCourseModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header bg-danger text-white rounded-top-4">
+                    <h5 class="modal-title fw-bold"><i class="fas fa-trash me-2"></i>Delete Course</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    Are you sure you want to delete <strong id="deleteCourseName"></strong>?
+                </div>
+                <div class="modal-footer border-0 bg-light rounded-bottom-4">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <asp:LinkButton ID="btnConfirmDeleteCourse" runat="server" CssClass="btn btn-danger" OnClick="btnConfirmDeleteCourse_Click">
+                        <i class="fas fa-trash me-1"></i>Delete Course
+                    </asp:LinkButton>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        function openDeleteCourseModal(id, name) {
+            document.getElementById('hfDeleteCourseId').value = id;
+            document.getElementById('deleteCourseName').textContent = name;
+            new bootstrap.Modal(document.getElementById('deleteCourseModal')).show();
+        }
         // Sidebar
         document.getElementById('sidebarToggle').addEventListener('click', function () {
             document.getElementById('sidebar').classList.toggle('collapsed');
@@ -490,5 +529,21 @@
                 alert(`Course "${name}" deactivated!`);
             }
         }
+
+        document.querySelectorAll('.stats-card').forEach(function (card, idx) {
+            card.style.cursor = 'pointer';
+            card.addEventListener('click', function () {
+                document.querySelectorAll('.stats-card').forEach(function (c) { c.style.outline = 'none'; });
+                card.style.outline = '2px solid var(--primary)';
+                document.querySelectorAll('#gridView .course-card, #courseTable tbody tr').forEach(function (item) {
+                    var badge = item.querySelector('.course-status');
+                    var st = badge ? badge.textContent.trim().toLowerCase() : '';
+                    if (idx === 0 || idx === 3) item.style.display = '';
+                    else if (idx === 1) item.style.display = (st === 'active') ? '' : 'none';
+                    else if (idx === 2) item.style.display = (st !== 'active') ? '' : 'none';
+                });
+            });
+        });
     </script>
+    </form>
 </asp:Content>

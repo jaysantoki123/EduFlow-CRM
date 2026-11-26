@@ -314,6 +314,8 @@
     </style>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="MainContent" runat="server">
+    <form id="form1" runat="server">
+    <asp:HiddenField ID="hfStudentId" runat="server" ClientIDMode="Static" />
     <main class="main-content" id="mainContent">
         <header class="topbar">
             <div class="topbar-left">
@@ -337,7 +339,9 @@
                         <button type="button" class="view-toggle-btn active" id="tableViewBtn"><i class="fas fa-list"></i>Table View</button>
                         <button type="button" class="view-toggle-btn" id="gridViewBtn"><i class="fas fa-th-large"></i>Grid View</button>
                     </div>
-                  
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addStudentModal">
+                        <i class="fas fa-user-plus me-1"></i>Add Student
+                    </button>
                 </div>
             </div>
 
@@ -347,8 +351,8 @@
                     <div class="stats-card">
                         <div class="stats-icon primary"><i class="fas fa-user-graduate"></i></div>
                         <div class="stats-content">
-                            <div class="stats-label">Total Enrolled</div>
-                            <div class="stats-value">456</div>
+                            <div class="stats-label">Total Students</div>
+                            <asp:Label ID="lblTotalStudents" runat="server" CssClass="stats-value" Text="0" />
                         </div>
                     </div>
                 </div>
@@ -357,7 +361,7 @@
                         <div class="stats-icon success"><i class="fas fa-user"></i></div>
                         <div class="stats-content">
                             <div class="stats-label">Active Students</div>
-                            <div class="stats-value">412</div>
+                            <asp:Label ID="lblActiveStudents" runat="server" CssClass="stats-value" Text="0" />
                         </div>
                     </div>
                 </div>
@@ -365,8 +369,8 @@
                     <div class="stats-card">
                         <div class="stats-icon warning"><i class="fas fa-user-clock"></i></div>
                         <div class="stats-content">
-                            <div class="stats-label">New Batch 2024</div>
-                            <div class="stats-value">128</div>
+                            <div class="stats-label">Graduated / Inactive</div>
+                            <asp:Label ID="lblOtherStudents" runat="server" CssClass="stats-value" Text="0" />
                         </div>
                     </div>
                 </div>
@@ -451,7 +455,17 @@
                                             <td><span class='status-badge <%# Convert.ToString(Eval("status")).ToLowerInvariant() %>'><i class="fas fa-circle" style="font-size: 8px"></i><%#: Eval("status") %></span></td>
                                             <td>
                                                 <div class="d-flex gap-1">
-                                                    <a class="btn btn-sm btn-outline-primary" title="View Student Details" href='<%# ResolveUrl("~/Admin/StudentDetails.aspx?id=") + Eval("id") %>'><i class="fas fa-eye me-1"></i>Details</a>
+                                                    <a class="btn btn-sm btn-outline-primary" title="View Student Details" href='<%# ResolveUrl("~/Admin/StudentDetails.aspx?id=") + Eval("id") %>'><i class="fas fa-eye"></i></a>
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary" title="Update Status"
+                                                            data-id='<%# Eval("id") %>' data-status='<%# Eval("status") %>'
+                                                            onclick="openEditStudentModal(this.getAttribute('data-id'), this.getAttribute('data-status'))">
+                                                        <i class="fas fa-edit"></i>
+                                                    </button>
+                                                    <button type="button" class="btn btn-sm btn-outline-danger" title="Delete Student"
+                                                            data-id='<%# Eval("id") %>' data-name='<%#: Eval("first_name") + " " + Eval("last_name") %>'
+                                                            onclick="openDeleteStudentModal(this.getAttribute('data-id'), this.getAttribute('data-name'))">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
                                                 </div>
                                             </td>
                                         </tr>
@@ -461,7 +475,7 @@
                         </table>
                     </div>
                     <div class="table-footer">
-                        <div class="pagination-info">Showing <strong>1-3</strong> of <strong>456</strong> students</div>
+                        <div class="pagination-info">Total: <strong><asp:Label ID="lblShowingTotal" runat="server" Text="0" /></strong> students</div>
                         <div class="pagination-controls">
                             <button class="page-btn" disabled><i class="fas fa-chevron-left"></i></button>
                             <button class="page-btn active">1</button>
@@ -540,7 +554,7 @@
                 </div>
                 <div class="modal-footer border-top">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-primary" onclick="window.location.href='student-details.html'"><i class="fas fa-external-link-alt me-1"></i>View Full Details</button>
+                    <button type="button" class="btn btn-primary" onclick="window.location.href='<%= ResolveUrl("~/Admin/StudentDetails.aspx") %>'"><i class="fas fa-external-link-alt me-1"></i>View Full Details</button>
                 </div>
             </div>
         </div>
@@ -575,11 +589,133 @@
         });
 
 
-        function openAdmissionHistoryModal(name, id) {
+        </div>
+    </main>
+
+    <!-- Add Student Modal -->
+    <div class="modal fade" id="addStudentModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header bg-primary text-white rounded-top-4">
+                    <h5 class="modal-title fw-bold"><i class="fas fa-user-graduate me-2"></i>Add New Student</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">First Name *</label>
+                            <asp:TextBox ID="txtStuFirstName" runat="server" CssClass="form-control" placeholder="First name" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Last Name *</label>
+                            <asp:TextBox ID="txtStuLastName" runat="server" CssClass="form-control" placeholder="Last name" />
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Email</label>
+                            <asp:TextBox ID="txtStuEmail" runat="server" CssClass="form-control" placeholder="student@example.com" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Phone</label>
+                            <asp:TextBox ID="txtStuPhone" runat="server" CssClass="form-control" placeholder="+91 98765 00000" />
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Course</label>
+                            <asp:DropDownList ID="ddlStuCourse" runat="server" CssClass="form-select" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Batch Name</label>
+                            <asp:TextBox ID="txtStuBatch" runat="server" CssClass="form-control" placeholder="e.g. 2026-CSE-A" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 bg-light rounded-bottom-4">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <asp:Button ID="btnSaveStudent" runat="server" CssClass="btn btn-primary" Text="Enroll Student" OnClick="btnSaveStudent_Click" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Student Status Modal -->
+    <div class="modal fade" id="editStudentModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header bg-primary text-white rounded-top-4">
+                    <h5 class="modal-title fw-bold"><i class="fas fa-edit me-2"></i>Update Student Status</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <label class="form-label small fw-semibold">Status</label>
+                    <asp:DropDownList ID="ddlEditStuStatus" runat="server" CssClass="form-select" ClientIDMode="Static">
+                        <asp:ListItem Text="Active" Value="Active" />
+                        <asp:ListItem Text="Inactive" Value="Inactive" />
+                        <asp:ListItem Text="Graduated" Value="Graduated" />
+                        <asp:ListItem Text="Withdrawn" Value="Withdrawn" />
+                    </asp:DropDownList>
+                </div>
+                <div class="modal-footer border-0 bg-light rounded-bottom-4">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <asp:Button ID="btnUpdateStudent" runat="server" CssClass="btn btn-primary" Text="Update" OnClick="btnUpdateStudent_Click" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Student Modal -->
+    <div class="modal fade" id="deleteStudentModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header bg-danger text-white rounded-top-4">
+                    <h5 class="modal-title fw-bold"><i class="fas fa-trash me-2"></i>Delete Student</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    Are you sure you want to delete <strong id="deleteStuName"></strong>?
+                </div>
+                <div class="modal-footer border-0 bg-light rounded-bottom-4">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <asp:LinkButton ID="btnDeleteStudent" runat="server" CssClass="btn btn-danger" OnClick="btnDeleteStudent_Click">Delete</asp:LinkButton>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function openEditStudentModal(id, status) {
+            document.getElementById('hfStudentId').value = id;
+            document.getElementById('ddlEditStuStatus').value = status;
+            new bootstrap.Modal(document.getElementById('editStudentModal')).show();
+        }
+        function openDeleteStudentModal(id, name) {
+            document.getElementById('hfStudentId').value = id;
+            document.getElementById('deleteStuName').textContent = name;
+            new bootstrap.Modal(document.getElementById('deleteStudentModal')).show();
+        }
             document.getElementById('modalStudentTitle').innerHTML = `<i class="fas fa-history text-primary me-2"></i>Admission History - ${name}`;
             document.getElementById('modalStudentSub').innerText = `Student ID: ${id}`;
             const modal = new bootstrap.Modal(document.getElementById('admissionHistoryModal'));
             modal.show();
         }
+
+        document.querySelectorAll('.stats-card').forEach(function (card, idx) {
+            card.style.cursor = 'pointer';
+            card.addEventListener('click', function () {
+                document.querySelectorAll('.stats-card').forEach(function (c) { c.style.outline = 'none'; });
+                card.style.outline = '2px solid var(--primary)';
+                document.querySelectorAll('#tableView tbody tr').forEach(function (row) {
+                    var badge = row.querySelector('.status-badge');
+                    var st = badge ? badge.textContent.trim().toLowerCase() : '';
+                    if (idx === 0) row.style.display = '';
+                    else if (idx === 1) row.style.display = (st === 'active') ? '' : 'none';
+                    else if (idx === 2) row.style.display = (st !== 'active') ? '' : 'none';
+                });
+            });
+        });
     </script>
+    </form>
 </asp:Content>

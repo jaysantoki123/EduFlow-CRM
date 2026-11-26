@@ -656,49 +656,49 @@
                                 <div class="preview-icon"><i class="fas fa-book"></i></div>
                                 <div>
                                     <p class="preview-label">Name</p>
-                                    <p class="preview-value" id="prevName">—</p>
+                                    <p class="preview-value" id="prevName">&mdash;</p>
                                 </div>
                             </div>
                             <div class="preview-item">
                                 <div class="preview-icon"><i class="fas fa-code"></i></div>
                                 <div>
                                     <p class="preview-label">Code</p>
-                                    <p class="preview-value" id="prevCode">—</p>
+                                    <p class="preview-value" id="prevCode">&mdash;</p>
                                 </div>
                             </div>
                             <div class="preview-item">
                                 <div class="preview-icon"><i class="fas fa-building"></i></div>
                                 <div>
                                     <p class="preview-label">Department</p>
-                                    <p class="preview-value" id="prevDept">—</p>
+                                    <p class="preview-value" id="prevDept">&mdash;</p>
                                 </div>
                             </div>
                             <div class="preview-item">
                                 <div class="preview-icon"><i class="fas fa-layer-group"></i></div>
                                 <div>
                                     <p class="preview-label">Level</p>
-                                    <p class="preview-value" id="prevLevel">—</p>
+                                    <p class="preview-value" id="prevLevel">&mdash;</p>
                                 </div>
                             </div>
                             <div class="preview-item">
                                 <div class="preview-icon"><i class="far fa-clock"></i></div>
                                 <div>
                                     <p class="preview-label">Duration</p>
-                                    <p class="preview-value" id="prevDuration">—</p>
+                                    <p class="preview-value" id="prevDuration">&mdash;</p>
                                 </div>
                             </div>
                             <div class="preview-item">
                                 <div class="preview-icon"><i class="fas fa-chair"></i></div>
                                 <div>
                                     <p class="preview-label">Seats</p>
-                                    <p class="preview-value" id="prevSeats">—</p>
+                                    <p class="preview-value" id="prevSeats">&mdash;</p>
                                 </div>
                             </div>
                             <div class="preview-item">
                                 <div class="preview-icon"><i class="fas fa-rupee-sign"></i></div>
                                 <div>
                                     <p class="preview-label">Fee / Year</p>
-                                    <p class="preview-value" id="prevFee">—</p>
+                                    <p class="preview-value" id="prevFee">&mdash;</p>
                                 </div>
                             </div>
                         </div>
@@ -716,5 +716,33 @@ function validateScholarship(source, args) {
         document.getElementById('needScholarship').checked ||
         document.getElementById('sportsScholarship').checked;
 }
+
+document.addEventListener('DOMContentLoaded', function () {
+    var nameEl = document.getElementById('<%= courseName.ClientID %>');
+    var codeEl = document.getElementById('<%= courseCode.ClientID %>');
+    var deptEl = document.getElementById('<%= department.ClientID %>');
+    var levelEl = document.getElementById('<%= level.ClientID %>');
+    var durEl = document.getElementById('<%= duration.ClientID %>');
+    var seatsEl = document.getElementById('<%= seats.ClientID %>');
+    var feeEl = document.getElementById('<%= tuitionFee.ClientID %>');
+
+    function syncPreview() {
+        document.getElementById('prevName').textContent = (nameEl && nameEl.value.trim()) ? nameEl.value.trim() : '\u2014';
+        document.getElementById('prevCode').textContent = (codeEl && codeEl.value.trim()) ? codeEl.value.trim() : '\u2014';
+        document.getElementById('prevDept').textContent = (deptEl && deptEl.value) ? deptEl.value : '\u2014';
+        document.getElementById('prevLevel').textContent = (levelEl && levelEl.value) ? levelEl.value : '\u2014';
+        document.getElementById('prevDuration').textContent = (durEl && durEl.value) ? durEl.value : '\u2014';
+        document.getElementById('prevSeats').textContent = (seatsEl && seatsEl.value.trim()) ? seatsEl.value.trim() : '\u2014';
+        document.getElementById('prevFee').textContent = (feeEl && feeEl.value.trim()) ? ('Rs ' + feeEl.value.trim()) : '\u2014';
+    }
+
+    [nameEl, codeEl, deptEl, levelEl, durEl, seatsEl, feeEl].forEach(function (el) {
+        if (el) {
+            el.addEventListener('input', syncPreview);
+            el.addEventListener('change', syncPreview);
+        }
+    });
+    syncPreview();
+});
     </script>
 </asp:Content>
