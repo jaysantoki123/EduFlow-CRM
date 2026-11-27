@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Counselor/Site1.Master" AutoEventWireup="true" CodeBehind="Followups.aspx.cs" Inherits="EduFlow.Counselor.Followups" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Counselor/Site1.Master" AutoEventWireup="true" CodeBehind="Followups.aspx.cs" Inherits="EduFlow.Counselor.Followups" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="TitleContent" runat="server">
 </asp:Content>
@@ -85,79 +85,74 @@
                     <h1 class="headline-lg mb-1">My Follow-ups</h1>
                     <p class="text-muted mb-0">Track daily student follow-ups, interaction history, and progress updates.</p>
                 </div>
-                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#scheduleFollowupModal">
-                    <i class="fas fa-calendar-plus me-1"></i>Schedule Next Follow-up
-                </button>
+                <div class="d-flex gap-2">
+                    <a href="<%: ResolveUrl("~/Counselor/Counseling_Calendar.aspx") %>" class="btn btn-outline-primary">
+                        <i class="fas fa-calendar-alt me-1"></i>Calendar View
+                    </a>
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#scheduleFollowupModal">
+                        <i class="fas fa-calendar-plus me-1"></i>Schedule Next Follow-up
+                    </button>
+                </div>
             </div>
 
             <!-- Status Filter Badges -->
             <div class="d-flex border-bottom mb-4 bg-white p-2 rounded-3 shadow-sm flex-wrap gap-2">
-                <button class="btn btn-sm btn-danger"><i class="fas fa-exclamation-triangle me-1"></i>Overdue (4)</button>
-                <button class="btn btn-sm btn-primary"><i class="fas fa-calendar-day me-1"></i>Today's Follow-ups (12)</button>
-                <button class="btn btn-sm btn-outline-secondary"><i class="fas fa-clock me-1"></i>Upcoming (18)</button>
-                <button class="btn btn-sm btn-outline-success"><i class="fas fa-check-circle me-1"></i>Completed (45)</button>
+                <asp:Button ID="btnTabAll" runat="server" CssClass="btn btn-sm btn-primary" Text="All (0)" OnClick="FilterTab_Click" CommandArgument="" CausesValidation="false" />
+                <asp:Button ID="btnTabOverdue" runat="server" CssClass="btn btn-sm btn-outline-danger" Text="Overdue (0)" OnClick="FilterTab_Click" CommandArgument="Overdue" CausesValidation="false" />
+                <asp:Button ID="btnTabPending" runat="server" CssClass="btn btn-sm btn-outline-secondary" Text="Pending (0)" OnClick="FilterTab_Click" CommandArgument="Pending" CausesValidation="false" />
+                <asp:Button ID="btnTabCompleted" runat="server" CssClass="btn btn-sm btn-outline-success" Text="Completed (0)" OnClick="FilterTab_Click" CommandArgument="Completed" CausesValidation="false" />
             </div>
+
+            <asp:HiddenField ID="hfActiveFollowupId" runat="server" ClientIDMode="Static" />
+            <asp:HiddenField ID="hfActiveInquiryId" runat="server" ClientIDMode="Static" />
 
             <!-- Follow-up Cards List -->
             <div class="row g-3">
-                <!-- Follow-up Item 1 -->
-                <div class="col-12">
-                    <div class="followup-card-counselor position-relative ps-4">
-                        <div class="priority-indicator high"></div>
-                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-2">
-                            <div>
-                                <h5 class="mb-1">Anjali Sharma <span class="badge bg-danger text-white ms-2">High Priority</span></h5>
-                                <p class="text-muted small mb-0"><i class="fas fa-book me-1"></i>BCA Cloud Computing | Last Contacted: 2 Days ago</p>
-                            </div>
-                            <div class="text-end">
-                                <span class="badge bg-warning text-dark px-3 py-2 rounded-pill"><i class="fas fa-phone me-1"></i>Phone Call Due Today (04:00 PM)</span>
-                            </div>
-                        </div>
+                <asp:Repeater ID="rptFollowups" runat="server" OnItemCommand="rptFollowups_ItemCommand">
+                    <ItemTemplate>
+                        <div class="col-12">
+                            <div class="followup-card-counselor position-relative ps-4">
+                                <div class='priority-indicator <%# Convert.ToString(Eval("priority")).ToLowerInvariant() %>'></div>
+                                <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-2">
+                                    <div>
+                                        <h5 class="mb-1">
+                                            <%# Eval("contact_name") %>
+                                            <span class='badge <%# string.Equals(Convert.ToString(Eval("priority")), "High", StringComparison.OrdinalIgnoreCase) ? "bg-danger" : (string.Equals(Convert.ToString(Eval("priority")), "Medium", StringComparison.OrdinalIgnoreCase) ? "bg-warning text-dark" : "bg-success") %> ms-2'><%# Eval("priority") %> Priority</span>
+                                        </h5>
+                                        <p class="text-muted small mb-0"><i class="fas fa-book me-1"></i><%# Eval("course_name") %> | <i class="fas fa-phone me-1"></i><%# Eval("contact_phone") %> | Subject: <%# Eval("subject") %></p>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class='badge <%# string.Equals(Convert.ToString(Eval("status")), "Completed", StringComparison.OrdinalIgnoreCase) ? "bg-success" : "bg-warning text-dark" %> px-3 py-2 rounded-pill'>
+                                            <i class="fas fa-clock me-1"></i><%# Eval("followup_type") %> • <%# FormatDate(Eval("followup_date")) %> (<%# Eval("status") %>)
+                                        </span>
+                                    </div>
+                                </div>
 
-                        <div class="history-timeline">
-                            <div class="history-item">
-                                <span class="fw-semibold text-dark">Previous Session (Dec 14):</span> Student requested campus tour details. Interested in BCA Cloud Computing with AWS certification.
-                            </div>
-                            <div class="history-item">
-                                <span class="fw-semibold text-dark">Call Note (Dec 12):</span> Spoke with student's mother. Offered 10% early bird scholarship discount.
-                            </div>
-                        </div>
+                                <div class="history-timeline">
+                                    <div class="history-item">
+                                        <span class="fw-semibold text-dark">Task Description:</span> <%# string.IsNullOrWhiteSpace(Convert.ToString(Eval("description"))) ? "—" : Server.HtmlEncode(Convert.ToString(Eval("description"))) %>
+                                    </div>
+                                    <div class="history-item">
+                                        <span class="fw-semibold text-dark">Latest Outcome / Note:</span> <%# string.IsNullOrWhiteSpace(Convert.ToString(Eval("outcome"))) ? "No interaction outcome recorded yet." : Server.HtmlEncode(Convert.ToString(Eval("outcome"))) %>
+                                    </div>
+                                </div>
 
-                        <div class="d-flex justify-content-end gap-2 mt-3 flex-wrap">
-                            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#addNoteModal"><i class="fas fa-edit me-1"></i>Add Follow-up Note</button>
-                            <button type="button" class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" data-bs-target="#updateProgressModal"><i class="fas fa-tasks me-1"></i>Update Progress Stage</button>
-                            <button class="btn btn-sm btn-success"><i class="fas fa-check me-1"></i>Mark Follow-up Completed</button>
+                                <div class="d-flex justify-content-end gap-2 mt-3 flex-wrap">
+                                    <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#addNoteModal" onclick='setActiveFollowup(<%# Eval("id") %>, <%# Eval("inquiry_id") != DBNull.Value ? Eval("inquiry_id") : 0 %>)'><i class="fas fa-edit me-1"></i>Add Follow-up Note</button>
+                                    <button type="button" class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" data-bs-target="#updateProgressModal" onclick='setActiveFollowup(<%# Eval("id") %>, <%# Eval("inquiry_id") != DBNull.Value ? Eval("inquiry_id") : 0 %>)'><i class="fas fa-tasks me-1"></i>Update Progress Stage</button>
+                                    <asp:LinkButton ID="btnCompleteFollowup" runat="server" CssClass="btn btn-sm btn-success" CommandName="CompleteFollowup" CommandArgument='<%# Eval("id") %>' Visible='<%# !string.Equals(Convert.ToString(Eval("status")), "Completed", StringComparison.OrdinalIgnoreCase) %>' CausesValidation="false">
+                                        <i class="fas fa-check me-1"></i>Mark Completed
+                                    </asp:LinkButton>
+                                </div>
+                            </div>
                         </div>
+                    </ItemTemplate>
+                </asp:Repeater>
+                <asp:Panel ID="pnlNoFollowups" runat="server" Visible="false" CssClass="col-12">
+                    <div class="followup-card-counselor text-center text-muted py-4">
+                        No follow-ups found for this filter.
                     </div>
-                </div>
-
-                <!-- Follow-up Item 2 -->
-                <div class="col-12">
-                    <div class="followup-card-counselor position-relative ps-4">
-                        <div class="priority-indicator medium"></div>
-                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-2">
-                            <div>
-                                <h5 class="mb-1">Rahul Deshmukh <span class="badge bg-warning text-dark ms-2">Medium Priority</span></h5>
-                                <p class="text-muted small mb-0"><i class="fas fa-book me-1"></i>B.Tech CSE | Last Contacted: Yesterday</p>
-                            </div>
-                            <div class="text-end">
-                                <span class="badge bg-primary px-3 py-2 rounded-pill"><i class="fas fa-envelope me-1"></i>Email Response Due Today</span>
-                            </div>
-                        </div>
-
-                        <div class="history-timeline">
-                            <div class="history-item">
-                                <span class="fw-semibold text-dark">Email Sent (Dec 15):</span> Shared syllabus brochure and fee installment plan details.
-                            </div>
-                        </div>
-
-                        <div class="d-flex justify-content-end gap-2 mt-3 flex-wrap">
-                            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#addNoteModal"><i class="fas fa-edit me-1"></i>Add Follow-up Note</button>
-                            <button type="button" class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" data-bs-target="#updateProgressModal"><i class="fas fa-tasks me-1"></i>Update Progress Stage</button>
-                            <button class="btn btn-sm btn-success"><i class="fas fa-check me-1"></i>Mark Follow-up Completed</button>
-                        </div>
-                    </div>
-                </div>
+                </asp:Panel>
             </div>
         </div>
     </main>
@@ -423,6 +418,32 @@
 
                         <div class="row g-2 mb-3">
                             <div class="col-md-6">
+                                <label class="form-label fw-semibold" for="ddlFollowupType">Follow-up Type</label>
+                                <asp:DropDownList ID="ddlFollowupType" runat="server" ClientIDMode="Static" CssClass="form-select">
+                                    <asp:ListItem Value="Phone Call">Phone Call</asp:ListItem>
+                                    <asp:ListItem Value="WhatsApp">WhatsApp</asp:ListItem>
+                                    <asp:ListItem Value="Email">Email</asp:ListItem>
+                                    <asp:ListItem Value="Office Visit">Office Visit</asp:ListItem>
+                                    <asp:ListItem Value="Meeting">Meeting</asp:ListItem>
+                                </asp:DropDownList>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold" for="ddlFollowupPriority">Priority</label>
+                                <asp:DropDownList ID="ddlFollowupPriority" runat="server" ClientIDMode="Static" CssClass="form-select">
+                                    <asp:ListItem Value="High">High</asp:ListItem>
+                                    <asp:ListItem Value="Medium" Selected="True">Medium</asp:ListItem>
+                                    <asp:ListItem Value="Low">Low</asp:ListItem>
+                                </asp:DropDownList>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="txtFollowupSubject">Subject</label>
+                            <asp:TextBox ID="txtFollowupSubject" runat="server" ClientIDMode="Static" CssClass="form-control" MaxLength="150" placeholder="e.g., Discuss fee installment / document reminder" />
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
                                 <label class="form-label fw-semibold" for="txtFollowupDate">Date</label>
                                 <asp:TextBox
                                     ID="txtFollowupDate"
@@ -495,6 +516,11 @@
                                     Display="Dynamic" />
                             </div>
                         </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="txtFollowupNotes">Agenda / Notes</label>
+                            <asp:TextBox ID="txtFollowupNotes" runat="server" ClientIDMode="Static" CssClass="form-control" TextMode="MultiLine" Rows="2" MaxLength="500" placeholder="Key points to cover during this follow-up..." />
+                        </div>
                     </div>
 
                     <div class="modal-footer">
@@ -513,4 +539,12 @@
             </div>
         </div>
 </form>
+<script>
+    function setActiveFollowup(followupId, inquiryId) {
+        var hfF = document.getElementById('hfActiveFollowupId');
+        var hfI = document.getElementById('hfActiveInquiryId');
+        if (hfF) hfF['value'] = followupId;
+        if (hfI) hfI['value'] = inquiryId || 0;
+    }
+</script>
 </asp:Content>
