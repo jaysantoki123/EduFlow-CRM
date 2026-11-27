@@ -832,25 +832,88 @@ function validateScholarship(source, args) {
 
     <script>
         // Check edit mode
-        if (window.location.search.includes('edit=1')) { document.getElementById('pageTitle').textContent = 'Edit Course'; document.getElementById('courseName').value = 'B.Tech Computer Science'; document.getElementById('courseCode').value = 'CSE-BTECH-001'; document.getElementById('description').value = 'Bachelor of Technology in Computer Science and Engineering.'; }
+        if (window.location.search.includes('edit=1')) {
+            var pt = document.getElementById('pageTitle'); if (pt) pt.textContent = 'Edit Course';
+            var cn = document.getElementById('courseName'); if (cn) cn['value'] = 'B.Tech Computer Science';
+            var cc = document.getElementById('courseCode'); if (cc) cc['value'] = 'CSE-BTECH-001';
+            var cd = document.getElementById('description'); if (cd) cd['value'] = 'Bachelor of Technology in Computer Science and Engineering.';
+        }
 
-        // Live Preview
-        document.getElementById('courseName').addEventListener('input', function () { document.getElementById('prevName').textContent = this.value || '—' });
-        document.getElementById('courseCode').addEventListener('input', function () { document.getElementById('prevCode').textContent = this.value || '—' });
-        document.getElementById('department').addEventListener('change', function () { document.getElementById('prevDept').textContent = this.options[this.selectedIndex].text || '—' });
-        document.getElementById('level').addEventListener('change', function () { document.getElementById('prevLevel').textContent = this.options[this.selectedIndex].text || '—' });
-        document.getElementById('duration').addEventListener('change', function () { document.getElementById('prevDuration').textContent = this.options[this.selectedIndex].text });
-        document.getElementById('seats').addEventListener('input', function () { document.getElementById('prevSeats').textContent = this.value });
-        document.getElementById('tuitionFee').addEventListener('input', function () { document.getElementById('prevFee').textContent = '₹' + Number(this.value).toLocaleString('en-IN') });
-        document.getElementById('status').addEventListener('change', function () { document.getElementById('prevStatus').textContent = this.options[this.selectedIndex].text });
+        // Live Preview helpers
+        function bindInputPreview(inputId, prevId, isCurrency) {
+            var input = document.getElementById(inputId);
+            var prev = document.getElementById(prevId);
+            if (!input || !prev) return;
+            input.addEventListener('input', function (e) {
+                var el = (e && e.currentTarget) ? e.currentTarget : input;
+                var val = el ? String(el['value'] || '') : '';
+                if (isCurrency) {
+                    prev.textContent = val ? ('₹' + Number(val).toLocaleString('en-IN')) : '—';
+                } else {
+                    prev.textContent = val || '—';
+                }
+            });
+        }
+
+        function bindSelectPreview(selectId, prevId) {
+            var sel = document.getElementById(selectId);
+            var prev = document.getElementById(prevId);
+            if (!sel || !prev) return;
+            sel.addEventListener('change', function (e) {
+                var el = (e && e.currentTarget) ? e.currentTarget : sel;
+                if (el && el['options'] && el['selectedIndex'] >= 0) {
+                    prev.textContent = el['options'][el['selectedIndex']].text || '—';
+                }
+            });
+        }
+
+        bindInputPreview('courseName', 'prevName', false);
+        bindInputPreview('courseCode', 'prevCode', false);
+        bindSelectPreview('department', 'prevDept');
+        bindSelectPreview('level', 'prevLevel');
+        bindSelectPreview('duration', 'prevDuration');
+        bindInputPreview('seats', 'prevSeats', false);
+        bindInputPreview('tuitionFee', 'prevFee', true);
+        bindSelectPreview('status', 'prevStatus');
 
         // Add Semester
-        let semCount = 2;
-        document.getElementById('addSemesterBtn').addEventListener('click', function () { semCount++; const item = document.createElement('div'); item.className = 'semester-item'; item.innerHTML = `<div class="semester-number">${semCount}</div><div class="semester-input"><input type="text" class="form-control" placeholder="Subjects for semester ${semCount}" style="height:40px"></div><button type="button" class="semester-remove" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>`; document.getElementById('semesterBuilder').appendChild(item) });
+        var semCount = 2;
+        var addSemBtn = document.getElementById('addSemesterBtn');
+        var semBuilder = document.getElementById('semesterBuilder');
+        if (addSemBtn && semBuilder) {
+            addSemBtn.addEventListener('click', function () {
+                semCount++;
+                var item = document.createElement('div');
+                item.className = 'semester-item';
+                item.innerHTML = '<div class="semester-number">' + semCount + '</div><div class="semester-input"><input type="text" class="form-control" placeholder="Subjects for semester ' + semCount + '" style="height:40px"></div><button type="button" class="semester-remove" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>';
+                semBuilder.appendChild(item);
+            });
+        }
 
         // Eligibility Tags
-        document.getElementById('eligInput').addEventListener('keydown', function (e) { if (e.key === 'Enter' && this.value.trim()) { e.preventDefault(); const tag = document.createElement('div'); tag.className = 'elig-tag'; tag.innerHTML = `${this.value.trim()} <button onclick="this.parentElement.remove()">&times;</button>`; this.parentElement.insertBefore(tag, this); this.value = '' } });
+        var eligInput = document.getElementById('eligInput');
+        if (eligInput) {
+            eligInput.addEventListener('keydown', function (e) {
+                var el = (e && e.currentTarget) ? e.currentTarget : eligInput;
+                var val = el ? String(el['value'] || '').trim() : '';
+                if (e.key === 'Enter' && val) {
+                    e.preventDefault();
+                    var tag = document.createElement('div');
+                    tag.className = 'elig-tag';
+                    tag.innerHTML = val + ' <button onclick="this.parentElement.remove()">&times;</button>';
+                    if (el.parentElement) {
+                        el.parentElement.insertBefore(tag, el);
+                    }
+                    el['value'] = '';
+                }
+            });
+        }
 
-        document.querySelectorAll('.form-control,.form-select').forEach(el => { el.addEventListener('input', function () { this.classList.remove('is-invalid') }) });
+        document.querySelectorAll('.form-control,.form-select').forEach(function (el) {
+            el.addEventListener('input', function (e) {
+                var target = (e && e.currentTarget) ? e.currentTarget : el;
+                if (target && target.classList) target.classList.remove('is-invalid');
+            });
+        });
     </script>
 </asp:Content>

@@ -1168,11 +1168,13 @@
                         });
 
                         option.classList.add("selected");
-                        roleField.value = option.getAttribute("data-role") || "";
+                        roleField['value'] = option.getAttribute("data-role") || "";
 
                         var label = option.querySelector(".role-option-label");
-                        document.getElementById("prevRole").textContent =
-                            label ? label.textContent : "";
+                        var prevRole = document.getElementById("prevRole");
+                        if (prevRole) {
+                            prevRole.textContent = label ? (label.textContent || "") : "";
+                        }
                     });
                 });
             }
@@ -1180,11 +1182,11 @@
 
         function validateSelectedRole(sender, args) {
             var roleField = document.getElementById("selectedRole");
+            var val = roleField ? String(roleField['value'] || '') : '';
             args.IsValid = !!(
-                roleField &&
-                (roleField.value === "admin" ||
-                 roleField.value === "manager" ||
-                 roleField.value === "counselor")
+                val === "admin" ||
+                val === "manager" ||
+                val === "counselor"
             );
         }
 
@@ -1207,36 +1209,67 @@
 
         // Live preview
         function updatePreview() {
-            var first = document.getElementById("firstName").value;
-            var last = document.getElementById("lastName").value;
+            var firstEl = document.getElementById("firstName");
+            var lastEl = document.getElementById("lastName");
+            var first = firstEl ? String(firstEl['value'] || '') : '';
+            var last = lastEl ? String(lastEl['value'] || '') : '';
 
-            document.getElementById("prevName").textContent =
-                (first || last) ? (first + " " + last).trim() : "—";
+            var prevName = document.getElementById("prevName");
+            if (prevName) {
+                prevName.textContent = (first || last) ? (first + " " + last).trim() : "—";
+            }
 
-            document.getElementById("prevAvatar").textContent =
-                (first && last) ? first.charAt(0) + last.charAt(0) : "?";
+            var prevAvatar = document.getElementById("prevAvatar");
+            if (prevAvatar) {
+                prevAvatar.textContent = (first && last) ? first.charAt(0) + last.charAt(0) : "?";
+            }
         }
 
-        document.getElementById("firstName").addEventListener("input", updatePreview);
-        document.getElementById("lastName").addEventListener("input", updatePreview);
+        var fnInput = document.getElementById("firstName");
+        if (fnInput) fnInput.addEventListener("input", updatePreview);
 
-        document.getElementById("email").addEventListener("input", function () {
-            document.getElementById("prevEmail").textContent = this.value || "—";
-        });
+        var lnInput = document.getElementById("lastName");
+        if (lnInput) lnInput.addEventListener("input", updatePreview);
 
-        document.getElementById("phone").addEventListener("input", function () {
-            document.getElementById("prevPhone").textContent = this.value || "—";
-        });
+        var emInput = document.getElementById("email");
+        if (emInput) {
+            emInput.addEventListener("input", function (e) {
+                var target = (e && e.currentTarget) ? e.currentTarget : this;
+                var prevEmail = document.getElementById("prevEmail");
+                if (prevEmail) prevEmail.textContent = target ? (target['value'] || "—") : "—";
+            });
+        }
 
-        document.getElementById("department").addEventListener("change", function () {
-            document.getElementById("prevDept").textContent =
-                this.options[this.selectedIndex].text;
-        });
+        var phInput = document.getElementById("phone");
+        if (phInput) {
+            phInput.addEventListener("input", function (e) {
+                var target = (e && e.currentTarget) ? e.currentTarget : this;
+                var prevPhone = document.getElementById("prevPhone");
+                if (prevPhone) prevPhone.textContent = target ? (target['value'] || "—") : "—";
+            });
+        }
 
-        document.getElementById("status").addEventListener("change", function () {
-            document.getElementById("prevStatus").textContent =
-                this.options[this.selectedIndex].text;
-        });
+        var deptSelect = document.getElementById("department");
+        if (deptSelect) {
+            deptSelect.addEventListener("change", function (e) {
+                var sel = (e && e.currentTarget) ? e.currentTarget : this;
+                var prevDept = document.getElementById("prevDept");
+                if (prevDept && sel && sel['options'] && sel['selectedIndex'] >= 0) {
+                    prevDept.textContent = sel['options'][sel['selectedIndex']].text;
+                }
+            });
+        }
+
+        var statusSelect = document.getElementById("status");
+        if (statusSelect) {
+            statusSelect.addEventListener("change", function (e) {
+                var sel = (e && e.currentTarget) ? e.currentTarget : this;
+                var prevStatus = document.getElementById("prevStatus");
+                if (prevStatus && sel && sel['options'] && sel['selectedIndex'] >= 0) {
+                    prevStatus.textContent = sel['options'][sel['selectedIndex']].text;
+                }
+            });
+        }
     </script>
 
 </asp:Content>
