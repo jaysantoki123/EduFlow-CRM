@@ -67,14 +67,14 @@ namespace EduFlow.Admin
 
         protected void btnSaveSession_Click(object sender, EventArgs e)
         {
-            if (!int.TryParse(ddlSessCounselor.SelectedValue, out int counselorId) || counselorId <= 0)
+            Page.Validate("AddSession");
+            if (!Page.IsValid ||
+                !int.TryParse(ddlSessCounselor.SelectedValue, out int counselorId) || counselorId <= 0 ||
+                !DateTime.TryParse(txtSessDate.Text, out DateTime sessionDate))
             {
-                ShowAlert("Please select a counselor.");
-                return;
-            }
-            if (!DateTime.TryParse(txtSessDate.Text, out DateTime sessionDate))
-            {
-                ShowAlert("Please select a valid session date.");
+                ClientScript.RegisterStartupScript(
+                    GetType(), "reopenSessModal",
+                    "new bootstrap.Modal(document.getElementById('addSessionModal')).show();", true);
                 return;
             }
 

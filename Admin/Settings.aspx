@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Admin/Site1.Master" AutoEventWireup="true" CodeBehind="Settings.aspx.cs" Inherits="EduFlow.Admin.Settings" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Admin/Site1.Master" AutoEventWireup="true" CodeBehind="Settings.aspx.cs" Inherits="EduFlow.Admin.Settings" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="TitleContent" runat="server">
 </asp:Content>
@@ -542,11 +542,11 @@
     <main class="main-content" id="mainContent">
         <header class="topbar">
             <div class="topbar-left">
-                <button class="sidebar-toggle" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+                
             </div>
             <div class="topbar-right">
-                <button class="topbar-icon-btn"><i class="fas fa-bell"></i><span class="badge"></span></button>
-                <button class="topbar-icon-btn"><i class="fas fa-user-circle"></i></button>
+                
+                <a href="<%= ResolveUrl("~/Admin/Profile.aspx") %>" class="topbar-icon-btn" title="My Profile"><i class="fas fa-user-circle"></i></a>
             </div>
         </header>
 
@@ -997,7 +997,7 @@
     </main>
 
     <script>
-        document.getElementById('sidebarToggle').addEventListener('click', function () { document.getElementById('sidebar').classList.toggle('collapsed'); document.getElementById('mainContent').classList.toggle('sidebar-collapsed') });
+        document.getElementById('sidebarToggle')?.addEventListener('click', function () { document.getElementById('sidebar').classList.toggle('collapsed'); document.getElementById('mainContent').classList.toggle('sidebar-collapsed') });
 
         function scrollToSection(id) { document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' }); document.querySelectorAll('.settings-nav-item').forEach(i => i.classList.remove('active')); event.currentTarget.classList.add('active') }
         function selectTheme(el) { document.querySelectorAll('.theme-option').forEach(o => o.classList.remove('selected')); el.classList.add('selected') }

@@ -407,11 +407,11 @@
     <main class="main-content" id="mainContent">
         <header class="topbar">
             <div class="topbar-left">
-                <button class="sidebar-toggle" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+                
             </div>
             <div class="topbar-right">
-                <button class="topbar-icon-btn"><i class="fas fa-bell"></i><span class="badge"></span></button>
-                <button class="topbar-icon-btn"><i class="fas fa-user-circle"></i></button>
+                
+                <a href="<%= ResolveUrl("~/Admin/Profile.aspx") %>" class="topbar-icon-btn" title="My Profile"><i class="fas fa-user-circle"></i></a>
             </div>
         </header>
 
@@ -591,7 +591,7 @@
                                             <asp:CheckBox ID="sportsScholarship" runat="server" ClientIDMode="Static" /><label for="sportsScholarship">Sports</label>
                                         </div>
                                     </div>
-                                    <asp:CustomValidator ID="cvScholarship" runat="server" OnServerValidate="cvScholarship_ServerValidate" ClientValidationFunction="validateScholarship" ErrorMessage="Select at least one scholarship type." CssClass="validation-error" ValidationGroup="EditCourse" Display="Dynamic" ForeColor="Red" />
+                                    <asp:CustomValidator ID="cvScholarship" runat="server" Enabled="false" OnServerValidate="cvScholarship_ServerValidate" ClientValidationFunction="validateScholarship" ErrorMessage="Select at least one scholarship type." CssClass="validation-error" ValidationGroup="EditCourse" Display="Dynamic" ForeColor="Red" />
                                 </div>
                             </div>
 
@@ -642,7 +642,7 @@
 
                             <div class="form-actions">
                                 <a href="<%= ResolveUrl("~/Admin/Courses.aspx") %>" class="btn btn-secondary"><i class="fas fa-times"></i>Cancel</a>
-                                <asp:Button ID="btnSaveCourse" runat="server" CssClass="btn btn-primary" Text="Save Course" ValidationGroup="EditCourse" CausesValidation="true" OnClick="btnSaveCourse_Click" />
+                                <asp:Button ID="btnSaveCourse" runat="server" CssClass="btn btn-primary" Text="Save Course" CausesValidation="false" OnClick="btnSaveCourse_Click" />
                             </div>
                         </div>
                     </div>

@@ -61,13 +61,17 @@ namespace EduFlow.Admin
 
         protected void btnSaveStudent_Click(object sender, EventArgs e)
         {
-            string fn = txtStuFirstName.Text.Trim();
-            string ln = txtStuLastName.Text.Trim();
-            if (string.IsNullOrEmpty(fn) || string.IsNullOrEmpty(ln))
+            Page.Validate("AddStudent");
+            if (!Page.IsValid)
             {
-                ShowAlert("First Name and Last Name are required.");
+                ClientScript.RegisterStartupScript(
+                    GetType(), "reopenStuModal",
+                    "new bootstrap.Modal(document.getElementById('addStudentModal')).show();", true);
                 return;
             }
+
+            string fn = txtStuFirstName.Text.Trim();
+            string ln = txtStuLastName.Text.Trim();
 
             try
             {

@@ -348,20 +348,15 @@
     </style>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="MainContent" runat="server">
-    <form id="form1" runat="server">
-    <asp:HiddenField ID="hfAppId" runat="server" ClientIDMode="Static" />
     <main class="main-content" id="mainContent">
         <header class="topbar">
             <div class="topbar-left">
-                <button class="sidebar-toggle" id="sidebarToggle"><i class="fas fa-bars"></i></button>
-                <div class="topbar-search">
-                    <i class="fas fa-search"></i>
-                    <input type="text" placeholder="Search applications...">
-                </div>
+                
+                
             </div>
             <div class="topbar-right">
-                <button class="topbar-icon-btn"><i class="fas fa-bell"></i><span class="badge"></span></button>
-                <button class="topbar-icon-btn"><i class="fas fa-user-circle"></i></button>
+                
+                <a href="<%= ResolveUrl("~/Admin/Profile.aspx") %>" class="topbar-icon-btn" title="My Profile"><i class="fas fa-user-circle"></i></a>
             </div>
         </header>
 
@@ -377,9 +372,6 @@
                         <button type="button" class="view-toggle-btn" id="pipelineViewBtn"><i class="fas fa-columns"></i>Grid View</button>
                         <button type="button" class="view-toggle-btn active" id="tableViewBtn"><i class="fas fa-list"></i>Table View</button>
                     </div>
-                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addAppModal">
-                        <i class="fas fa-plus me-1"></i>Add Application
-                    </button>
                 </div>
             </div>
 
@@ -619,19 +611,7 @@
                                             <td><%#: string.IsNullOrEmpty(Convert.ToString(Eval("remarks"))) ? "—" : Eval("remarks") %></td>
                                             <td><span class='status-chip <%# Convert.ToString(Eval("status")).ToLowerInvariant().Replace(" ", "") %>'><i class="fas fa-circle" style="font-size: 8px"></i><%#: Eval("status") %></span></td>
                                             <td style="white-space: nowrap;">
-                                                <div class="d-flex align-items-center gap-1">
-                                                    <a class="action-btn-sm" title="View Application Details" href='<%# ResolveUrl("~/Admin/ApplicationDetails.aspx?id=") + Eval("id") %>'><i class="fas fa-eye"></i></a>
-                                                    <button type="button" class="action-btn-sm" title="Update Status"
-                                                            data-id='<%# Eval("id") %>' data-status='<%# Eval("status") %>'
-                                                            onclick="openEditAppModal(this.getAttribute('data-id'), this.getAttribute('data-status'))">
-                                                        <i class="fas fa-edit"></i>
-                                                    </button>
-                                                    <button type="button" class="action-btn-sm text-danger" title="Delete Application"
-                                                            data-id='<%# Eval("id") %>'
-                                                            onclick="openDeleteAppModal(this.getAttribute('data-id'))">
-                                                        <i class="fas fa-trash"></i>
-                                                    </button>
-                                                </div>
+                                                <a class="action-btn-sm" title="View Application Details" href='<%# ResolveUrl("~/Admin/ApplicationDetails.aspx?id=") + Eval("id") %>'><i class="fas fa-eye"></i></a>
                                             </td>
                                         </tr>
                                     </ItemTemplate>
@@ -655,100 +635,9 @@
         </div>
     </main>
 
-    <!-- Add Application Modal -->
-    <div class="modal fade" id="addAppModal" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content rounded-4 border-0 shadow-lg">
-                <div class="modal-header bg-primary text-white rounded-top-4">
-                    <h5 class="modal-title fw-bold"><i class="fas fa-file-medical me-2"></i>Add Application</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <div class="mb-2">
-                        <label class="form-label small fw-semibold">Inquiry / Applicant *</label>
-                        <asp:DropDownList ID="ddlAppInquiry" runat="server" CssClass="form-select" />
-                    </div>
-                    <div class="row g-2 mb-2">
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Course *</label>
-                            <asp:DropDownList ID="ddlAppCourse" runat="server" CssClass="form-select" />
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Counselor</label>
-                            <asp:DropDownList ID="ddlAppCounselor" runat="server" CssClass="form-select" />
-                        </div>
-                    </div>
-                    <div class="mb-2">
-                        <label class="form-label small fw-semibold">Remarks</label>
-                        <asp:TextBox ID="txtAppRemarks" runat="server" CssClass="form-control" TextMode="MultiLine" Rows="2" placeholder="Remarks..." />
-                    </div>
-                </div>
-                <div class="modal-footer border-0 bg-light rounded-bottom-4">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <asp:Button ID="btnSaveApp" runat="server" CssClass="btn btn-primary" Text="Submit Application" OnClick="btnSaveApp_Click" />
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Edit Application Status Modal -->
-    <div class="modal fade" id="editAppModal" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content rounded-4 border-0 shadow-lg">
-                <div class="modal-header bg-primary text-white rounded-top-4">
-                    <h5 class="modal-title fw-bold"><i class="fas fa-edit me-2"></i>Update Application Status</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <label class="form-label small fw-semibold">Status</label>
-                    <asp:DropDownList ID="ddlEditAppStatus" runat="server" CssClass="form-select" ClientIDMode="Static">
-                        <asp:ListItem Text="Draft" Value="Draft" />
-                        <asp:ListItem Text="Submitted" Value="Submitted" />
-                        <asp:ListItem Text="Under Review" Value="Under Review" />
-                        <asp:ListItem Text="Document Verification" Value="Document Verification" />
-                        <asp:ListItem Text="Approved" Value="Approved" />
-                        <asp:ListItem Text="Rejected" Value="Rejected" />
-                        <asp:ListItem Text="Enrolled" Value="Enrolled" />
-                    </asp:DropDownList>
-                </div>
-                <div class="modal-footer border-0 bg-light rounded-bottom-4">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <asp:Button ID="btnUpdateApp" runat="server" CssClass="btn btn-primary" Text="Update" OnClick="btnUpdateApp_Click" />
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Delete Application Modal -->
-    <div class="modal fade" id="deleteAppModal" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content rounded-4 border-0 shadow-lg">
-                <div class="modal-header bg-danger text-white rounded-top-4">
-                    <h5 class="modal-title fw-bold"><i class="fas fa-trash me-2"></i>Delete Application</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body p-4">Are you sure you want to delete this application?</div>
-                <div class="modal-footer border-0 bg-light rounded-bottom-4">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <asp:LinkButton ID="btnDeleteApp" runat="server" CssClass="btn btn-danger" OnClick="btnDeleteApp_Click">Delete</asp:LinkButton>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        function openEditAppModal(id, status) {
-            document.getElementById('hfAppId').value = id;
-            document.getElementById('ddlEditAppStatus').value = status;
-            new bootstrap.Modal(document.getElementById('editAppModal')).show();
-        }
-        function openDeleteAppModal(id) {
-            document.getElementById('hfAppId').value = id;
-            new bootstrap.Modal(document.getElementById('deleteAppModal')).show();
-        }
         // Sidebar Toggle
-        document.getElementById('sidebarToggle').addEventListener('click', function () {
+        document.getElementById('sidebarToggle')?.addEventListener('click', function () {
             document.getElementById('sidebar').classList.toggle('collapsed');
             document.getElementById('mainContent').classList.toggle('sidebar-collapsed');
         });
@@ -785,5 +674,4 @@
             });
         });
     </script>
-    </form>
 </asp:Content>

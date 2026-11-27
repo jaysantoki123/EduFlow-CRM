@@ -438,14 +438,15 @@
     </style>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="MainContent" runat="server">
+    <form id="form1" runat="server">
     <main class="main-content" id="mainContent">
         <header class="topbar">
             <div class="topbar-left">
-                <button class="sidebar-toggle" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+                
             </div>
             <div class="topbar-right">
-                <button class="topbar-icon-btn"><i class="fas fa-bell"></i><span class="badge"></span></button>
-                <button class="topbar-icon-btn"><i class="fas fa-user-circle"></i></button>
+                
+                <a href="<%= ResolveUrl("~/Admin/Profile.aspx") %>" class="topbar-icon-btn" title="My Profile"><i class="fas fa-user-circle"></i></a>
             </div>
         </header>
 
@@ -547,30 +548,19 @@
                         </div>
                     </div>
 
-                    <!-- Performance -->
-                    <div class="detail-section">
-                        <div class="section-header">
-                            <div class="section-title-icon">
-                                <div class="section-icon-circle"><i class="fas fa-chart-line"></i></div>
-                                <div class="section-title-text">
-                                    <h3>Performance</h3>
-                                    <p>Monthly counseling activity</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="chart-container">
-                            <canvas id="performanceChart"></canvas>
-                        </div>
-                    </div>
-
                     <!-- Danger Zone -->
                     <div class="danger-zone">
                         <h3><i class="fas fa-exclamation-triangle"></i>Danger Zone</h3>
-                        <p style="font-size: 14px; color: var(--on-surface-variant); margin-bottom: var(--spacing-lg)">These actions are irreversible. Please proceed with caution.</p>
+                        <p style="font-size: 14px; color: var(--on-surface-variant); margin-bottom: var(--spacing-lg)">These actions affect this user account immediately. Please proceed with caution.</p>
                         <div class="danger-actions">
-                            <button class="danger-btn"><i class="fas fa-ban"></i>Suspend Account</button>
-                            <button class="danger-btn"><i class="fas fa-user-slash"></i>Deactivate</button>
-                            <button class="danger-btn delete"><i class="fas fa-trash"></i>Delete Permanently</button>
+                            <asp:LinkButton ID="btnToggleStatus" runat="server" CssClass="danger-btn" OnClick="btnToggleStatus_Click">
+                                <i class="fas fa-user-slash"></i> <%= CurrentUser != null && Convert.ToString(CurrentUser["status"]).Equals("Active", StringComparison.OrdinalIgnoreCase) ? "Deactivate" : "Activate" %>
+                            </asp:LinkButton>
+                            <asp:LinkButton ID="btnDeleteUserPerm" runat="server" CssClass="danger-btn delete"
+                                OnClientClick="return confirm('Are you sure you want to permanently delete this user?');"
+                                OnClick="btnDeleteUserPerm_Click">
+                                <i class="fas fa-trash"></i> Delete Permanently
+                            </asp:LinkButton>
                         </div>
                     </div>
                 </div>
@@ -648,13 +638,8 @@
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
-        document.getElementById('sidebarToggle').addEventListener('click', function () { document.getElementById('sidebar').classList.toggle('collapsed'); document.getElementById('mainContent').classList.toggle('sidebar-collapsed') });
-
-        const ctx = document.getElementById('performanceChart').getContext('2d');
-        const grad1 = ctx.createLinearGradient(0, 0, 0, 250); grad1.addColorStop(0, 'rgba(79,70,229,.2)'); grad1.addColorStop(1, 'rgba(79,70,229,0)');
-        const grad2 = ctx.createLinearGradient(0, 0, 0, 250); grad2.addColorStop(0, 'rgba(34,197,94,.2)'); grad2.addColorStop(1, 'rgba(34,197,94,0)');
-        new Chart(ctx, { type: 'line', data: { labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], datasets: [{ label: 'Sessions', data: [8, 12, 10, 14, 12, 15], borderColor: '#4f46e5', backgroundColor: grad1, borderWidth: 2, fill: true, tension: .4 }, { label: 'Conversions', data: [5, 8, 7, 10, 9, 11], borderColor: '#22C55E', backgroundColor: grad2, borderWidth: 2, fill: true, tension: .4 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,.05)' } }, x: { grid: { display: false } } } } });
+        document.getElementById('sidebarToggle')?.addEventListener('click', function () { document.getElementById('sidebar').classList.toggle('collapsed'); document.getElementById('mainContent').classList.toggle('sidebar-collapsed') });
     </script>
+    </form>
 </asp:Content>

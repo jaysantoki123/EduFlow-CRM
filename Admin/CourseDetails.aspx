@@ -427,7 +427,7 @@
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="MainContent" runat="server">
     <main class="main-content" id="mainContent">
-            <header class="topbar"><div class="topbar-left"><button class="sidebar-toggle" id="sidebarToggle"><i class="fas fa-bars"></i></button></div><div class="topbar-right"><button class="topbar-icon-btn"><i class="fas fa-bell"></i><span class="badge"></span></button><button class="topbar-icon-btn"><i class="fas fa-user-circle"></i></button></div></header>
+            <header class="topbar"><div class="topbar-left"></div><div class="topbar-right"><a href="<%= ResolveUrl("~/Admin/Profile.aspx") %>" class="topbar-icon-btn" title="My Profile"><i class="fas fa-user-circle"></i></a></div></header>
 
             <div class="content-area">
                 <div class="mb-3"><a href="<%= ResolveUrl("~/Admin/Courses.aspx") %>" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left"></i> Back to Courses</a></div>
@@ -562,7 +562,7 @@
         </main>
 
      <script>
-        document.getElementById('sidebarToggle').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('collapsed');document.getElementById('mainContent').classList.toggle('sidebar-collapsed')});
+        document.getElementById('sidebarToggle')?.addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('collapsed');document.getElementById('mainContent').classList.toggle('sidebar-collapsed')});
 
         const ctx=document.getElementById('enrollmentChart').getContext('2d');
         const grad=ctx.createLinearGradient(0,0,0,250);grad.addColorStop(0,'rgba(79,70,229,.2)');grad.addColorStop(1,'rgba(79,70,229,0)');

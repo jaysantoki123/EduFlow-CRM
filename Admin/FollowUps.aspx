@@ -275,15 +275,12 @@
     <main class="main-content" id="mainContent">
         <header class="topbar">
             <div class="topbar-left">
-                <button class="sidebar-toggle" id="sidebarToggle"><i class="fas fa-bars"></i></button>
-                <div class="topbar-search">
-                    <i class="fas fa-search"></i>
-                    <input type="text" placeholder="Search follow-ups...">
-                </div>
+                
+                
             </div>
             <div class="topbar-right">
-                <button class="topbar-icon-btn"><i class="fas fa-bell"></i><span class="badge"></span></button>
-                <button class="topbar-icon-btn"><i class="fas fa-user-circle"></i></button>
+                
+                <a href="<%= ResolveUrl("~/Admin/Profile.aspx") %>" class="topbar-icon-btn" title="My Profile"><i class="fas fa-user-circle"></i></a>
             </div>
         </header>
 
@@ -303,9 +300,6 @@
                     <a href="<%= ResolveUrl("~/Admin/Followup_Calendar.aspx") %>" class="btn btn-outline-primary">
                         <i class="far fa-calendar-alt me-1"></i>Follow-up Calendar
                     </a>
-                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addFollowupModal">
-                        <i class="fas fa-plus me-1"></i>Add Follow-up
-                    </button>
                 </div>
             </div>
 
@@ -355,17 +349,17 @@
 
             <!-- Status Filter Tabs -->
             <div class="status-tabs" id="statusFilterTabs">
-                <button class="status-tab-btn active" data-filter="all">
-                    <i class="fas fa-layer-group"></i>All Follow-ups <span class="status-badge-count bg-secondary text-white">52</span>
+                <button type="button" class="status-tab-btn active" data-filter="all">
+                    <i class="fas fa-layer-group"></i>All Follow-ups <span class="status-badge-count bg-secondary text-white"><%= lblTotalFollowups.Text %></span>
                 </button>
-                <button class="status-tab-btn" data-filter="pending">
-                    <i class="fas fa-clock text-warning"></i>Pending Follow-ups <span class="status-badge-count bg-warning text-dark">12</span>
+                <button type="button" class="status-tab-btn" data-filter="pending">
+                    <i class="fas fa-clock text-warning"></i>Pending Follow-ups <span class="status-badge-count bg-warning text-dark"><%= lblPendingFollowups.Text %></span>
                 </button>
-                <button class="status-tab-btn" data-filter="overdue">
-                    <i class="fas fa-exclamation-triangle text-danger"></i>Overdue <span class="status-badge-count bg-danger text-white">7</span>
+                <button type="button" class="status-tab-btn" data-filter="overdue">
+                    <i class="fas fa-exclamation-triangle text-danger"></i>Overdue <span class="status-badge-count bg-danger text-white"><%= lblOverdueFollowups.Text %></span>
                 </button>
-                <button class="status-tab-btn" data-filter="completed">
-                    <i class="fas fa-check-circle text-success"></i>Completed Follow-ups <span class="status-badge-count bg-success text-white">33</span>
+                <button type="button" class="status-tab-btn" data-filter="completed">
+                    <i class="fas fa-check-circle text-success"></i>Completed Follow-ups <span class="status-badge-count bg-success text-white"><%= lblCompletedFollowups.Text %></span>
                 </button>
             </div>
 
@@ -485,7 +479,7 @@
                             <tbody>
                                 <asp:Repeater ID="rptFollowups" runat="server">
                                     <ItemTemplate>
-                                        <tr data-status='<%# Convert.ToString(Eval("status")).ToLowerInvariant() %>'>
+                                        <tr data-status='<%# GetRowFilterStatus(Eval("status"), Eval("followup_date")) %>'>
                                             <td>
                                                 <div class="fw-semibold"><%#: string.IsNullOrWhiteSpace(Convert.ToString(Eval("contact_name"))) ? "—" : Eval("contact_name") %></div>
                                                 <span class="text-muted small"><%#: Eval("contact_phone") %></span>
@@ -497,18 +491,20 @@
                                             <td><%#: string.IsNullOrEmpty(Convert.ToString(Eval("counselor_name"))) ? "—" : Eval("counselor_name") %></td>
                                             <td><span class="badge bg-secondary-subtle text-dark"><%#: Eval("status") %></span></td>
                                             <td><%#: string.IsNullOrEmpty(Convert.ToString(Eval("description"))) ? "—" : Eval("description") %></td>
-                                            <td>
-                                                <a class="btn btn-sm btn-outline-primary" href='<%# ResolveUrl("~/Admin/FollowupDetails.aspx?id=") + Eval("id") %>'><i class="fas fa-eye"></i></a>
-                                                <button type="button" class="btn btn-sm btn-outline-secondary" title="Update Status"
-                                                        data-id='<%# Eval("id") %>' data-status='<%# Eval("status") %>'
-                                                        onclick="openEditFollowupModal(this.getAttribute('data-id'), this.getAttribute('data-status'))">
-                                                    <i class="fas fa-edit"></i>
-                                                </button>
-                                                <button type="button" class="btn btn-sm btn-outline-danger" title="Delete"
-                                                        data-id='<%# Eval("id") %>'
-                                                        onclick="openDeleteFollowupModal(this.getAttribute('data-id'))">
-                                                    <i class="fas fa-trash"></i>
-                                                </button>
+                                            <td style="white-space: nowrap;">
+                                                <div class="d-flex align-items-center gap-1">
+                                                    <a class="btn btn-sm btn-outline-secondary" title="View Details" href='<%# ResolveUrl("~/Admin/FollowupDetails.aspx?id=") + Eval("id") %>'><i class="fas fa-eye"></i></a>
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary" title="Update Status"
+                                                            data-id='<%# Eval("id") %>' data-status='<%# Eval("status") %>'
+                                                            onclick="openEditFollowupModal(this.getAttribute('data-id'), this.getAttribute('data-status'))">
+                                                        <i class="fas fa-edit"></i>
+                                                    </button>
+                                                    <button type="button" class="btn btn-sm btn-outline-danger" title="Delete"
+                                                            data-id='<%# Eval("id") %>'
+                                                            onclick="openDeleteFollowupModal(this.getAttribute('data-id'))">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </div>
                                             </td>
                                         </tr>
                                     </ItemTemplate>
@@ -634,20 +630,23 @@
                         <div class="col-md-6">
                             <label class="form-label small fw-semibold">Follow-up Date *</label>
                             <asp:TextBox ID="txtFupDate" runat="server" CssClass="form-control" TextMode="Date" />
+                            <asp:RequiredFieldValidator ID="rfvFupDate" runat="server" ControlToValidate="txtFupDate" ErrorMessage="Date is required." ValidationGroup="AddFollowup" Display="Dynamic" ForeColor="Red" Font-Size="12px" />
                         </div>
                         <div class="col-md-6">
                             <label class="form-label small fw-semibold">Subject *</label>
                             <asp:TextBox ID="txtFupSubject" runat="server" CssClass="form-control" placeholder="e.g. Fee discussion" />
+                            <asp:RequiredFieldValidator ID="rfvFupSubject" runat="server" ControlToValidate="txtFupSubject" ErrorMessage="Subject is required." ValidationGroup="AddFollowup" Display="Dynamic" ForeColor="Red" Font-Size="12px" />
                         </div>
                     </div>
                     <div class="mb-2">
-                        <label class="form-label small fw-semibold">Description</label>
+                        <label class="form-label small fw-semibold">Description *</label>
                         <asp:TextBox ID="txtFupDesc" runat="server" CssClass="form-control" TextMode="MultiLine" Rows="2" placeholder="Details..." />
+                        <asp:RequiredFieldValidator ID="rfvFupDesc" runat="server" ControlToValidate="txtFupDesc" ErrorMessage="Description is required." ValidationGroup="AddFollowup" Display="Dynamic" ForeColor="Red" Font-Size="12px" />
                     </div>
                 </div>
                 <div class="modal-footer border-0 bg-light rounded-bottom-4">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <asp:Button ID="btnSaveFollowup" runat="server" CssClass="btn btn-primary" Text="Save Follow-up" OnClick="btnSaveFollowup_Click" />
+                    <asp:Button ID="btnSaveFollowup" runat="server" CssClass="btn btn-primary" Text="Save Follow-up" ValidationGroup="AddFollowup" CausesValidation="true" OnClick="btnSaveFollowup_Click" />
                 </div>
             </div>
         </div>
@@ -707,7 +706,7 @@
             new bootstrap.Modal(document.getElementById('deleteFollowupModal')).show();
         }
         // Sidebar Toggle
-        document.getElementById('sidebarToggle').addEventListener('click', function () {
+        document.getElementById('sidebarToggle')?.addEventListener('click', function () {
             document.getElementById('sidebar').classList.toggle('collapsed');
             document.getElementById('mainContent').classList.toggle('sidebar-collapsed');
         });

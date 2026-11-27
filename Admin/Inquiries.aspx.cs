@@ -72,15 +72,18 @@ namespace EduFlow.Admin
 
         protected void btnSaveInquiry_Click(object sender, EventArgs e)
         {
+            Page.Validate("AddInquiry");
+            if (!Page.IsValid)
+            {
+                ClientScript.RegisterStartupScript(
+                    GetType(), "reopenInqModal",
+                    "new bootstrap.Modal(document.getElementById('addInquiryModal')).show();", true);
+                return;
+            }
+
             string fn = txtInqFirstName.Text.Trim();
             string ln = txtInqLastName.Text.Trim();
             string ph = txtInqPhone.Text.Trim();
-
-            if (string.IsNullOrEmpty(fn) || string.IsNullOrEmpty(ln) || string.IsNullOrEmpty(ph))
-            {
-                ShowAlert("First Name, Last Name, and Phone are required.");
-                return;
-            }
 
             try
             {

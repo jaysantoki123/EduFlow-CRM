@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Admin/Site1.Master" AutoEventWireup="true" CodeBehind="Followup_Calendar.aspx.cs" Inherits="EduFlow.Admin.Followup_Calendar" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Admin/Site1.Master" AutoEventWireup="true" CodeBehind="Followup_Calendar.aspx.cs" Inherits="EduFlow.Admin.Followup_Calendar" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="TitleContent" runat="server">
      Follow-up Calendar | EduFlow CRM
 </asp:Content>
@@ -491,12 +491,12 @@
     <main class="main-content" id="mainContent">
             <header class="topbar">
                 <div class="topbar-left">
-                    <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
-                    <div class="topbar-search"><i class="fas fa-search"></i><input type="text" placeholder="Search follow-ups..."></div>
+                    
+                    
                 </div>
                 <div class="topbar-right">
-                    <button class="topbar-icon-btn"><i class="fas fa-bell"></i><span class="badge"></span></button>
-                    <button class="topbar-icon-btn"><i class="fas fa-user-circle"></i></button>
+                    
+                    <a href="<%= ResolveUrl("~/Admin/Profile.aspx") %>" class="topbar-icon-btn" title="My Profile"><i class="fas fa-user-circle"></i></a>
                 </div>
             </header>
 
@@ -515,20 +515,23 @@
                     <div class="calendar-card">
                         <div class="calendar-toolbar">
                             <div class="calendar-nav">
-                                <button class="cal-nav-btn" id="prevWeek"><i class="fas fa-chevron-left"></i></button>
-                                <span class="current-period" id="currentPeriod">Dec 15 — 21, 2024</span>
-                                <button class="cal-nav-btn" id="nextWeek"><i class="fas fa-chevron-right"></i></button>
-                                <button class="cal-today-btn" id="todayBtn">Today</button>
+                                <button type="button" class="cal-nav-btn" id="prevWeek"><i class="fas fa-chevron-left"></i></button>
+                                <span class="current-period" id="currentPeriod">This Week</span>
+                                <button type="button" class="cal-nav-btn" id="nextWeek"><i class="fas fa-chevron-right"></i></button>
+                                <button type="button" class="cal-today-btn" id="todayBtn">Today</button>
                             </div>
                             <div class="view-controls">
-                                <button class="view-btn" data-view="day">Day</button>
-                                <button class="view-btn active" data-view="week">Week</button>
-                                <button class="view-btn" data-view="month">Month</button>
+                                <button type="button" class="view-btn" data-view="day">Day</button>
+                                <button type="button" class="view-btn active" data-view="week">Week</button>
+                                <button type="button" class="view-btn" data-view="month">Month</button>
                             </div>
                         </div>
 
+                        <div id="dayView" style="display:none; padding: 16px;"></div>
+                        <div id="monthView" style="display:none; padding: 16px;"></div>
+
                         <!-- Week View -->
-                        <div class="week-view">
+                        <div class="week-view" id="weekView">
                             <div class="week-grid">
                                 <!-- Headers -->
                                 <div class="week-header"></div>
@@ -776,4 +779,106 @@
                 </div>
             </div>
         </main>
+
+        <script>
+            const calendarFollowups = <%= FollowupsJson ?? "[]" %>;
+            let currentDate = new Date();
+            let currentView = 'week';
+
+            function toIsoDate(d) {
+                return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+            }
+
+            function renderCalendar() {
+                const dayEl = document.getElementById('dayView');
+                const weekEl = document.getElementById('weekView');
+                const monthEl = document.getElementById('monthView');
+                const periodEl = document.getElementById('currentPeriod');
+                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+                dayEl.style.display = 'none';
+                weekEl.style.display = 'none';
+                monthEl.style.display = 'none';
+
+                if (currentView === 'day') {
+                    dayEl.style.display = 'block';
+                    const iso = toIsoDate(currentDate);
+                    periodEl.textContent = months[currentDate.getMonth()] + ' ' + currentDate.getDate() + ', ' + currentDate.getFullYear();
+                    const items = calendarFollowups.filter(f => f.date === iso);
+                    if (items.length === 0) {
+                        dayEl.innerHTML = '<div class="alert alert-light border text-center my-3">No follow-ups scheduled for this day.</div>';
+                    } else {
+                        dayEl.innerHTML = items.map(f =>
+                            `<div class="agenda-item mb-2">
+                                <div class="agenda-time-block"><div class="agenda-time">${f.time}</div></div>
+                                <div class="agenda-info"><p class="agenda-name">${f.name}</p><p class="agenda-detail">${f.type} &mdash; ${f.subject || f.status}</p></div>
+                                <a class="btn btn-sm btn-outline-primary" href="FollowupDetails.aspx?id=${f.id}">View</a>
+                            </div>`
+                        ).join('');
+                    }
+                } else if (currentView === 'month') {
+                    monthEl.style.display = 'block';
+                    const year = currentDate.getFullYear();
+                    const month = currentDate.getMonth();
+                    periodEl.textContent = months[month] + ' ' + year;
+
+                    const firstDay = new Date(year, month, 1).getDay();
+                    const daysInMonth = new Date(year, month + 1, 0).getDate();
+                    let html = '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;">';
+                    ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(d => {
+                        html += `<div style="font-size:11px;font-weight:700;color:var(--on-surface-variant);padding:6px;">${d}</div>`;
+                    });
+                    for (let i = 0; i < firstDay; i++) html += '<div></div>';
+                    for (let d = 1; d <= daysInMonth; d++) {
+                        const iso = year + '-' + String(month + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+                        const dayItems = calendarFollowups.filter(f => f.date === iso);
+                        const isToday = iso === toIsoDate(new Date());
+                        html += `<div style="min-height:74px;padding:6px;border:1px solid var(--border-subtle);border-radius:8px;text-align:left;background:${isToday ? 'rgba(79,70,229,0.06)' : 'white'};">
+                            <div style="font-size:12px;font-weight:700;margin-bottom:4px;">${d}</div>
+                            ${dayItems.slice(0, 2).map(f => `<a href="FollowupDetails.aspx?id=${f.id}" style="display:block;font-size:10px;padding:2px 4px;margin-bottom:2px;border-radius:4px;background:rgba(79,70,229,0.1);color:var(--primary);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${f.name}</a>`).join('')}
+                            ${dayItems.length > 2 ? `<div style="font-size:10px;color:var(--on-surface-variant);">+${dayItems.length - 2} more</div>` : ''}
+                        </div>`;
+                    }
+                    html += '</div>';
+                    monthEl.innerHTML = html;
+                } else {
+                    weekEl.style.display = 'block';
+                    const start = new Date(currentDate);
+                    start.setDate(currentDate.getDate() - currentDate.getDay());
+                    const end = new Date(start);
+                    end.setDate(start.getDate() + 6);
+                    periodEl.textContent = months[start.getMonth()] + ' ' + start.getDate() + ' \u2014 ' + months[end.getMonth()] + ' ' + end.getDate() + ', ' + end.getFullYear();
+                }
+            }
+
+            document.querySelectorAll('.view-btn').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentView = this.getAttribute('data-view') || 'week';
+                    renderCalendar();
+                });
+            });
+
+            document.getElementById('prevWeek').addEventListener('click', function () {
+                if (currentView === 'day') currentDate.setDate(currentDate.getDate() - 1);
+                else if (currentView === 'month') currentDate.setMonth(currentDate.getMonth() - 1);
+                else currentDate.setDate(currentDate.getDate() - 7);
+                renderCalendar();
+            });
+
+            document.getElementById('nextWeek').addEventListener('click', function () {
+                if (currentView === 'day') currentDate.setDate(currentDate.getDate() + 1);
+                else if (currentView === 'month') currentDate.setMonth(currentDate.getMonth() + 1);
+                else currentDate.setDate(currentDate.getDate() + 7);
+                renderCalendar();
+            });
+
+            document.getElementById('todayBtn').addEventListener('click', function () {
+                currentDate = new Date();
+                renderCalendar();
+            });
+
+            renderCalendar();
+        </script>
 </asp:Content>

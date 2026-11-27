@@ -255,15 +255,12 @@
     <main class="main-content" id="mainContent">
         <header class="topbar">
             <div class="topbar-left">
-                <button class="sidebar-toggle" id="sidebarToggle"><i class="fas fa-bars"></i></button>
-                <div class="topbar-search">
-                    <i class="fas fa-search"></i>
-                    <input type="text" id="courseSearchInput" placeholder="Search course name or code...">
-                </div>
+                
+                
             </div>
             <div class="topbar-right">
-                <button class="topbar-icon-btn"><i class="fas fa-bell"></i><span class="badge"></span></button>
-                <button class="topbar-icon-btn"><i class="fas fa-user-circle"></i></button>
+                
+                <a href="<%= ResolveUrl("~/Admin/Profile.aspx") %>" class="topbar-icon-btn" title="My Profile"><i class="fas fa-user-circle"></i></a>
             </div>
         </header>
 
@@ -279,13 +276,9 @@
                         <button type="button" class="view-toggle-btn active" id="gridViewBtn"><i class="fas fa-th-large"></i>Grid View</button>
                         <button type="button" class="view-toggle-btn" id="tableViewBtn"><i class="fas fa-list"></i>Table View</button>
                     </div>
-                    <a class="btn btn-primary" href="<%= ResolveUrl("~/Admin/AddCourse.aspx") %>">
-                        <i class="fas fa-plus me-1"></i>Add Course
-                    </a>
                 </div>
             </div>
 
-            <a href="Courses.aspx">Courses.aspx</a>
             <!-- Stats Overview -->
             <div class="row g-3 mb-4">
                 <div class="col-md-3">
@@ -393,10 +386,10 @@
                                             <td><%# Eval("inquiry_count") %></td>
                                             <td><%# Eval("student_count") %></td>
                                             <td><span class='course-status <%# Convert.ToString(Eval("status")).ToLowerInvariant() %>'><i class="fas fa-circle" style="font-size: 6px"></i><%#: Eval("status") %></span></td>
-                                            <td>
-                                                <div class="d-flex gap-1">
+                                            <td style="white-space: nowrap;">
+                                                <div class="d-flex align-items-center gap-1">
                                                     <a class="btn btn-sm btn-outline-secondary" title="View Course" href='<%# ResolveUrl("~/Admin/CourseDetails.aspx?id=") + Eval("id") %>'><i class="fas fa-eye"></i></a>
-                                                    <a class="btn btn-sm btn-outline-primary" title="Edit Course" href='<%# ResolveUrl("~/Admin/EditCourse.aspx?id=") + Eval("id") %>'><i class="fas fa-edit me-1"></i>Edit</a>
+                                                    <a class="btn btn-sm btn-outline-secondary" title="Edit Course" href='<%# ResolveUrl("~/Admin/EditCourse.aspx?id=") + Eval("id") %>'><i class="fas fa-edit"></i></a>
                                                     <button type="button" class="btn btn-sm btn-outline-danger" title="Delete Course"
                                                             data-id='<%# Eval("id") %>' data-name='<%#: Eval("course_name") %>'
                                                             onclick="openDeleteCourseModal(this.getAttribute('data-id'), this.getAttribute('data-name'))">
@@ -444,7 +437,7 @@
             new bootstrap.Modal(document.getElementById('deleteCourseModal')).show();
         }
         // Sidebar
-        document.getElementById('sidebarToggle').addEventListener('click', function () {
+        document.getElementById('sidebarToggle')?.addEventListener('click', function () {
             document.getElementById('sidebar').classList.toggle('collapsed');
             document.getElementById('mainContent').classList.toggle('sidebar-collapsed');
         });

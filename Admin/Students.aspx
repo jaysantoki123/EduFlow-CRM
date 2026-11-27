@@ -319,11 +319,11 @@
     <main class="main-content" id="mainContent">
         <header class="topbar">
             <div class="topbar-left">
-                <button class="sidebar-toggle" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+                
             </div>
             <div class="topbar-right">
-                <button class="topbar-icon-btn"><i class="fas fa-bell"></i><span class="badge"></span></button>
-                <button class="topbar-icon-btn"><i class="fas fa-user-circle"></i></button>
+                
+                <a href="<%= ResolveUrl("~/Admin/Profile.aspx") %>" class="topbar-icon-btn" title="My Profile"><i class="fas fa-user-circle"></i></a>
             </div>
         </header>
 
@@ -339,9 +339,6 @@
                         <button type="button" class="view-toggle-btn active" id="tableViewBtn"><i class="fas fa-list"></i>Table View</button>
                         <button type="button" class="view-toggle-btn" id="gridViewBtn"><i class="fas fa-th-large"></i>Grid View</button>
                     </div>
-                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addStudentModal">
-                        <i class="fas fa-user-plus me-1"></i>Add Student
-                    </button>
                 </div>
             </div>
 
@@ -453,9 +450,9 @@
                                             </td>
                                             <td><%#: FormatDate(Eval("admission_date")) %></td>
                                             <td><span class='status-badge <%# Convert.ToString(Eval("status")).ToLowerInvariant() %>'><i class="fas fa-circle" style="font-size: 8px"></i><%#: Eval("status") %></span></td>
-                                            <td>
-                                                <div class="d-flex gap-1">
-                                                    <a class="btn btn-sm btn-outline-primary" title="View Student Details" href='<%# ResolveUrl("~/Admin/StudentDetails.aspx?id=") + Eval("id") %>'><i class="fas fa-eye"></i></a>
+                                            <td style="white-space: nowrap;">
+                                                <div class="d-flex align-items-center gap-1">
+                                                    <a class="btn btn-sm btn-outline-secondary" title="View Student Details" href='<%# ResolveUrl("~/Admin/StudentDetails.aspx?id=") + Eval("id") %>'><i class="fas fa-eye"></i></a>
                                                     <button type="button" class="btn btn-sm btn-outline-secondary" title="Update Status"
                                                             data-id='<%# Eval("id") %>' data-status='<%# Eval("status") %>'
                                                             onclick="openEditStudentModal(this.getAttribute('data-id'), this.getAttribute('data-status'))">
@@ -563,7 +560,7 @@
 
     <script>
         // Sidebar Toggle
-        document.getElementById('sidebarToggle').addEventListener('click', function () {
+        document.getElementById('sidebarToggle')?.addEventListener('click', function () {
             document.getElementById('sidebar').classList.toggle('collapsed');
             document.getElementById('mainContent').classList.toggle('sidebar-collapsed');
         });
@@ -587,7 +584,7 @@
             gridView.classList.add('active');
             tableView.classList.remove('active');
         });
-
+    </script>
 
         </div>
     </main>
@@ -605,36 +602,43 @@
                         <div class="col-md-6">
                             <label class="form-label small fw-semibold">First Name *</label>
                             <asp:TextBox ID="txtStuFirstName" runat="server" CssClass="form-control" placeholder="First name" />
+                            <asp:RequiredFieldValidator ID="rfvStuFirst" runat="server" ControlToValidate="txtStuFirstName" ErrorMessage="First name is required." ValidationGroup="AddStudent" Display="Dynamic" ForeColor="Red" Font-Size="12px" />
                         </div>
                         <div class="col-md-6">
                             <label class="form-label small fw-semibold">Last Name *</label>
                             <asp:TextBox ID="txtStuLastName" runat="server" CssClass="form-control" placeholder="Last name" />
+                            <asp:RequiredFieldValidator ID="rfvStuLast" runat="server" ControlToValidate="txtStuLastName" ErrorMessage="Last name is required." ValidationGroup="AddStudent" Display="Dynamic" ForeColor="Red" Font-Size="12px" />
                         </div>
                     </div>
                     <div class="row g-2 mb-2">
                         <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Email</label>
+                            <label class="form-label small fw-semibold">Email *</label>
                             <asp:TextBox ID="txtStuEmail" runat="server" CssClass="form-control" placeholder="student@example.com" />
+                            <asp:RequiredFieldValidator ID="rfvStuEmail" runat="server" ControlToValidate="txtStuEmail" ErrorMessage="Email is required." ValidationGroup="AddStudent" Display="Dynamic" ForeColor="Red" Font-Size="12px" />
+                            <asp:RegularExpressionValidator ID="revStuEmail" runat="server" ControlToValidate="txtStuEmail" ValidationExpression="^[^@\s]+@[^@\s]+\.[^@\s]+$" ErrorMessage="Enter a valid email address." ValidationGroup="AddStudent" Display="Dynamic" ForeColor="Red" Font-Size="12px" />
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Phone</label>
+                            <label class="form-label small fw-semibold">Phone *</label>
                             <asp:TextBox ID="txtStuPhone" runat="server" CssClass="form-control" placeholder="+91 98765 00000" />
+                            <asp:RequiredFieldValidator ID="rfvStuPhone" runat="server" ControlToValidate="txtStuPhone" ErrorMessage="Phone number is required." ValidationGroup="AddStudent" Display="Dynamic" ForeColor="Red" Font-Size="12px" />
                         </div>
                     </div>
                     <div class="row g-2 mb-2">
                         <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Course</label>
+                            <label class="form-label small fw-semibold">Course *</label>
                             <asp:DropDownList ID="ddlStuCourse" runat="server" CssClass="form-select" />
+                            <asp:RequiredFieldValidator ID="rfvStuCourse" runat="server" ControlToValidate="ddlStuCourse" InitialValue="0" ErrorMessage="Please select a course." ValidationGroup="AddStudent" Display="Dynamic" ForeColor="Red" Font-Size="12px" />
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Batch Name</label>
+                            <label class="form-label small fw-semibold">Batch Name *</label>
                             <asp:TextBox ID="txtStuBatch" runat="server" CssClass="form-control" placeholder="e.g. 2026-CSE-A" />
+                            <asp:RequiredFieldValidator ID="rfvStuBatch" runat="server" ControlToValidate="txtStuBatch" ErrorMessage="Batch name is required." ValidationGroup="AddStudent" Display="Dynamic" ForeColor="Red" Font-Size="12px" />
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer border-0 bg-light rounded-bottom-4">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <asp:Button ID="btnSaveStudent" runat="server" CssClass="btn btn-primary" Text="Enroll Student" OnClick="btnSaveStudent_Click" />
+                    <asp:Button ID="btnSaveStudent" runat="server" CssClass="btn btn-primary" Text="Enroll Student" ValidationGroup="AddStudent" CausesValidation="true" OnClick="btnSaveStudent_Click" />
                 </div>
             </div>
         </div>
@@ -695,11 +699,6 @@
             document.getElementById('hfStudentId').value = id;
             document.getElementById('deleteStuName').textContent = name;
             new bootstrap.Modal(document.getElementById('deleteStudentModal')).show();
-        }
-            document.getElementById('modalStudentTitle').innerHTML = `<i class="fas fa-history text-primary me-2"></i>Admission History - ${name}`;
-            document.getElementById('modalStudentSub').innerText = `Student ID: ${id}`;
-            const modal = new bootstrap.Modal(document.getElementById('admissionHistoryModal'));
-            modal.show();
         }
 
         document.querySelectorAll('.stats-card').forEach(function (card, idx) {

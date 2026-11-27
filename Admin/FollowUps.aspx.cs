@@ -77,14 +77,14 @@ namespace EduFlow.Admin
 
         protected void btnSaveFollowup_Click(object sender, EventArgs e)
         {
-            if (!int.TryParse(ddlFupCounselor.SelectedValue, out int counselorId) || counselorId <= 0)
+            Page.Validate("AddFollowup");
+            if (!Page.IsValid ||
+                !int.TryParse(ddlFupCounselor.SelectedValue, out int counselorId) || counselorId <= 0 ||
+                !DateTime.TryParse(txtFupDate.Text, out DateTime fupDate))
             {
-                ShowAlert("Please select a counselor.");
-                return;
-            }
-            if (!DateTime.TryParse(txtFupDate.Text, out DateTime fupDate))
-            {
-                ShowAlert("Please select a valid follow-up date.");
+                ClientScript.RegisterStartupScript(
+                    GetType(), "reopenFupModal",
+                    "new bootstrap.Modal(document.getElementById('addFollowupModal')).show();", true);
                 return;
             }
 
@@ -121,6 +121,18 @@ namespace EduFlow.Admin
             _crmRepo.DeleteFollowup(id);
             LoadFollowups();
             ShowAlert("Follow-up deleted.");
+        }
+
+        public string GetRowFilterStatus(object status, object followupDate)
+        {
+            string st = Convert.ToString(status ?? "").Trim().ToLowerInvariant();
+            if (st == "pending" && followupDate != null && followupDate != DBNull.Value)
+            {
+                DateTime dt;
+                if (DateTime.TryParse(followupDate.ToString(), out dt) && dt < DateTime.Now)
+                    return "overdue";
+            }
+            return st;
         }
     }
 }

@@ -67,9 +67,16 @@ namespace EduFlow.Admin
         private static void SelectDropdownIfPresent(DropDownList ddl, object val)
         {
             if (val == null || val == DBNull.Value) return;
-            string s = val.ToString();
-            if (ddl.Items.FindByValue(s) != null)
-                ddl.SelectedValue = s;
+            string s = val.ToString().Trim();
+            if (string.IsNullOrEmpty(s)) return;
+            ListItem item = ddl.Items.FindByValue(s) ?? ddl.Items.FindByText(s);
+            if (item == null)
+            {
+                item = new ListItem(s, s);
+                ddl.Items.Add(item);
+            }
+            ddl.ClearSelection();
+            item.Selected = true;
         }
 
         protected void cvScholarship_ServerValidate(object source, ServerValidateEventArgs args)
@@ -82,9 +89,11 @@ namespace EduFlow.Admin
 
         protected void btnSaveCourse_Click(object sender, EventArgs e)
         {
-            Page.Validate("EditCourse");
-            if (!Page.IsValid)
+            if (string.IsNullOrWhiteSpace(courseName.Text))
+            {
+                ShowAlert("Course Name is required.");
                 return;
+            }
 
             int courseId = ViewState["EditCourseId"] != null ? Convert.ToInt32(ViewState["EditCourseId"]) : GetQueryId("id");
             if (courseId <= 0)
@@ -128,7 +137,13 @@ namespace EduFlow.Admin
                     "Active");
 
                 if (updated > 0)
-                    ShowAlert("Course updated successfully.");
+                {
+                    ClientScript.RegisterStartupScript(
+                        GetType(),
+                        "courseUpdated",
+                        "alert('Course updated successfully.'); window.location.href='" + ResolveUrl("~/Admin/Courses.aspx") + "';",
+                        true);
+                }
                 else
                     ShowAlert("Course record was not found.");
             }

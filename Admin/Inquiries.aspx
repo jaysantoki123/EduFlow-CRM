@@ -330,25 +330,13 @@
     <main class="main-content" id="mainContent">
         <header class="topbar">
             <div class="topbar-left">
-                <button class="sidebar-toggle" id="sidebarToggle">
-                    <i class="fas fa-bars"></i>
-                </button>
-                <div class="topbar-search">
-                    <i class="fas fa-search"></i>
-                    <input type="text" placeholder="Search applications, students...">
-                </div>
+                
+                
             </div>
             <div class="topbar-right">
-                <button class="topbar-icon-btn">
-                    <i class="fas fa-bell"></i>
-                    <span class="badge"></span>
-                </button>
-                <button class="topbar-icon-btn">
-                    <i class="fas fa-envelope"></i>
-                </button>
-                <button class="topbar-icon-btn">
-                    <i class="fas fa-user-circle"></i>
-                </button>
+                
+                
+                <a href="<%= ResolveUrl("~/Admin/Profile.aspx") %>" class="topbar-icon-btn" title="My Profile"><i class="fas fa-user-circle"></i></a>
             </div>
         </header>
 
@@ -359,9 +347,6 @@
                 <div>
                     <h1 class="headline-lg mb-1">Inquiry Monitoring &amp; Analytics</h1>
                 </div>
-                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addInquiryModal">
-                    <i class="fas fa-plus me-1"></i>Add Inquiry
-                </button>
             </div>
 
             <!-- Inquiry Statistics Overview (5 Cards) -->
@@ -502,18 +487,20 @@
                                         <td><span class='priority-indicator <%# Convert.ToString(Eval("priority")).ToLowerInvariant() %>'></span><%#: Eval("priority") %></td>
                                         <td><%#: string.IsNullOrEmpty(Convert.ToString(Eval("counselor_name"))) ? "Unassigned" : Eval("counselor_name") %></td>
                                         <td><%#: FormatDate(Eval("created_at")) %></td>
-                                        <td>
-                                            <a class="action-btn" title="View Details" href='<%# ResolveUrl("~/Admin/InquireDetails.aspx?id=") + Eval("id") %>'><i class="fas fa-eye"></i></a>
-                                            <button type="button" class="action-btn" title="Update Status"
-                                                    data-id='<%# Eval("id") %>' data-status='<%# Eval("status") %>' data-priority='<%# Eval("priority") %>'
-                                                    onclick="openEditInquiryModal(this.getAttribute('data-id'), this.getAttribute('data-status'), this.getAttribute('data-priority'))">
-                                                <i class="fas fa-edit"></i>
-                                            </button>
-                                            <button type="button" class="action-btn text-danger" title="Delete Inquiry"
-                                                    data-id='<%# Eval("id") %>' data-name='<%#: Eval("first_name") + " " + Eval("last_name") %>'
-                                                    onclick="openDeleteInquiryModal(this.getAttribute('data-id'), this.getAttribute('data-name'))">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
+                                        <td style="white-space: nowrap;">
+                                            <div class="d-flex align-items-center gap-1">
+                                                <a class="btn btn-sm btn-outline-secondary" title="View Details" href='<%# ResolveUrl("~/Admin/InquireDetails.aspx?id=") + Eval("id") %>'><i class="fas fa-eye"></i></a>
+                                                <button type="button" class="btn btn-sm btn-outline-secondary" title="Update Status"
+                                                        data-id='<%# Eval("id") %>' data-status='<%# Eval("status") %>' data-priority='<%# Eval("priority") %>'
+                                                        onclick="openEditInquiryModal(this.getAttribute('data-id'), this.getAttribute('data-status'), this.getAttribute('data-priority'))">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-sm btn-outline-danger" title="Delete Inquiry"
+                                                        data-id='<%# Eval("id") %>' data-name='<%#: Eval("first_name") + " " + Eval("last_name") %>'
+                                                        onclick="openDeleteInquiryModal(this.getAttribute('data-id'), this.getAttribute('data-name'))">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
                                         </td>
                                     </tr>
                                 </ItemTemplate>
@@ -549,26 +536,32 @@
                         <div class="col-md-6">
                             <label class="form-label small fw-semibold">First Name *</label>
                             <asp:TextBox ID="txtInqFirstName" runat="server" CssClass="form-control" placeholder="First name" />
+                            <asp:RequiredFieldValidator ID="rfvInqFirst" runat="server" ControlToValidate="txtInqFirstName" ErrorMessage="First name is required." ValidationGroup="AddInquiry" Display="Dynamic" ForeColor="Red" Font-Size="12px" />
                         </div>
                         <div class="col-md-6">
                             <label class="form-label small fw-semibold">Last Name *</label>
                             <asp:TextBox ID="txtInqLastName" runat="server" CssClass="form-control" placeholder="Last name" />
+                            <asp:RequiredFieldValidator ID="rfvInqLast" runat="server" ControlToValidate="txtInqLastName" ErrorMessage="Last name is required." ValidationGroup="AddInquiry" Display="Dynamic" ForeColor="Red" Font-Size="12px" />
                         </div>
                     </div>
                     <div class="row g-2 mb-2">
                         <div class="col-md-6">
                             <label class="form-label small fw-semibold">Phone *</label>
                             <asp:TextBox ID="txtInqPhone" runat="server" CssClass="form-control" placeholder="+91 98765 00000" />
+                            <asp:RequiredFieldValidator ID="rfvInqPhone" runat="server" ControlToValidate="txtInqPhone" ErrorMessage="Phone is required." ValidationGroup="AddInquiry" Display="Dynamic" ForeColor="Red" Font-Size="12px" />
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Email</label>
+                            <label class="form-label small fw-semibold">Email *</label>
                             <asp:TextBox ID="txtInqEmail" runat="server" CssClass="form-control" placeholder="email@example.com" />
+                            <asp:RequiredFieldValidator ID="rfvInqEmail" runat="server" ControlToValidate="txtInqEmail" ErrorMessage="Email is required." ValidationGroup="AddInquiry" Display="Dynamic" ForeColor="Red" Font-Size="12px" />
+                            <asp:RegularExpressionValidator ID="revInqEmail" runat="server" ControlToValidate="txtInqEmail" ValidationExpression="^[^@\s]+@[^@\s]+\.[^@\s]+$" ErrorMessage="Enter a valid email." ValidationGroup="AddInquiry" Display="Dynamic" ForeColor="Red" Font-Size="12px" />
                         </div>
                     </div>
                     <div class="row g-2 mb-2">
                         <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Course</label>
+                            <label class="form-label small fw-semibold">Course *</label>
                             <asp:DropDownList ID="ddlInqCourse" runat="server" CssClass="form-select" />
+                            <asp:RequiredFieldValidator ID="rfvInqCourse" runat="server" ControlToValidate="ddlInqCourse" InitialValue="0" ErrorMessage="Select a course." ValidationGroup="AddInquiry" Display="Dynamic" ForeColor="Red" Font-Size="12px" />
                         </div>
                         <div class="col-md-6">
                             <label class="form-label small fw-semibold">Counselor</label>
@@ -602,7 +595,7 @@
                 </div>
                 <div class="modal-footer border-0 bg-light rounded-bottom-4">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <asp:Button ID="btnSaveInquiry" runat="server" CssClass="btn btn-primary" Text="Save Inquiry" OnClick="btnSaveInquiry_Click" />
+                    <asp:Button ID="btnSaveInquiry" runat="server" CssClass="btn btn-primary" Text="Save Inquiry" ValidationGroup="AddInquiry" CausesValidation="true" OnClick="btnSaveInquiry_Click" />
                 </div>
             </div>
         </div>
@@ -679,6 +672,61 @@
             document.getElementById('deleteInqName').textContent = name;
             new bootstrap.Modal(document.getElementById('deleteInquiryModal')).show();
         }
+        function applyInquiryFilters() {
+            var st = (document.getElementById('filterStatus').value || '').toLowerCase();
+            var crs = (document.getElementById('filterCourse').value || '').toLowerCase();
+            var src = (document.getElementById('filterSource').value || '').toLowerCase();
+            var dtVal = (document.getElementById('filterDate').value || '').trim();
+            var q = (document.getElementById('tableSearch').value || '').toLowerCase().trim();
+
+            document.querySelectorAll('#inquiryTableBody tr').forEach(function (row) {
+                var cells = row.querySelectorAll('td');
+                if (cells.length < 8) return;
+                var rowText = row.textContent.toLowerCase();
+                var rowCourse = cells[2].textContent.toLowerCase();
+                var rowSource = cells[3].textContent.toLowerCase();
+                var rowStatus = cells[4].textContent.toLowerCase().trim();
+                var rowDate = cells[7].textContent.trim();
+
+                var okStatus = !st || rowStatus.indexOf(st) !== -1;
+                var okCourse = !crs || rowCourse.indexOf(crs) !== -1;
+                var okSource = !src || rowSource.indexOf(src) !== -1;
+                var okQuery = !q || rowText.indexOf(q) !== -1;
+                var okDate = true;
+                if (dtVal) {
+                    var d = new Date(dtVal);
+                    if (!isNaN(d.getTime())) {
+                        var months = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+                        var formatted = ('0' + d.getDate()).slice(-2) + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+                        okDate = rowDate.toLowerCase().indexOf(formatted) !== -1;
+                    }
+                }
+
+                row.style.display = (okStatus && okCourse && okSource && okQuery && okDate) ? '' : 'none';
+            });
+        }
+
+        ['filterStatus', 'filterCourse', 'filterSource', 'filterDate'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) el.addEventListener('change', applyInquiryFilters);
+        });
+        var tblSearch = document.getElementById('tableSearch');
+        if (tblSearch) tblSearch.addEventListener('input', applyInquiryFilters);
+
+        var resetBtn = document.getElementById('resetFilters');
+        if (resetBtn) {
+            resetBtn.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.getElementById('filterStatus').value = '';
+                document.getElementById('filterCourse').value = '';
+                document.getElementById('filterSource').value = '';
+                document.getElementById('filterDate').value = '';
+                document.getElementById('tableSearch').value = '';
+                document.querySelectorAll('.stats-card').forEach(function (c) { c.style.outline = 'none'; });
+                applyInquiryFilters();
+            });
+        }
+
         document.querySelectorAll('.stats-card').forEach(function (card, idx) {
             card.style.cursor = 'pointer';
             card.addEventListener('click', function () {

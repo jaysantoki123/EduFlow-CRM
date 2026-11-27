@@ -1,4 +1,4 @@
-﻿
+
 <%@ Page Title="" Language="C#" MasterPageFile="~/Admin/Site1.Master" AutoEventWireup="true" CodeBehind="AddUsers.aspx.cs" Inherits="EduFlow.Admin.AddUsers" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="TitleContent" runat="server">
@@ -487,19 +487,12 @@
 
         <header class="topbar">
             <div class="topbar-left">
-                <button type="button" class="sidebar-toggle" id="sidebarToggle">
-                    <i class="fas fa-bars"></i>
-                </button>
+                
             </div>
 
             <div class="topbar-right">
-                <button type="button" class="topbar-icon-btn">
-                    <i class="fas fa-bell"></i>
-                    <span class="badge"></span>
-                </button>
-                <button type="button" class="topbar-icon-btn">
-                    <i class="fas fa-user-circle"></i>
-                </button>
+                
+                <a href="<%= ResolveUrl("~/Admin/Profile.aspx") %>" class="topbar-icon-btn" title="My Profile"><i class="fas fa-user-circle"></i></a>
             </div>
         </header>
 

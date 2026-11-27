@@ -404,12 +404,12 @@
     <main class="main-content" id="mainContent">
             <header class="topbar">
                 <div class="topbar-left">
-                    <button class="sidebar-toggle" id="sidebarToggle"><i class="fas fa-bars"></i></button>
-                    <div class="topbar-search"><i class="fas fa-search"></i><input type="text" placeholder="Search counseling sessions..."></div>
+                    
+                    
                 </div>
                 <div class="topbar-right">
-                    <button class="topbar-icon-btn"><i class="fas fa-bell"></i><span class="badge"></span></button>
-                    <button class="topbar-icon-btn"><i class="fas fa-user-circle"></i></button>
+                    
+                    <a href="<%= ResolveUrl("~/Admin/Profile.aspx") %>" class="topbar-icon-btn" title="My Profile"><i class="fas fa-user-circle"></i></a>
                 </div>
             </header>
 
@@ -425,9 +425,6 @@
                             <button type="button" class="view-toggle-btn" id="cardViewBtn"><i class="fas fa-th-large"></i> Cards</button>
                             <button type="button" class="view-toggle-btn active" id="tableViewBtn"><i class="fas fa-list"></i> Table</button>
                         </div>
-                        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addSessionModal">
-                            <i class="fas fa-plus me-1"></i>Schedule Session
-                        </button>
                     </div>
                 </div>
 
@@ -617,18 +614,20 @@
                                                 <td><%#: Eval("mode") %></td>
                                                 <td><%#: string.IsNullOrEmpty(Convert.ToString(Eval("agenda"))) ? "—" : Eval("agenda") %></td>
                                                 <td><span class='session-status <%# Convert.ToString(Eval("status")).ToLowerInvariant().Replace(" ", "") %>'><i class="fas fa-circle" style="font-size:8px"></i> <%#: Eval("status") %></span></td>
-                                                <td>
-                                                    <a class="action-btn" href='<%# ResolveUrl("~/Admin/CounselingDetails.aspx?id=") + Eval("id") %>'><i class="fas fa-eye"></i></a>
-                                                    <button type="button" class="action-btn" title="Update Status"
-                                                            data-id='<%# Eval("id") %>' data-status='<%# Eval("status") %>'
-                                                            onclick="openEditSessionModal(this.getAttribute('data-id'), this.getAttribute('data-status'))">
-                                                        <i class="fas fa-edit"></i>
-                                                    </button>
-                                                    <button type="button" class="action-btn text-danger" title="Delete Session"
-                                                            data-id='<%# Eval("id") %>'
-                                                            onclick="openDeleteSessionModal(this.getAttribute('data-id'))">
-                                                        <i class="fas fa-trash"></i>
-                                                    </button>
+                                                <td style="white-space: nowrap;">
+                                                    <div class="d-flex align-items-center gap-1">
+                                                        <a class="btn btn-sm btn-outline-secondary" title="View Details" href='<%# ResolveUrl("~/Admin/CounselingDetails.aspx?id=") + Eval("id") %>'><i class="fas fa-eye"></i></a>
+                                                        <button type="button" class="btn btn-sm btn-outline-secondary" title="Update Status"
+                                                                data-id='<%# Eval("id") %>' data-status='<%# Eval("status") %>'
+                                                                onclick="openEditSessionModal(this.getAttribute('data-id'), this.getAttribute('data-status'))">
+                                                            <i class="fas fa-edit"></i>
+                                                        </button>
+                                                        <button type="button" class="btn btn-sm btn-outline-danger" title="Delete Session"
+                                                                data-id='<%# Eval("id") %>'
+                                                                onclick="openDeleteSessionModal(this.getAttribute('data-id'))">
+                                                            <i class="fas fa-trash"></i>
+                                                        </button>
+                                                    </div>
                                                 </td>
                                             </tr>
                                         </ItemTemplate>
@@ -665,10 +664,12 @@
                             <div class="col-md-6">
                                 <label class="form-label small fw-semibold">Date *</label>
                                 <asp:TextBox ID="txtSessDate" runat="server" CssClass="form-control" TextMode="Date" />
+                                <asp:RequiredFieldValidator ID="rfvSessDate" runat="server" ControlToValidate="txtSessDate" ErrorMessage="Session date is required." ValidationGroup="AddSession" Display="Dynamic" ForeColor="Red" Font-Size="12px" />
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label small fw-semibold">Time</label>
+                                <label class="form-label small fw-semibold">Time *</label>
                                 <asp:TextBox ID="txtSessTime" runat="server" CssClass="form-control" TextMode="Time" />
+                                <asp:RequiredFieldValidator ID="rfvSessTime" runat="server" ControlToValidate="txtSessTime" ErrorMessage="Session time is required." ValidationGroup="AddSession" Display="Dynamic" ForeColor="Red" Font-Size="12px" />
                             </div>
                         </div>
                         <div class="mb-2">
@@ -681,13 +682,14 @@
                             </asp:DropDownList>
                         </div>
                         <div class="mb-2">
-                            <label class="form-label small fw-semibold">Agenda</label>
+                            <label class="form-label small fw-semibold">Agenda *</label>
                             <asp:TextBox ID="txtSessAgenda" runat="server" CssClass="form-control" placeholder="Session agenda..." />
+                            <asp:RequiredFieldValidator ID="rfvSessAgenda" runat="server" ControlToValidate="txtSessAgenda" ErrorMessage="Agenda is required." ValidationGroup="AddSession" Display="Dynamic" ForeColor="Red" Font-Size="12px" />
                         </div>
                     </div>
                     <div class="modal-footer border-0 bg-light rounded-bottom-4">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <asp:Button ID="btnSaveSession" runat="server" CssClass="btn btn-primary" Text="Schedule" OnClick="btnSaveSession_Click" />
+                        <asp:Button ID="btnSaveSession" runat="server" CssClass="btn btn-primary" Text="Schedule" ValidationGroup="AddSession" CausesValidation="true" OnClick="btnSaveSession_Click" />
                     </div>
                 </div>
             </div>
@@ -747,7 +749,7 @@
         new bootstrap.Modal(document.getElementById('deleteSessionModal')).show();
     }
     // Sidebar Toggle
-    document.getElementById('sidebarToggle').addEventListener('click', function () {
+    document.getElementById('sidebarToggle')?.addEventListener('click', function () {
         document.getElementById('sidebar').classList.toggle('collapsed');
         document.getElementById('mainContent').classList.toggle('sidebar-collapsed');
     });

@@ -769,22 +769,13 @@
 
         <header class="topbar">
             <div class="topbar-left">
-                <button type="button" class="sidebar-toggle" id="sidebarToggle">
-                    <i class="fas fa-bars"></i>
-                </button>
-                <div class="topbar-search">
-                    <i class="fas fa-search"></i>
-                    <input type="text" placeholder="Search users..." />
-                </div>
+                
+                
             </div>
 
             <div class="topbar-right">
-                <button type="button" class="topbar-icon-btn">
-                    <i class="fas fa-bell"></i><span class="badge"></span>
-                </button>
-                <button type="button" class="topbar-icon-btn">
-                    <i class="fas fa-user-circle"></i>
-                </button>
+                
+                <a href="<%= ResolveUrl("~/Admin/Profile.aspx") %>" class="topbar-icon-btn" title="My Profile"><i class="fas fa-user-circle"></i></a>
             </div>
         </header>
 
@@ -805,10 +796,6 @@
                             <i class="fas fa-list"></i>Table
                         </button>
                     </div>
-
-                    <a href="<%= ResolveUrl("~/Admin/AddUsers.aspx") %>" class="btn btn-primary">
-                        <i class="fas fa-user-plus"></i>Add User
-                    </a>
                 </div>
             </div>
 
