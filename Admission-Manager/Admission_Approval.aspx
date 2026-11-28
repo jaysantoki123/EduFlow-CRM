@@ -1,4 +1,4 @@
-<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Admission_Approval.aspx.cs" Inherits="EduFlow.Admission_Manager.Admission_Approval" %>
+        <%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Admission_Approval.aspx.cs" Inherits="EduFlow.Admission_Manager.Admission_Approval" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="TitleContent" runat="server">
     Admission Approval | EduFlow CRM
@@ -9,7 +9,7 @@
         /* Approval Header */
         .approval-header {
             border-radius: var(--radius-xl);
-            overflow: hidden;
+            overflow: hidden;   
             margin-bottom: var(--spacing-lg);
         }
 
@@ -752,44 +752,43 @@
          </header>
 
          <div class="content-area">
-             <div class="mb-3"><a href="<%= ResolveUrl("~/Admission-Manager/Application-Details.aspx") %>" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left"></i>Back to Application</a></div>
+             <div class="mb-3"><asp:HyperLink ID="lnkBackToApp" runat="server" CssClass="btn btn-secondary btn-sm"><i class="fas fa-arrow-left"></i> Back to Application</asp:HyperLink></div>
 
              <!-- Header -->
              <div class="approval-header">
                  <div class="approval-header-gradient">
                      <div class="approval-header-top">
                          <div class="header-badges">
-                             <span class="header-badge"><i class="fas fa-hashtag"></i>APP-2024-0090</span>
-                             <span class="header-badge warning"><i class="fas fa-hourglass-half"></i>Pending Approval</span>
+                             <span class="header-badge"><i class="fas fa-hashtag"></i><asp:Literal ID="litAppNo" runat="server" Text="APP-2026-001" /></span>
+                             <span class="header-badge warning"><i class="fas fa-hourglass-half"></i><asp:Literal ID="litAppStatus" runat="server" Text="Pending Approval" /></span>
                          </div>
                          <div class="header-actions">
-                             <a class="header-btn" href="<%= ResolveUrl("~/Admission-Manager/Application-Details.aspx") %>"><i class="fas fa-eye"></i>View Details</a>
-
+                             <asp:HyperLink ID="lnkViewDetailsTop" runat="server" CssClass="header-btn"><i class="fas fa-eye"></i> View Details</asp:HyperLink>
                          </div>
                      </div>
                      <div class="header-body">
                          <div>
                              <div class="header-section-label">Student</div>
                              <div class="header-person">
-                                 <div class="header-avatar">PS</div>
+                                 <div class="header-avatar"><asp:Literal ID="litAvatar" runat="server" Text="ST" /></div>
                                  <div>
-                                     <p class="header-person-name">Priya Sharma</p>
-                                     <p class="header-person-sub">priya.sharma@email.com</p>
-                                     <p class="header-person-sub">+91 98765 43211</p>
+                                     <p class="header-person-name"><asp:Literal ID="litStudentName" runat="server" Text="Student Name" /></p>
+                                     <p class="header-person-sub"><asp:Literal ID="litStudentEmail" runat="server" Text="email@educrm.com" /></p>
+                                     <p class="header-person-sub"><asp:Literal ID="litStudentPhone" runat="server" Text="+91 98765 00000" /></p>
                                  </div>
                              </div>
                          </div>
                          <div>
                              <div class="header-section-label">Course</div>
-                             <p class="header-value">MBA Finance</p>
-                             <p class="header-sub">Session: 2024-2025</p>
-                             <p class="header-sub">Full-Time 2 Years</p>
+                             <p class="header-value"><asp:Literal ID="litCourseName" runat="server" Text="Course Name" /></p>
+                             <p class="header-sub">Code: <asp:Literal ID="litCourseCode" runat="server" Text="CRM" /></p>
+                             <p class="header-sub"><asp:Literal ID="litCourseDuration" runat="server" Text="Full-Time Program" /></p>
                          </div>
                          <div>
-                             <div class="header-section-label">Academic Score</div>
-                             <p class="header-value">82% (B.Com)</p>
-                             <p class="header-sub">CAT: 92 Percentile</p>
-                             <p class="header-sub">Work Exp: 2 Years</p>
+                             <div class="header-section-label">Academic &amp; Counselor</div>
+                             <p class="header-value"><asp:Literal ID="litAcademicScore" runat="server" Text="Record" /></p>
+                             <p class="header-sub">Counselor: <asp:Literal ID="litCounselorHeader" runat="server" Text="Assigned Counselor" /></p>
+                             <p class="header-sub">Applied: <asp:Literal ID="litAppliedDateHeader" runat="server" Text="Today" /></p>
                          </div>
                      </div>
                  </div>
@@ -801,35 +800,28 @@
                              <div class="readiness-icon pass"><i class="fas fa-check"></i></div>
                              <div>
                                  <p class="readiness-text">Application</p>
-                                 <p class="readiness-sub">Complete</p>
+                                 <p class="readiness-sub">Submitted</p>
                              </div>
                          </div>
                          <div class="readiness-item">
-                             <div class="readiness-icon pass"><i class="fas fa-check"></i></div>
+                             <div class='readiness-icon <%= DocsAllVerified ? "pass" : "pending" %>'><i class='fas <%= DocsAllVerified ? "fa-check" : "fa-clock" %>'></i></div>
                              <div>
                                  <p class="readiness-text">Documents</p>
-                                 <p class="readiness-sub">5/8 Verified</p>
+                                 <p class="readiness-sub"><asp:Literal ID="litReadinessDocs" runat="server" Text="0/0 Verified" /></p>
                              </div>
                          </div>
                          <div class="readiness-item">
                              <div class="readiness-icon pass"><i class="fas fa-check"></i></div>
                              <div>
-                                 <p class="readiness-text">Eligibility</p>
-                                 <p class="readiness-sub">Meets criteria</p>
+                                 <p class="readiness-text">Counseling</p>
+                                 <p class="readiness-sub"><asp:Literal ID="litReadinessCounseling" runat="server" Text="Recorded" /></p>
                              </div>
                          </div>
                          <div class="readiness-item">
-                             <div class="readiness-icon pass"><i class="fas fa-check"></i></div>
+                             <div class='readiness-icon <%= IsApprovedOrEnrolled ? "pass" : "pending" %>'><i class='fas <%= IsApprovedOrEnrolled ? "fa-check" : "fa-clock" %>'></i></div>
                              <div>
-                                 <p class="readiness-text">Fee Payment</p>
-                                 <p class="readiness-sub">External / NA</p>
-                             </div>
-                         </div>
-                         <div class="readiness-item">
-                             <div class="readiness-icon pending"><i class="fas fa-clock"></i></div>
-                             <div>
-                                 <p class="readiness-text">Approval</p>
-                                 <p class="readiness-sub">Awaiting</p>
+                                 <p class="readiness-text">Decision</p>
+                                 <p class="readiness-sub"><asp:Literal ID="litReadinessDecision" runat="server" Text="Awaiting" /></p>
                              </div>
                          </div>
                      </div>
@@ -845,7 +837,7 @@
                                  <div class="section-icon-circle"><i class="fas fa-tasks"></i></div>
                                  <div class="section-title-text">
                                      <h3>Admission Checklist</h3>
-                                     <p>All requirements for approval</p>
+                                     <p>Live readiness verification from CRM records</p>
                                  </div>
                              </div>
                          </div>
@@ -855,43 +847,29 @@
                                  <div class="checklist-checkbox"><i class="fas fa-check"></i></div>
                                  <div class="checklist-content">
                                      <p class="checklist-title">Application Form Submitted</p>
-                                     <p class="checklist-desc">All required fields completed  Dec 14, 2024</p>
+                                     <p class="checklist-desc"><asp:Literal ID="litChecklistAppDesc" runat="server" Text="Submitted via EduCRM" /></p>
                                  </div>
                              </div>
                              <div class="checklist-item checked">
                                  <div class="checklist-checkbox"><i class="fas fa-check"></i></div>
                                  <div class="checklist-content">
-                                     <p class="checklist-title">Academic Eligibility Met</p>
-                                     <p class="checklist-desc">B.Com 82% Meets minimum 60% requirement</p>
+                                     <p class="checklist-title">Academic Background</p>
+                                     <p class="checklist-desc"><asp:Literal ID="litChecklistEligibility" runat="server" Text="On File" /></p>
                                  </div>
                              </div>
-                             <div class="checklist-item checked">
-                                 <div class="checklist-checkbox"><i class="fas fa-check"></i></div>
-                                 <div class="checklist-content">
-                                     <p class="checklist-title">Entrance Exam Qualified</p>
-                                     <p class="checklist-desc">CAT 2024 92 Percentile (Min: 70 Percentile)</p>
-                                 </div>
-                             </div>
-                             <div class="checklist-item warning">
-                                 <div class="checklist-checkbox"><i class="fas fa-clock"></i></div>
+                             <div class='checklist-item <%= DocsAllVerified ? "checked" : "warning" %>'>
+                                 <div class="checklist-checkbox"><i class='fas <%= DocsAllVerified ? "fa-check" : "fa-clock" %>'></i></div>
                                  <div class="checklist-content">
                                      <p class="checklist-title">Document Verification</p>
-                                     <p class="checklist-desc">5 of 8 documents verified  3 pending review</p>
+                                     <p class="checklist-desc"><asp:Literal ID="litChecklistDocs" runat="server" Text="0 of 0 documents verified" /></p>
                                  </div>
-                                 <div class="checklist-action"><a href="<%= ResolveUrl("~/Admission-Manager/Document_Verification.aspx") %>" class="btn btn-sm btn-primary"><i class="fas fa-check-double"></i>Verify</a></div>
+                                 <div class="checklist-action"><asp:HyperLink ID="lnkVerifyDocsChecklist" runat="server" CssClass="btn btn-sm btn-primary"><i class="fas fa-check-double"></i> Verify</asp:HyperLink></div>
                              </div>
                              <div class="checklist-item checked">
                                  <div class="checklist-checkbox"><i class="fas fa-check"></i></div>
                                  <div class="checklist-content">
-                                     <p class="checklist-title">Counseling Completed</p>
-                                     <p class="checklist-desc">2 sessions with Rahul Gupta Positive outcome</p>
-                                 </div>
-                             </div>
-                             <div class="checklist-item checked">
-                                 <div class="checklist-checkbox"><i class="fas fa-check"></i></div>
-                                 <div class="checklist-content">
-                                     <p class="checklist-title">Work Experience Verified</p>
-                                     <p class="checklist-desc">2 years at ABC Corp  Finance Analyst</p>
+                                     <p class="checklist-title">Counseling &amp; Follow-ups</p>
+                                     <p class="checklist-desc"><asp:Literal ID="litChecklistCounseling" runat="server" Text="Counseling recorded" /></p>
                                  </div>
                              </div>
                          </div>
@@ -901,11 +879,11 @@
                      <div class="decision-panel">
                          <h2 class="decision-title"><i class="fas fa-gavel"></i>Admission Decision</h2>
 
-                         <asp:RadioButtonList ID="decisionChoice" runat="server"
+                         <asp:RadioButtonList ID="decisionChoice" runat="server" ClientIDMode="Static"
                                 CssClass="decision-options" RepeatLayout="Flow"
                                 RepeatDirection="Vertical">
-                                <asp:ListItem Value="approve">Approve Admission - Grant full admission to the program</asp:ListItem>
-                                <asp:ListItem Value="conditional">Conditional Approval - Approve with specific conditions</asp:ListItem>
+                                <asp:ListItem Value="approve">Approve Admission - Grant admission &amp; generate offer letter</asp:ListItem>
+                                <asp:ListItem Value="conditional">Conditional Approval - Hold under review with specific conditions</asp:ListItem>
                                 <asp:ListItem Value="reject">Reject Application - Deny admission to the program</asp:ListItem>
                             </asp:RadioButtonList>
                             <asp:CustomValidator ID="cvDecisionChoice" runat="server"
@@ -919,23 +897,15 @@
                              <div class="form-group">
                                  <label class="form-label">Conditions (if conditional approval)</label>
                                  <div class="tag-input-area" id="conditionTags">
-                                     <div class="condition-tag">
-                                         Submit remaining documents
-                                     <button type="button" disabled="disabled" title="Remove condition in the condition editor">&times;</button>
-                                     </div>
                                      <asp:TextBox ID="conditionInput" runat="server" ClientIDMode="Static"
                                           CssClass="tag-input" Text="" MaxLength="500"
-                                          placeholder="Enter admission condition..." />
-                                      <asp:RequiredFieldValidator ID="rfvConditionInput" runat="server"
-                                          ControlToValidate="conditionInput" ValidationGroup="AdmissionDecision"
-                                          ErrorMessage="Enter the condition for conditional approval."
-                                          CssClass="text-danger d-block" Display="Dynamic" />
-                                      <asp:RegularExpressionValidator ID="revConditionInput" runat="server"
-                                          ControlToValidate="conditionInput" ValidationGroup="AdmissionDecision"
-                                          ValidationExpression="^[\s\S]{1,500}$"
-                                          ErrorMessage="Condition must not exceed 500 characters."
-                                          CssClass="text-danger d-block" Display="Dynamic" />
+                                          placeholder="Enter admission condition (e.g., Submit migration certificate)..." />
                                  </div>
+                                 <asp:CustomValidator ID="cvConditionInput" runat="server"
+                                      ValidationGroup="AdmissionDecision"
+                                      OnServerValidate="cvConditionInput_ServerValidate"
+                                      ErrorMessage="Enter the condition for conditional approval."
+                                      CssClass="text-danger d-block" Display="Dynamic" />
                              </div>
 
                              <div class="form-group">
@@ -963,6 +933,11 @@
                                      <asp:ListItem Value="Seats full">Seats full</asp:ListItem>
                                      <asp:ListItem Value="Other">Other</asp:ListItem>
                                  </asp:DropDownList>
+                                 <asp:CustomValidator ID="cvAdmissionRejectionReason" runat="server"
+                                      ValidationGroup="AdmissionDecision"
+                                      OnServerValidate="cvAdmissionRejectionReason_ServerValidate"
+                                      ErrorMessage="Select a rejection reason."
+                                      CssClass="text-danger d-block" Display="Dynamic" />
                              </div>
                          </div>
 
@@ -1017,7 +992,7 @@
                          </div>
 
                          <div class="final-actions">
-                             <a href="<%= ResolveUrl("~/Admission-Manager/Application-Details.aspx") %>" class="btn btn-secondary btn-lg"><i class="fas fa-times"></i>Cancel</a>
+                             <asp:HyperLink ID="lnkCancelApp" runat="server" CssClass="btn btn-secondary btn-lg"><i class="fas fa-times"></i> Cancel</asp:HyperLink>
                              <asp:Button ID="submitDecision" runat="server"
                                   Text="Submit Decision" CssClass="btn btn-primary btn-lg"
                                   ValidationGroup="AdmissionDecision" CausesValidation="true"
@@ -1040,23 +1015,15 @@
                          <table class="summary-table">
                              <tr>
                                  <td>Tuition Fee</td>
-                                 <td style="text-align: right">4,50,000</td>
+                                 <td style="text-align: right"><asp:Literal ID="litTuitionFee" runat="server" Text="₹0" /></td>
                              </tr>
                              <tr>
-                                 <td>Registration</td>
-                                 <td style="text-align: right">10,000</td>
+                                 <td>Registration &amp; Lab</td>
+                                 <td style="text-align: right">₹50,000</td>
                              </tr>
                              <tr>
-                                 <td>Other Charges</td>
-                                 <td style="text-align: right">40,000</td>
-                             </tr>
-                             <tr>
-                                 <td style="color: var(--success)">Scholarship (-20%)</td>
-                                 <td style="text-align: right; color: var(--success)">90,000</td>
-                             </tr>
-                             <tr>
-                                 <td style="color: var(--primary)">Net Payable</td>
-                                 <td style="text-align: right; color: var(--primary)">4,10,000</td>
+                                 <td style="color: var(--primary)">Total Program Fee</td>
+                                 <td style="text-align: right; color: var(--primary)"><asp:Literal ID="litTotalFee" runat="server" Text="₹0" /></td>
                              </tr>
                          </table>
                      </div>
@@ -1072,34 +1039,17 @@
                              </div>
                          </div>
 
-                         <div class="approval-log-item">
-                             <div class="log-icon warning"><i class="fas fa-search"></i></div>
-                             <div class="log-content">
-                                 <p class="log-title">Moved to Under Review</p>
-                                 <p class="log-meta">Dec 15 at 2:30 PM  Admin</p>
-                             </div>
-                         </div>
-                         <div class="approval-log-item">
-                             <div class="log-icon success"><i class="fas fa-check"></i></div>
-                             <div class="log-content">
-                                 <p class="log-title">5 documents verified</p>
-                                 <p class="log-meta">Dec 15 at 11:00 AM  Admin</p>
-                             </div>
-                         </div>
-                         <div class="approval-log-item">
-                             <div class="log-icon info"><i class="fas fa-upload"></i></div>
-                             <div class="log-content">
-                                 <p class="log-title">All documents uploaded</p>
-                                 <p class="log-meta">Dec 14 at 4:00 PM Student</p>
-                             </div>
-                         </div>
-                         <div class="approval-log-item">
-                             <div class="log-icon info"><i class="fas fa-file-import"></i></div>
-                             <div class="log-content">
-                                 <p class="log-title">Application submitted</p>
-                                 <p class="log-meta">Dec 14 at 2:30 PM Student</p>
-                             </div>
-                         </div>
+                         <asp:Repeater ID="rptApprovalTimeline" runat="server">
+                             <ItemTemplate>
+                                 <div class="approval-log-item">
+                                     <div class='log-icon info'><i class='<%# Eval("IconClass") %>'></i></div>
+                                     <div class="log-content">
+                                         <p class="log-title"><%# Server.HtmlEncode(Convert.ToString(Eval("Title"))) %></p>
+                                         <p class="log-meta"><%# Eval("DateLabel") %> • <%# Server.HtmlEncode(Convert.ToString(Eval("Description"))) %></p>
+                                     </div>
+                                 </div>
+                             </ItemTemplate>
+                         </asp:Repeater>
                      </div>
                  </div>
              </div>
@@ -1108,31 +1058,20 @@
  </form>
 
     <script>
-
-        // Decision Selection
-        document.querySelectorAll('.decision-option').forEach(opt => {
-            opt.addEventListener('click', function() {
-                document.querySelectorAll('.decision-option').forEach(o => o.classList.remove('selected'));
-                this.classList.add('selected');
-                
-                const decision = this.dataset.decision;
-                document.getElementById('conditionalFields').classList.toggle('show', decision === 'conditional');
-                document.getElementById('rejectFields').classList.toggle('show', decision === 'reject');
-            });
-        });
-
-        // Condition Tags
-        document.getElementById('conditionInput').addEventListener('keydown', function(e) {
-            if (e.key === 'Enter' && this.value.trim()) {
-                e.preventDefault();
-                const tag = document.createElement('div');
-                tag.className = 'condition-tag';
-                tag.innerHTML = `${this.value.trim()} <button onclick="this.parentElement.remove()">&times;</button>`;
-                this.parentElement.insertBefore(tag, this);
-                this.value = '';
+        (function () {
+            function syncDecisionFields() {
+                var selected = document.querySelector('#decisionChoice input[type="radio"]:checked');
+                var val = selected ? selected.value : '';
+                var cond = document.getElementById('conditionalFields');
+                var rej = document.getElementById('rejectFields');
+                if (cond) cond.classList.toggle('show', val === 'conditional');
+                if (rej) rej.classList.toggle('show', val === 'reject');
             }
-        });
 
-       
+            document.querySelectorAll('#decisionChoice input[type="radio"]').forEach(function (radio) {
+                radio.addEventListener('change', syncDecisionFields);
+            });
+            syncDecisionFields();
+        })();
     </script>
 </asp:Content>

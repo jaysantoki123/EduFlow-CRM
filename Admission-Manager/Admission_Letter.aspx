@@ -343,6 +343,7 @@
 </asp:Content>
 
 <asp:Content ID="Content3" ContentPlaceHolderID="MainContent" runat="server">
+<form id="form1" runat="server">
 <main class="main-content" id="mainContent">
             <header class="topbar">
                  <div class="topbar-search">
@@ -356,20 +357,20 @@
                     <!-- Action Bar -->
                     <div class="action-bar">
                         <div class="action-bar-left">
-                            <a href="<%= ResolveUrl("~/Admission-Manager/Application-Details.aspx") %>" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left"></i> Back</a>
-                            <span style="font-size:14px;font-weight:600;color:var(--on-surface)">Admission Letter — #APP-2024-0090</span>
+                            <asp:HyperLink ID="lnkBackToApp" runat="server" CssClass="btn btn-secondary btn-sm"><i class="fas fa-arrow-left"></i> Back</asp:HyperLink>
+                            <span style="font-size:14px;font-weight:600;color:var(--on-surface)">Admission Letter — #<asp:Literal ID="litAppNoHeader" runat="server" Text="APP-2026-001" /></span>
                         </div>
                         <div class="action-bar-right">
-                            <button class="btn btn-secondary" onclick="window.print()"><i class="fas fa-print"></i> Print</button>
-                            <button class="btn btn-secondary"><i class="fas fa-download"></i> PDF</button>
-                            <button class="btn btn-secondary"><i class="fas fa-envelope"></i> Email</button>
-                            <button class="btn btn-primary"><i class="fab fa-whatsapp"></i> WhatsApp</button>
+                            <asp:Button ID="btnConfirmAdmissionLetter" runat="server" Text="Confirm Admission &amp; Enroll Student" Visible="false"
+                                CssClass="btn btn-success btn-sm fw-semibold" OnClick="btnConfirmAdmissionLetter_Click" CausesValidation="false"
+                                OnClientClick="return confirm('Confirm final admission and create active Student enrollment?');" />
+                            <button type="button" class="btn btn-secondary" onclick="window.print()"><i class="fas fa-print"></i> Print / Save PDF</button>
                         </div>
                     </div>
 
                     <!-- Letter -->
                     <div class="letter-container">
-                        <div class="watermark">APPROVED</div>
+                        <div class="watermark"><asp:Literal ID="litWatermark" runat="server" Text="APPROVED" /></div>
 
                         <!-- Letter Header -->
                         <div class="letter-header">
@@ -383,12 +384,12 @@
                         <div class="letter-body">
                             <div class="letter-ref">
                                 <div>
-                                    <strong>Ref:</strong> NITM/ADM/2024-25/0090<br>
-                                    <strong>Date:</strong> December 16, 2024
+                                    <strong>Ref:</strong> <asp:Literal ID="litRefNo" runat="server" Text="NITM/ADM/2026/001" /><br>
+                                    <strong>Date:</strong> <asp:Literal ID="litLetterDate" runat="server" Text="Today" />
                                 </div>
                                 <div style="text-align:right">
-                                    <strong>Academic Year:</strong> 2024-2025<br>
-                                    <strong>Application ID:</strong> APP-2024-0090
+                                    <strong>Academic Year:</strong> <asp:Literal ID="litAcademicYear" runat="server" Text="2026-2027" /><br>
+                                    <strong>Application ID:</strong> <asp:Literal ID="litAppId" runat="server" Text="APP-2026-001" />
                                 </div>
                             </div>
 
@@ -398,11 +399,11 @@
                             </div>
 
                             <p class="letter-greeting">
-                                <strong>Dear Ms. Priya Sharma,</strong>
+                                <strong>Dear <asp:Literal ID="litGreetingName" runat="server" Text="Applicant" />,</strong>
                             </p>
 
                             <p class="letter-text">
-                                We are pleased to inform you that your application for admission to the <strong>Master of Business Administration (MBA) — Finance Specialization</strong> program at the National Institute of Technology & Management has been <strong style="color:var(--success)">APPROVED</strong>.
+                                We are pleased to inform you that your application for admission to the <strong><asp:Literal ID="litProgramText" runat="server" Text="Applied Program" /></strong> program at the National Institute of Technology & Management has been <strong style="color:var(--success)">APPROVED</strong>.
                             </p>
 
                             <p class="letter-text">
@@ -410,37 +411,35 @@
                             </p>
 
                             <table class="admission-details-table">
-                                <tr><td>Student Name</td><td>Ms. Priya Sharma</td></tr>
-                                <tr><td>Program</td><td>Master of Business Administration (MBA)</td></tr>
-                                <tr><td>Specialization</td><td>Finance</td></tr>
-                                <tr><td>Duration</td><td>2 Years (Full-Time)</td></tr>
-                                <tr><td>Academic Session</td><td>2024-2025</td></tr>
+                                <tr><td>Student Name</td><td><asp:Literal ID="litStudentName" runat="server" Text="Student Name" /></td></tr>
+                                <tr><td>Program</td><td><asp:Literal ID="litProgram" runat="server" Text="Program" /></td></tr>
+                                <tr><td>Course Code</td><td><asp:Literal ID="litCourseCode" runat="server" Text="Code" /></td></tr>
+                                <tr><td>Duration</td><td><asp:Literal ID="litDuration" runat="server" Text="3 Years" /></td></tr>
+                                <tr><td>Academic Session</td><td><asp:Literal ID="litSession" runat="server" Text="2026-2027" /></td></tr>
                                 <tr><td>Admission Category</td><td>General Merit</td></tr>
-                                <tr><td>Scholarship Awarded</td><td>Merit Scholarship — 20% Tuition Waiver</td></tr>
-                                <tr><td>Enrollment Number</td><td>NITM/MBA/2024/0347</td></tr>
-                                <tr><td>Total Fee (After Scholarship)</td><td><strong>₹4,10,000</strong></td></tr>
-                                <tr><td>Fee Payment Deadline</td><td><strong style="color:var(--danger)">January 15, 2025</strong></td></tr>
-                                <tr><td>Program Start Date</td><td><strong>February 1, 2025</strong></td></tr>
+                                <tr><td>Scholarship Awarded</td><td>Merit Scholarship Considered</td></tr>
+                                <tr><td>Enrollment / Student No</td><td><asp:Literal ID="litEnrollmentNo" runat="server" Text="STU-2026-001" /></td></tr>
+                                <tr><td>Total Tuition Fee</td><td><strong><asp:Literal ID="litTotalFee" runat="server" Text="₹0.00" /></strong></td></tr>
+                                <tr><td>Fee Payment Deadline</td><td><strong style="color:var(--danger)"><asp:Literal ID="litFeeDeadline" runat="server" Text="Within 15 Days" /></strong></td></tr>
+                                <tr><td>Program Start Date</td><td><strong>July 15, 2026</strong></td></tr>
                             </table>
 
                             <div class="letter-instructions">
                                 <h4><i class="fas fa-info-circle"></i> Important Instructions</h4>
                                 <ol>
-                                    <li>Please complete the fee payment before <strong>January 15, 2025</strong> to confirm your admission. Failure to do so may result in cancellation of the offer.</li>
+                                    <li>Please complete the fee payment before <strong><asp:Literal ID="litInstrFeeDeadline" runat="server" Text="15 days from offer" /></strong> to confirm your admission.</li>
                                     <li>Submit all original documents for physical verification at the Admissions Office within <strong>7 days</strong> of the program start date.</li>
-                                    <li>Report to the campus on <strong>January 28, 2025</strong> for the Orientation Program.</li>
-                                    <li>The academic session begins on <strong>February 1, 2025</strong>. Attendance from Day 1 is mandatory.</li>
+                                    <li>Report to the campus on <strong><asp:Literal ID="litOrientationDate" runat="server" Text="July 10, 2026" /></strong> for the Orientation Program.</li>
+                                    <li>The academic session begins on <strong><asp:Literal ID="litProgramStartDate" runat="server" Text="July 15, 2026" /></strong>. Attendance from Day 1 is mandatory.</li>
                                     <li>Bring the following original documents during reporting:
                                         <ul style="margin-top:6px">
                                             <li>This Admission Letter (printed)</li>
                                             <li>All academic marksheets and certificates</li>
-                                            <li>Photo ID proof (Aadhar / Passport)</li>
-                                            <li>CAT Scorecard</li>
+                                            <li>Photo ID proof (Aadhaar / Passport)</li>
                                             <li>6 passport-size photographs</li>
                                             <li>Fee payment receipt</li>
                                         </ul>
                                     </li>
-                                    <li>For hostel accommodation, apply separately at the <a href="#" style="color:var(--primary)">Student Portal</a> by January 20, 2025.</li>
                                 </ol>
                             </div>
 
@@ -473,7 +472,7 @@
                         <div class="letter-footer">
                             <div>
                                 <p class="letter-footer-text">This is a computer-generated document and does not require a physical signature.</p>
-                                <p class="letter-footer-text">Verification: Visit nitm.edu.in/verify with code <strong>NITM-ADM-2024-0090-VRF</strong></p>
+                                <p class="letter-footer-text">Verification: Visit nitm.edu.in/verify with code <strong><asp:Literal ID="litVerifyCode" runat="server" Text="EDU-ADM-2026-VRF" /></strong></p>
                                 <p class="letter-footer-text">Generated on December 16, 2024 at 4:30 PM IST</p>
                             </div>
                             <div class="letter-qr">
@@ -487,4 +486,5 @@
                 </div>
             </div>
         </main>
+</form>
 </asp:Content>

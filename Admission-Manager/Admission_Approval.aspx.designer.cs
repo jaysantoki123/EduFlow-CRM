@@ -15,6 +15,78 @@ namespace EduFlow.Admission_Manager
     {
 
         /// <summary>
+        /// litAppNo control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litAppNo;
+
+        /// <summary>
+        /// litAppStatus control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litAppStatus;
+
+        /// <summary>
+        /// litAvatar control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litAvatar;
+
+        /// <summary>
+        /// litStudentName control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litStudentName;
+
+        /// <summary>
+        /// litStudentEmail control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litStudentEmail;
+
+        /// <summary>
+        /// litStudentPhone control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litStudentPhone;
+
+        /// <summary>
+        /// litCourseName control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litCourseName;
+
+        /// <summary>
+        /// litAcademicScore control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litAcademicScore;
+
+        /// <summary>
         /// decisionChoice control.
         /// </summary>
         /// <remarks>
@@ -120,6 +192,26 @@ namespace EduFlow.Admission_Manager
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
+        protected global::System.Web.UI.WebControls.HyperLink lnkBackToApp;
+        protected global::System.Web.UI.WebControls.HyperLink lnkViewDetailsTop;
+        protected global::System.Web.UI.WebControls.HyperLink lnkVerifyDocsChecklist;
+        protected global::System.Web.UI.WebControls.HyperLink lnkCancelApp;
+        protected global::System.Web.UI.WebControls.Literal litCourseCode;
+        protected global::System.Web.UI.WebControls.Literal litCourseDuration;
+        protected global::System.Web.UI.WebControls.Literal litCounselorHeader;
+        protected global::System.Web.UI.WebControls.Literal litAppliedDateHeader;
+        protected global::System.Web.UI.WebControls.Literal litReadinessDocs;
+        protected global::System.Web.UI.WebControls.Literal litReadinessCounseling;
+        protected global::System.Web.UI.WebControls.Literal litReadinessDecision;
+        protected global::System.Web.UI.WebControls.Literal litChecklistAppDesc;
+        protected global::System.Web.UI.WebControls.Literal litChecklistEligibility;
+        protected global::System.Web.UI.WebControls.Literal litChecklistDocs;
+        protected global::System.Web.UI.WebControls.Literal litChecklistCounseling;
+        protected global::System.Web.UI.WebControls.CustomValidator cvConditionInput;
+        protected global::System.Web.UI.WebControls.CustomValidator cvAdmissionRejectionReason;
+        protected global::System.Web.UI.WebControls.Literal litTuitionFee;
+        protected global::System.Web.UI.WebControls.Literal litTotalFee;
+        protected global::System.Web.UI.WebControls.Repeater rptApprovalTimeline;
         protected global::System.Web.UI.WebControls.Button submitDecision;
     }
 }

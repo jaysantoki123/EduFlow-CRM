@@ -520,9 +520,12 @@
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <div>
                         <h1 class="headline-lg mb-1">Document Verification</h1>
-                        <p class="text-muted">Priya Sharma - #APP-2024-0090 - MBA Finance</p>
+                        <p class="text-muted"><asp:Literal ID="litApplicantSummary" runat="server" Text="Application Document Verification" /></p>
                     </div>
-                    <a href="<%= ResolveUrl("~/Admission-Manager/Application-Details.aspx") %>" class="btn btn-secondary"><i class="fas fa-arrow-left"></i>Back to Application</a>
+                    <div class="d-flex gap-2">
+                        <asp:HyperLink ID="lnkBackToApp" runat="server" CssClass="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back to Application</asp:HyperLink>
+                        <asp:HyperLink ID="lnkGoToDecision" runat="server" CssClass="btn btn-success"><i class="fas fa-gavel"></i> Admission Decision</asp:HyperLink>
+                    </div>
                 </div>
                 <div class="info-alert"><i class="fas fa-info-circle"></i>
                     <div>
@@ -533,131 +536,48 @@
                 <div class="verification-layout">
                     <div class="doc-list-panel">
                         <div class="doc-list-header">
-                            <h3 class="doc-list-title">Documents (8)</h3>
-                            <p class="doc-list-sub">5 verified - 3 pending</p>
+                            <h3 class="doc-list-title">Documents (<asp:Literal ID="litDocCount" runat="server" Text="0" />)</h3>
+                            <p class="doc-list-sub"><asp:Literal ID="litDocVerifiedSub" runat="server" Text="0 verified" /></p>
                             <div class="doc-progress-bar">
-                                <div class="doc-progress-text"><span>Verification Progress</span><span>62%</span></div>
+                                <div class="doc-progress-text"><span>Verification Progress</span><span><asp:Literal ID="litDocProgress" runat="server" Text="0%" /></span></div>
                                 <div class="doc-progress-track">
-                                    <div class="doc-progress-fill" style="width: 62%"></div>
+                                    <div class="doc-progress-fill" style='width: <%= DocProgressPercent %>%'></div>
                                 </div>
                             </div>
                         </div>
                         <div class="doc-list-body" id="docList">
-                            <div class="doc-list-item active" data-doc="1">
-                                <div class="doc-list-icon pdf"><i class="fas fa-file-pdf"></i></div>
-                                <div class="doc-list-info">
-                                    <p class="doc-list-name">10th Marksheet</p>
-                                    <p class="doc-list-meta">PDF - 2.4 MB</p>
-                                </div>
-                                <div class="doc-list-status">
-                                    <div class="doc-status-icon verified"><i class="fas fa-check"></i></div>
-                                </div>
-                            </div>
-                            <div class="doc-list-item" data-doc="2">
-                                <div class="doc-list-icon pdf"><i class="fas fa-file-pdf"></i></div>
-                                <div class="doc-list-info">
-                                    <p class="doc-list-name">12th Marksheet</p>
-                                    <p class="doc-list-meta">PDF - 2.1 MB</p>
-                                </div>
-                                <div class="doc-list-status">
-                                    <div class="doc-status-icon verified"><i class="fas fa-check"></i></div>
-                                </div>
-                            </div>
-                            <div class="doc-list-item" data-doc="3">
-                                <div class="doc-list-icon pdf"><i class="fas fa-file-pdf"></i></div>
-                                <div class="doc-list-info">
-                                    <p class="doc-list-name">Graduation Certificate</p>
-                                    <p class="doc-list-meta">PDF - 3.2 MB</p>
-                                </div>
-                                <div class="doc-list-status">
-                                    <div class="doc-status-icon verified"><i class="fas fa-check"></i></div>
-                                </div>
-                            </div>
-                            <div class="doc-list-item" data-doc="4">
-                                <div class="doc-list-icon pdf"><i class="fas fa-file-pdf"></i></div>
-                                <div class="doc-list-info">
-                                    <p class="doc-list-name">CAT Scorecard</p>
-                                    <p class="doc-list-meta">PDF - 1.5 MB</p>
-                                </div>
-                                <div class="doc-list-status">
-                                    <div class="doc-status-icon pending"><i class="fas fa-clock"></i></div>
-                                </div>
-                            </div>
-                            <div class="doc-list-item" data-doc="5">
-                                <div class="doc-list-icon image"><i class="fas fa-file-image"></i></div>
-                                <div class="doc-list-info">
-                                    <p class="doc-list-name">Passport Photo</p>
-                                    <p class="doc-list-meta">JPG - 800 KB</p>
-                                </div>
-                                <div class="doc-list-status">
-                                    <div class="doc-status-icon pending"><i class="fas fa-clock"></i></div>
-                                </div>
-                            </div>
-                            <div class="doc-list-item" data-doc="6">
-                                <div class="doc-list-icon pdf"><i class="fas fa-file-pdf"></i></div>
-                                <div class="doc-list-info">
-                                    <p class="doc-list-name">Aadhar Card</p>
-                                    <p class="doc-list-meta">PDF - 1.2 MB</p>
-                                </div>
-                                <div class="doc-list-status">
-                                    <div class="doc-status-icon verified"><i class="fas fa-check"></i></div>
-                                </div>
-                            </div>
-                            <div class="doc-list-item" data-doc="7">
-                                <div class="doc-list-icon pdf"><i class="fas fa-file-pdf"></i></div>
-                                <div class="doc-list-info">
-                                    <p class="doc-list-name">Experience Letter</p>
-                                    <p class="doc-list-meta">PDF - 1.8 MB</p>
-                                </div>
-                                <div class="doc-list-status">
-                                    <div class="doc-status-icon pending"><i class="fas fa-clock"></i></div>
-                                </div>
-                            </div>
-                            <div class="doc-list-item" data-doc="8">
-                                <div class="doc-list-icon pdf"><i class="fas fa-file-pdf"></i></div>
-                                <div class="doc-list-info">
-                                    <p class="doc-list-name">Transfer Certificate</p>
-                                    <p class="doc-list-meta">PDF - 1.6 MB</p>
-                                </div>
-                                <div class="doc-list-status">
-                                    <div class="doc-status-icon verified"><i class="fas fa-check"></i></div>
-                                </div>
-                            </div>
+                            <asp:Repeater ID="rptDocList" runat="server" OnItemCommand="rptDocList_ItemCommand">
+                                <ItemTemplate>
+                                    <asp:LinkButton ID="lnkSelectDoc" runat="server" CommandName="SelectDoc" CommandArgument='<%# Eval("id") %>' CausesValidation="false"
+                                        CssClass='<%# "doc-list-item text-decoration-none " + (IsSelectedDocument(Eval("id")) ? "active" : "") %>' Style="display:flex; width:100%; text-align:left;">
+                                        <div class="doc-list-icon pdf"><i class="fas fa-file-alt"></i></div>
+                                        <div class="doc-list-info">
+                                            <p class="doc-list-name"><%# Server.HtmlEncode(Convert.ToString(Eval("document_name"))) %></p>
+                                            <p class="doc-list-meta"><%# Server.HtmlEncode(Convert.ToString(Eval("verification_status"))) %></p>
+                                        </div>
+                                        <div class="doc-list-status">
+                                            <div class='doc-status-icon <%# Convert.ToString(Eval("verification_status")).ToLower() %>'>
+                                                <i class='fas <%# (Convert.ToString(Eval("verification_status")) == "Verified") ? "fa-check" : (Convert.ToString(Eval("verification_status")) == "Rejected" ? "fa-times" : "fa-clock") %>'></i>
+                                            </div>
+                                        </div>
+                                    </asp:LinkButton>
+                                </ItemTemplate>
+                                <FooterTemplate>
+                                    <%# (rptDocList.Items.Count == 0) ? "<div class='text-muted p-3'>No documents recorded.</div>" : "" %>
+                                </FooterTemplate>
+                            </asp:Repeater>
                         </div>
                     </div>
                     <div class="doc-preview-panel">
                         <div class="preview-toolbar">
-                            <div class="preview-doc-name"><i class="fas fa-file-pdf" style="color: var(--danger)"></i><span id="currentDocName">10th Marksheet</span></div>
-                           
+                            <div class="preview-doc-name">
+                                <i class="fas fa-file-alt" style="color: var(--primary)"></i>
+                                <span><asp:Literal ID="litCurrentDocName" runat="server" Text="Select a Document" /></span>
+                            </div>
+                            <span class="badge bg-light text-dark border"><asp:Literal ID="litCurrentDocStatus" runat="server" Text="Pending" /></span>
                         </div>
                         <div class="preview-area" id="previewArea">
-                            <div class="preview-placeholder"><i class="fas fa-file-pdf"></i>
-                                <p>10th Standard Marksheet</p>
-                                <span>Uploaded on Dec 14, 2024 - PDF 2.4 MB</span><div style="margin-top: var(--spacing-lg); padding: var(--spacing-lg); background: white; border-radius: var(--radius-lg); max-width: 500px">
-                                    <table style="width: 100%; font-size: 13px; text-align: left">
-                                        <tr>
-                                            <td>Student Name</td>
-                                            <td>Priya Sharma</td>
-                                        </tr>
-                                        <tr>
-                                            <td>Board</td>
-                                            <td>CBSE</td>
-                                        </tr>
-                                        <tr>
-                                            <td>Year</td>
-                                            <td>2017</td>
-                                        </tr>
-                                        <tr>
-                                            <td>Percentage</td>
-                                            <td>88.4%</td>
-                                        </tr>
-                                        <tr>
-                                            <td>Roll Number</td>
-                                            <td>CBSE/2017/98765</td>
-                                        </tr>
-                                    </table>
-                                </div>
-                            </div>
+                            <asp:Literal ID="litDocPreviewContent" runat="server" />
                         </div>
                         <div class="verification-form">
                             <h4 class="verification-title"><i class="fas fa-clipboard-check"></i>Verify This Document</h4>
