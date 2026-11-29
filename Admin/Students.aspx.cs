@@ -35,6 +35,9 @@ namespace EduFlow.Admin
                 rptStudents.DataSource = dt;
                 rptStudents.DataBind();
 
+                rptStudentsGrid.DataSource = dt;
+                rptStudentsGrid.DataBind();
+
                 int total = dt.Rows.Count;
                 int active = 0;
                 int other = 0;

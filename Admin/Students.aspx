@@ -319,7 +319,10 @@
     <main class="main-content" id="mainContent">
         <header class="topbar">
             <div class="topbar-left">
-                
+                <div class="topbar-search">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="topbarStudentSearch" placeholder="Search students, roll no, ID...">
+                </div>
             </div>
             <div class="topbar-right">
                 
@@ -404,10 +407,13 @@
                         <select class="filter-select" id="statusFilter">
                             <option value="all">All Status</option>
                             <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
                             <option value="alumni">Alumni</option>
+                            <option value="graduated">Graduated</option>
+                            <option value="withdrawn">Withdrawn</option>
                         </select>
                     </div>
-                    <button class="btn btn-secondary" style="height: 40px" onclick="resetFilters()"><i class="fas fa-redo"></i>Reset</button>
+                    <button type="button" class="btn btn-secondary" style="height: 40px" onclick="resetFilters(event)"><i class="fas fa-redo me-1"></i>Reset</button>
                 </div>
             </div>
 
@@ -431,7 +437,14 @@
                             <tbody>
                                 <asp:Repeater ID="rptStudents" runat="server">
                                     <ItemTemplate>
-                                        <tr data-name='<%#: Eval("first_name") + " " + Eval("last_name") %>' data-id='<%#: Eval("student_no") %>'>
+                                        <tr data-name='<%#: Eval("first_name") + " " + Eval("last_name") %>'
+                                            data-id='<%#: Eval("student_no") %>'
+                                            data-roll='<%#: Eval("application_no") %>'
+                                            data-course='<%#: Eval("course_name") %>'
+                                            data-batch='<%#: Eval("batch_name") %>'
+                                            data-phone='<%#: Eval("phone") %>'
+                                            data-email='<%#: Eval("email") %>'
+                                            data-status='<%#: Eval("status") %>'>
                                             <td>
                                                 <div class="table-student">
                                                     <div class="table-avatar"><%#: GetInitials(Eval("first_name") + " " + Eval("last_name")) %></div>
@@ -486,23 +499,35 @@
 
             <!-- 2. Grid View -->
             <div class="students-grid" id="gridView">
-                <div class="student-card">
-                    <div class="student-card-banner">
-                        <div class="student-card-avatar">PS</div>
-                    </div>
-                    <div class="student-card-body">
-                        <p class="student-card-name">Priya Sharma</p>
-                        <p class="student-card-id">STU-2024-0347</p>
-                        <p class="text-muted small mb-3"><i class="fas fa-book me-1"></i>MBA Finance • Roll: 24CSE042</p>
-                        <div class="d-flex justify-content-between text-muted small border-top pt-2">
-                            <span><i class="far fa-envelope me-1"></i>priya@email.com</span>
-                            <span class="badge bg-success-subtle text-success">Active</span>
+                <asp:Repeater ID="rptStudentsGrid" runat="server">
+                    <ItemTemplate>
+                        <div class="student-card"
+                             data-name='<%#: Eval("first_name") + " " + Eval("last_name") %>'
+                             data-id='<%#: Eval("student_no") %>'
+                             data-roll='<%#: Eval("application_no") %>'
+                             data-course='<%#: Eval("course_name") %>'
+                             data-batch='<%#: Eval("batch_name") %>'
+                             data-phone='<%#: Eval("phone") %>'
+                             data-email='<%#: Eval("email") %>'
+                             data-status='<%#: Eval("status") %>'>
+                            <div class="student-card-banner">
+                                <div class="student-card-avatar"><%#: GetInitials(Eval("first_name") + " " + Eval("last_name")) %></div>
+                            </div>
+                            <div class="student-card-body">
+                                <p class="student-card-name"><%#: Eval("first_name") %> <%#: Eval("last_name") %></p>
+                                <p class="student-card-id"><%#: Eval("student_no") %></p>
+                                <p class="text-muted small mb-2"><i class="fas fa-book me-1"></i><%#: string.IsNullOrEmpty(Convert.ToString(Eval("course_name"))) ? "General" : Eval("course_name") %> • <%#: string.IsNullOrEmpty(Convert.ToString(Eval("batch_name"))) ? "—" : Eval("batch_name") %></p>
+                                <div class="d-flex justify-content-between text-muted small border-top pt-2">
+                                    <span class="text-truncate" style="max-width: 160px;" title='<%#: Eval("email") %>'><i class="far fa-envelope me-1"></i><%#: Eval("email") %></span>
+                                    <span class='status-badge <%# Convert.ToString(Eval("status")).ToLowerInvariant() %>'><%#: Eval("status") %></span>
+                                </div>
+                            </div>
+                            <div class="student-card-footer">
+                                <a class="btn btn-sm btn-outline-primary" title="View Student Details" href='<%# ResolveUrl("~/Admin/StudentDetails.aspx?id=") + Eval("id") %>'><i class="fas fa-eye me-1"></i>Details</a>
+                            </div>
                         </div>
-                    </div>
-                    <div class="student-card-footer">
-                        <a class="btn btn-sm btn-outline-primary" title="View Student Details" href="<%= ResolveUrl("~/Admin/StudentDetails.aspx") %>"><i class="fas fa-eye me-1"></i>Details</a>
-                    </div>
-                </div>
+                    </ItemTemplate>
+                </asp:Repeater>
             </div>
 
         </div>
@@ -701,17 +726,248 @@
             new bootstrap.Modal(document.getElementById('deleteStudentModal')).show();
         }
 
-        document.querySelectorAll('.stats-card').forEach(function (card, idx) {
-            card.style.cursor = 'pointer';
-            card.addEventListener('click', function () {
-                document.querySelectorAll('.stats-card').forEach(function (c) { c.style.outline = 'none'; });
-                card.style.outline = '2px solid var(--primary)';
-                document.querySelectorAll('#tableView tbody tr').forEach(function (row) {
-                    var badge = row.querySelector('.status-badge');
-                    var st = badge ? badge.textContent.trim().toLowerCase() : '';
-                    if (idx === 0) row.style.display = '';
-                    else if (idx === 1) row.style.display = (st === 'active') ? '' : 'none';
-                    else if (idx === 2) row.style.display = (st !== 'active') ? '' : 'none';
+        function applyStudentFilters() {
+            var searchVal = (document.getElementById('studentSearchInput')?.value || '').toLowerCase().trim();
+            var courseVal = (document.getElementById('courseFilter')?.value || 'all').toLowerCase().trim();
+            var batchVal = (document.getElementById('batchFilter')?.value || 'all').toLowerCase().trim();
+            var statusVal = (document.getElementById('statusFilter')?.value || 'all').toLowerCase().trim();
+
+            var visibleCount = 0;
+
+            // Filter Table View
+            var rows = document.querySelectorAll('#studentTable tbody tr');
+            rows.forEach(function (row) {
+                if (row.id === 'noResultsRow') return;
+
+                var name = (row.getAttribute('data-name') || '').toLowerCase();
+                var id = (row.getAttribute('data-id') || '').toLowerCase();
+                var roll = (row.getAttribute('data-roll') || '').toLowerCase();
+                var course = (row.getAttribute('data-course') || '').toLowerCase();
+                var batch = (row.getAttribute('data-batch') || '').toLowerCase();
+                var phone = (row.getAttribute('data-phone') || '').toLowerCase();
+                var email = (row.getAttribute('data-email') || '').toLowerCase();
+                var status = (row.getAttribute('data-status') || '').toLowerCase();
+                var text = (row.innerText || '').toLowerCase();
+
+                var matchSearch = !searchVal ||
+                    name.indexOf(searchVal) !== -1 ||
+                    id.indexOf(searchVal) !== -1 ||
+                    roll.indexOf(searchVal) !== -1 ||
+                    course.indexOf(searchVal) !== -1 ||
+                    batch.indexOf(searchVal) !== -1 ||
+                    phone.indexOf(searchVal) !== -1 ||
+                    email.indexOf(searchVal) !== -1 ||
+                    text.indexOf(searchVal) !== -1;
+
+                var matchCourse = (courseVal === 'all') || (course.indexOf(courseVal) !== -1);
+                var matchBatch = (batchVal === 'all') || (batch.indexOf(batchVal) !== -1);
+                var matchStatus = (statusVal === 'all') || (status === statusVal);
+
+                var isVisible = matchSearch && matchCourse && matchBatch && matchStatus;
+                row.style.display = isVisible ? '' : 'none';
+
+                if (isVisible) visibleCount++;
+            });
+
+            // No-results message for Table
+            var tbody = document.querySelector('#studentTable tbody');
+            var noRow = document.getElementById('noResultsRow');
+            if (visibleCount === 0 && rows.length > 0) {
+                if (!noRow && tbody) {
+                    noRow = document.createElement('tr');
+                    noRow.id = 'noResultsRow';
+                    noRow.innerHTML = '<td colspan="8" class="text-center py-4 text-muted"><i class="fas fa-search me-2"></i>No students found matching your criteria.</td>';
+                    tbody.appendChild(noRow);
+                } else if (noRow) {
+                    noRow.style.display = '';
+                }
+            } else if (noRow) {
+                noRow.style.display = 'none';
+            }
+
+            // Filter Grid View
+            var cards = document.querySelectorAll('#gridView .student-card');
+            var gridVisibleCount = 0;
+            cards.forEach(function (card) {
+                if (card.id === 'noResultsGrid') return;
+
+                var name = (card.getAttribute('data-name') || '').toLowerCase();
+                var id = (card.getAttribute('data-id') || '').toLowerCase();
+                var roll = (card.getAttribute('data-roll') || '').toLowerCase();
+                var course = (card.getAttribute('data-course') || '').toLowerCase();
+                var batch = (card.getAttribute('data-batch') || '').toLowerCase();
+                var phone = (card.getAttribute('data-phone') || '').toLowerCase();
+                var email = (card.getAttribute('data-email') || '').toLowerCase();
+                var status = (card.getAttribute('data-status') || '').toLowerCase();
+                var text = (card.innerText || '').toLowerCase();
+
+                var matchSearch = !searchVal ||
+                    name.indexOf(searchVal) !== -1 ||
+                    id.indexOf(searchVal) !== -1 ||
+                    roll.indexOf(searchVal) !== -1 ||
+                    course.indexOf(searchVal) !== -1 ||
+                    batch.indexOf(searchVal) !== -1 ||
+                    phone.indexOf(searchVal) !== -1 ||
+                    email.indexOf(searchVal) !== -1 ||
+                    text.indexOf(searchVal) !== -1;
+
+                var matchCourse = (courseVal === 'all') || (course.indexOf(courseVal) !== -1);
+                var matchBatch = (batchVal === 'all') || (batch.indexOf(batchVal) !== -1);
+                var matchStatus = (statusVal === 'all') || (status === statusVal);
+
+                var isVisible = matchSearch && matchCourse && matchBatch && matchStatus;
+                card.style.display = isVisible ? '' : 'none';
+                if (isVisible) gridVisibleCount++;
+            });
+
+            var grid = document.getElementById('gridView');
+            var noGrid = document.getElementById('noResultsGrid');
+            if (gridVisibleCount === 0 && cards.length > 0) {
+                if (!noGrid && grid) {
+                    noGrid = document.createElement('div');
+                    noGrid.id = 'noResultsGrid';
+                    noGrid.className = 'w-100 text-center py-5 text-muted col-12';
+                    noGrid.innerHTML = '<i class="fas fa-search me-2"></i>No students found matching your criteria.';
+                    grid.appendChild(noGrid);
+                } else if (noGrid) {
+                    noGrid.style.display = '';
+                }
+            } else if (noGrid) {
+                noGrid.style.display = 'none';
+            }
+
+            // Update Total Label
+            var lbl = document.getElementById('<%= lblShowingTotal.ClientID %>');
+            if (lbl) {
+                lbl.textContent = visibleCount;
+            }
+        }
+
+        function initFilterDropdowns() {
+            var courseSet = new Set();
+            var batchSet = new Set();
+
+            document.querySelectorAll('#studentTable tbody tr').forEach(function (row) {
+                var c = row.getAttribute('data-course');
+                if (c && c.trim() && c.trim() !== '—') courseSet.add(c.trim());
+
+                var b = row.getAttribute('data-batch');
+                if (b && b.trim() && b.trim() !== '—') batchSet.add(b.trim());
+            });
+
+            var courseSelect = document.getElementById('courseFilter');
+            if (courseSelect) {
+                var currentVal = courseSelect.value;
+                courseSelect.innerHTML = '<option value="all">All Courses</option>';
+                Array.from(courseSet).sort().forEach(function (c) {
+                    var opt = document.createElement('option');
+                    opt.value = c.toLowerCase();
+                    opt.textContent = c;
+                    courseSelect.appendChild(opt);
+                });
+                if (currentVal && currentVal !== 'all') courseSelect.value = currentVal;
+            }
+
+            var batchSelect = document.getElementById('batchFilter');
+            if (batchSelect) {
+                var currentBatch = batchSelect.value;
+                batchSelect.innerHTML = '<option value="all">All Batches</option>';
+                Array.from(batchSet).sort().forEach(function (b) {
+                    var opt = document.createElement('option');
+                    opt.value = b.toLowerCase();
+                    opt.textContent = b;
+                    batchSelect.appendChild(opt);
+                });
+                if (currentBatch && currentBatch !== 'all') batchSelect.value = currentBatch;
+            }
+        }
+
+        function resetFilters(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            var searchInput = document.getElementById('studentSearchInput');
+            if (searchInput) searchInput.value = '';
+
+            var topSearch = document.getElementById('topbarStudentSearch');
+            if (topSearch) topSearch.value = '';
+
+            var courseSelect = document.getElementById('courseFilter');
+            if (courseSelect) courseSelect.value = 'all';
+
+            var batchSelect = document.getElementById('batchFilter');
+            if (batchSelect) batchSelect.value = 'all';
+
+            var statusSelect = document.getElementById('statusFilter');
+            if (statusSelect) statusSelect.value = 'all';
+
+            document.querySelectorAll('.stats-card').forEach(function (c) { c.style.outline = 'none'; });
+
+            applyStudentFilters();
+            return false;
+        }
+
+        window.addEventListener('DOMContentLoaded', function () {
+            initFilterDropdowns();
+
+            var searchInput = document.getElementById('studentSearchInput');
+            if (searchInput) {
+                searchInput.addEventListener('input', function () {
+                    var topS = document.getElementById('topbarStudentSearch');
+                    if (topS) topS.value = searchInput.value;
+                    applyStudentFilters();
+                });
+                searchInput.addEventListener('keyup', applyStudentFilters);
+                searchInput.addEventListener('keypress', function (e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        applyStudentFilters();
+                    }
+                });
+            }
+
+            var topSearch = document.getElementById('topbarStudentSearch');
+            if (topSearch) {
+                topSearch.addEventListener('input', function () {
+                    var s = document.getElementById('studentSearchInput');
+                    if (s) s.value = topSearch.value;
+                    applyStudentFilters();
+                });
+                topSearch.addEventListener('keyup', function () {
+                    var s = document.getElementById('studentSearchInput');
+                    if (s) s.value = topSearch.value;
+                    applyStudentFilters();
+                });
+                topSearch.addEventListener('keypress', function (e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        applyStudentFilters();
+                    }
+                });
+            }
+
+            var courseFilter = document.getElementById('courseFilter');
+            if (courseFilter) courseFilter.addEventListener('change', applyStudentFilters);
+
+            var batchFilter = document.getElementById('batchFilter');
+            if (batchFilter) batchFilter.addEventListener('change', applyStudentFilters);
+
+            var statusFilter = document.getElementById('statusFilter');
+            if (statusFilter) statusFilter.addEventListener('change', applyStudentFilters);
+
+            document.querySelectorAll('.stats-card').forEach(function (card, idx) {
+                card.style.cursor = 'pointer';
+                card.addEventListener('click', function () {
+                    document.querySelectorAll('.stats-card').forEach(function (c) { c.style.outline = 'none'; });
+                    card.style.outline = '2px solid var(--primary)';
+                    var statusSelect = document.getElementById('statusFilter');
+                    if (statusSelect) {
+                        if (idx === 0) statusSelect.value = 'all';
+                        else if (idx === 1) statusSelect.value = 'active';
+                        else if (idx === 2) statusSelect.value = 'inactive';
+                    }
+                    applyStudentFilters();
                 });
             });
         });

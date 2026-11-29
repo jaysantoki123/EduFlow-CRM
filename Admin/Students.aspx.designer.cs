@@ -8,6 +8,7 @@ namespace EduFlow.Admin
         protected global::System.Web.UI.WebControls.Label lblOtherStudents;
         protected global::System.Web.UI.WebControls.Label lblShowingTotal;
         protected global::System.Web.UI.WebControls.Repeater rptStudents;
+        protected global::System.Web.UI.WebControls.Repeater rptStudentsGrid;
         protected global::System.Web.UI.WebControls.TextBox txtStuFirstName;
         protected global::System.Web.UI.WebControls.TextBox txtStuLastName;
         protected global::System.Web.UI.WebControls.TextBox txtStuEmail;
