@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Counselor/Site1.Master" AutoEventWireup="true" CodeBehind="Applications.aspx.cs" Inherits="EduFlow.Counselor.Applications" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Counselor/Site1.Master" AutoEventWireup="true" CodeBehind="Applications.aspx.cs" Inherits="EduFlow.Counselor.Applications" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="TitleContent" runat="server">
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="HeadContent" runat="server">
@@ -67,10 +67,11 @@
     </style>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="MainContent" runat="server">
+    <form id="form1" runat="server">
     <main class="main-content" id="mainContent">
             <!-- Topbar -->
             <header class="topbar">
-                <div class="topbar-left
+                <div class="topbar-left">
                     <div class="topbar-search">
                         <i class="fas fa-search"></i>
                         <input type="text" placeholder="Search my assigned applications...">
@@ -83,9 +84,14 @@
                 <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
                     <div>
                         <h1 class="headline-lg mb-1">My Assigned Applications</h1>
-                        <p class="text-muted mb-0">Help your assigned students complete their admission requirements and recommendations.</p>
+                        <p class="text-muted mb-0">Help your assigned students complete their admission requirements and track verification.</p>
                     </div>
+                    <a href="<%= ResolveUrl("~/Counselor/Convert_Application.aspx") %>" class="btn btn-primary">
+                        <i class="fas fa-file-export me-1"></i>Convert Inquiry to Application
+                    </a>
                 </div>
+
+                <asp:HiddenField ID="hfRequestDocAppId" runat="server" ClientIDMode="Static" />
 
                 <!-- Stats summary -->
                 <div class="row g-3 mb-4">
@@ -93,8 +99,8 @@
                         <div class="stats-card">
                             <div class="stats-icon primary"><i class="fas fa-user-clock"></i></div>
                             <div class="stats-content">
-                                <div class="stats-label">Assigned Students</div>
-                                <div class="stats-value">18</div>
+                                <div class="stats-label">Assigned Applications</div>
+                                <div class="stats-value"><asp:Literal ID="litStatTotal" runat="server" Text="0" /></div>
                             </div>
                         </div>
                     </div>
@@ -102,8 +108,8 @@
                         <div class="stats-card">
                             <div class="stats-icon warning"><i class="fas fa-exclamation-circle"></i></div>
                             <div class="stats-content">
-                                <div class="stats-label">Missing Documents</div>
-                                <div class="stats-value">5</div>
+                                <div class="stats-label">Pending Docs / Review</div>
+                                <div class="stats-value"><asp:Literal ID="litStatPending" runat="server" Text="0" /></div>
                             </div>
                         </div>
                     </div>
@@ -111,8 +117,8 @@
                         <div class="stats-card">
                             <div class="stats-icon info"><i class="fas fa-thumbs-up"></i></div>
                             <div class="stats-content">
-                                <div class="stats-label">Recommended for Review</div>
-                                <div class="stats-value">6</div>
+                                <div class="stats-label">Docs Verified</div>
+                                <div class="stats-value"><asp:Literal ID="litStatVerified" runat="server" Text="0" /></div>
                             </div>
                         </div>
                     </div>
@@ -120,138 +126,158 @@
                         <div class="stats-card">
                             <div class="stats-icon success"><i class="fas fa-graduation-cap"></i></div>
                             <div class="stats-content">
-                                <div class="stats-label">Admission Complete</div>
-                                <div class="stats-value">7</div>
+                                <div class="stats-label">Approved / Enrolled</div>
+                                <div class="stats-value"><asp:Literal ID="litStatApproved" runat="server" Text="0" /></div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Counselor Pipeline View (Assigned, Counseling Done, Pending Docs, Ready For Review, Admission Complete) -->
+                <!-- Counselor Pipeline View -->
                 <div class="counselor-pipeline">
-                    <!-- Stage 1: Assigned -->
+                    <!-- Stage 1: Submitted -->
                     <div class="counselor-stage-col">
                         <div class="counselor-stage-header">
                             <div class="counselor-stage-title">
                                 <div class="stage-badge-dot assigned"></div>
-                                Assigned
+                                Submitted
                             </div>
-                            <span class="badge bg-light text-dark">4</span>
+                            <span class="badge bg-light text-dark"><asp:Literal ID="litCountSubmitted" runat="server" Text="0" /></span>
                         </div>
                         <div class="p-2 overflow-auto">
-                            <div class="counselor-card">
-                                <div class="d-flex justify-content-between text-muted small mb-1">
-                                    <span>#APP2024-1288</span>
-                                    <span>Dec 16</span>
-                                </div>
-                                <h6 class="mb-1"><a href="<%: ResolveUrl("~/Counselor/Application_Details.aspx") %>" class="text-dark">Arjun Kumar</a></h6>
-                                <p class="text-muted small mb-2"><i class="fas fa-book me-1"></i> B.Tech CSE</p>
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <span class="badge bg-primary-subtle text-primary">New Assignment</span>
-                                    <a href="<%: ResolveUrl("~/Counselor/Application_Details.aspx") %>" class="btn btn-sm btn-outline-primary py-0 px-2 fs-7">View Details</a>
-                                </div>
-                            </div>
+                            <asp:Repeater ID="rptSubmitted" runat="server">
+                                <ItemTemplate>
+                                    <div class="counselor-card">
+                                        <div class="d-flex justify-content-between text-muted small mb-1">
+                                            <span>#<%# Eval("application_no") %></span>
+                                            <span><%# FormatDate(Eval("application_date"), "MMM dd") %></span>
+                                        </div>
+                                        <h6 class="mb-1"><a href='<%# ResolveUrl("~/Counselor/Application_Details.aspx?id=" + Eval("id")) %>' class="text-dark"><%# Eval("applicant_name") %></a></h6>
+                                        <p class="text-muted small mb-2"><i class="fas fa-book me-1"></i> <%# Eval("course_name") %></p>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="badge bg-primary-subtle text-primary"><%# Eval("status") %></span>
+                                            <a href='<%# ResolveUrl("~/Counselor/Application_Details.aspx?id=" + Eval("id")) %>' class="btn btn-sm btn-outline-primary py-0 px-2 fs-7">View Details</a>
+                                        </div>
+                                    </div>
+                                </ItemTemplate>
+                            </asp:Repeater>
                         </div>
                     </div>
 
-                    <!-- Stage 2: Counseling Done -->
+                    <!-- Stage 2: Under Review -->
                     <div class="counselor-stage-col">
                         <div class="counselor-stage-header">
                             <div class="counselor-stage-title">
                                 <div class="stage-badge-dot counseling-done"></div>
-                                Counseling Done
+                                Under Review
                             </div>
-                            <span class="badge bg-light text-dark">3</span>
+                            <span class="badge bg-light text-dark"><asp:Literal ID="litCountReview" runat="server" Text="0" /></span>
                         </div>
                         <div class="p-2 overflow-auto">
-                            <div class="counselor-card">
-                                <div class="d-flex justify-content-between text-muted small mb-1">
-                                    <span>#APP2024-1244</span>
-                                    <span>Dec 15</span>
-                                </div>
-                                <h6 class="mb-1"><a href="<%: ResolveUrl("~/Counselor/Application_Details.aspx") %>" class="text-dark">Priya Malhotra</a></h6>
-                                <p class="text-muted small mb-2"><i class="fas fa-book me-1"></i> MBA Finance</p>
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <span class="badge bg-info-subtle text-info">Counseling Logged</span>
-                                    <a href="<%: ResolveUrl("~/Counselor/Application_Details.aspx") %>" class="btn btn-sm btn-outline-primary py-0 px-2 fs-7">View Details</a>
-                                </div>
-                            </div>
+                            <asp:Repeater ID="rptReview" runat="server">
+                                <ItemTemplate>
+                                    <div class="counselor-card">
+                                        <div class="d-flex justify-content-between text-muted small mb-1">
+                                            <span>#<%# Eval("application_no") %></span>
+                                            <span><%# FormatDate(Eval("application_date"), "MMM dd") %></span>
+                                        </div>
+                                        <h6 class="mb-1"><a href='<%# ResolveUrl("~/Counselor/Application_Details.aspx?id=" + Eval("id")) %>' class="text-dark"><%# Eval("applicant_name") %></a></h6>
+                                        <p class="text-muted small mb-2"><i class="fas fa-book me-1"></i> <%# Eval("course_name") %></p>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="badge bg-info-subtle text-info">Under Review</span>
+                                            <a href='<%# ResolveUrl("~/Counselor/Application_Details.aspx?id=" + Eval("id")) %>' class="btn btn-sm btn-outline-primary py-0 px-2 fs-7">View Details</a>
+                                        </div>
+                                    </div>
+                                </ItemTemplate>
+                            </asp:Repeater>
                         </div>
                     </div>
 
-                    <!-- Stage 3: Pending Docs -->
+                    <!-- Stage 3: Document Pending -->
                     <div class="counselor-stage-col">
                         <div class="counselor-stage-header">
                             <div class="counselor-stage-title">
                                 <div class="stage-badge-dot pending-docs"></div>
                                 Pending Docs
                             </div>
-                            <span class="badge bg-light text-dark">5</span>
+                            <span class="badge bg-light text-dark"><asp:Literal ID="litCountPendingDocs" runat="server" Text="0" /></span>
                         </div>
                         <div class="p-2 overflow-auto">
-                            <div class="counselor-card border-warning">
-                                <div class="d-flex justify-content-between text-muted small mb-1">
-                                    <span>#APP2024-1210</span>
-                                    <span>Dec 14</span>
-                                </div>
-                                <h6 class="mb-1"><a href="<%: ResolveUrl("~/Counselor/Application_Details.aspx") %>" class="text-dark">Rohan Verma</a></h6>
-                                <p class="text-muted small mb-2"><i class="fas fa-book me-1"></i> BCA Cloud</p>
-                                <p class="text-danger small mb-2"><i class="fas fa-exclamation-triangle me-1"></i> Missing: 12th Marksheet</p>
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <button type="button" class="btn btn-sm btn-outline-warning py-0 px-2 fs-7" data-bs-toggle="modal" data-bs-target="#requestDocModal">Request Doc</button>
-                                    <a href="<%: ResolveUrl("~/Counselor/Application_Details.aspx") %>" class="btn btn-sm btn-outline-primary py-0 px-2 fs-7">View Details</a>
-                                </div>
-                            </div>
+                            <asp:Repeater ID="rptPendingDocs" runat="server">
+                                <ItemTemplate>
+                                    <div class="counselor-card border-warning">
+                                        <div class="d-flex justify-content-between text-muted small mb-1">
+                                            <span>#<%# Eval("application_no") %></span>
+                                            <span><%# FormatDate(Eval("application_date"), "MMM dd") %></span>
+                                        </div>
+                                        <h6 class="mb-1"><a href='<%# ResolveUrl("~/Counselor/Application_Details.aspx?id=" + Eval("id")) %>' class="text-dark"><%# Eval("applicant_name") %></a></h6>
+                                        <p class="text-muted small mb-2"><i class="fas fa-book me-1"></i> <%# Eval("course_name") %></p>
+                                        <p class="text-danger small mb-2"><i class="fas fa-file-alt me-1"></i> Docs: <%# Eval("verified_docs") %>/<%# Eval("total_docs") %></p>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <button type="button" class="btn btn-sm btn-outline-warning py-0 px-2 fs-7" data-bs-toggle="modal" data-bs-target="#requestDocModal" onclick='setReqDocApp(<%# Eval("id") %>)'>Request Doc</button>
+                                            <a href='<%# ResolveUrl("~/Counselor/Application_Details.aspx?id=" + Eval("id")) %>' class="btn btn-sm btn-outline-primary py-0 px-2 fs-7">View Details</a>
+                                        </div>
+                                    </div>
+                                </ItemTemplate>
+                            </asp:Repeater>
                         </div>
                     </div>
 
-                    <!-- Stage 4: Ready For Review -->
+                    <!-- Stage 4: Verified / Waitlisted -->
                     <div class="counselor-stage-col">
                         <div class="counselor-stage-header">
                             <div class="counselor-stage-title">
                                 <div class="stage-badge-dot ready-review"></div>
-                                Ready For Review
+                                Docs Verified
                             </div>
-                            <span class="badge bg-light text-dark">6</span>
+                            <span class="badge bg-light text-dark"><asp:Literal ID="litCountVerified" runat="server" Text="0" /></span>
                         </div>
                         <div class="p-2 overflow-auto">
-                            <div class="counselor-card">
-                                <div class="d-flex justify-content-between text-muted small mb-1">
-                                    <span>#APP2024-1192</span>
-                                    <span>Dec 12</span>
-                                </div>
-                                <h6 class="mb-1"><a href="<%: ResolveUrl("~/Counselor/Application_Details.aspx") %>" class="text-dark">Sneha Reddy</a></h6>
-                                <p class="text-muted small mb-2"><i class="fas fa-book me-1"></i> B.Tech CSE</p>
-                                <span class="badge bg-purple text-white mb-2 d-inline-block">Recommended Approval</span>
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <a href="<%: ResolveUrl("~/Counselor/Application_Details.aspx") %>" class="btn btn-sm btn-outline-primary py-0 px-2 fs-7">View Details</a>
-                                </div>
-                            </div>
+                            <asp:Repeater ID="rptVerified" runat="server">
+                                <ItemTemplate>
+                                    <div class="counselor-card">
+                                        <div class="d-flex justify-content-between text-muted small mb-1">
+                                            <span>#<%# Eval("application_no") %></span>
+                                            <span><%# FormatDate(Eval("application_date"), "MMM dd") %></span>
+                                        </div>
+                                        <h6 class="mb-1"><a href='<%# ResolveUrl("~/Counselor/Application_Details.aspx?id=" + Eval("id")) %>' class="text-dark"><%# Eval("applicant_name") %></a></h6>
+                                        <p class="text-muted small mb-2"><i class="fas fa-book me-1"></i> <%# Eval("course_name") %></p>
+                                        <span class="badge bg-purple text-white mb-2 d-inline-block"><%# Eval("status") %></span>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <a href='<%# ResolveUrl("~/Counselor/Application_Details.aspx?id=" + Eval("id")) %>' class="btn btn-sm btn-outline-primary py-0 px-2 fs-7">View Details</a>
+                                        </div>
+                                    </div>
+                                </ItemTemplate>
+                            </asp:Repeater>
                         </div>
                     </div>
 
-                    <!-- Stage 5: Admission Complete -->
+                    <!-- Stage 5: Approved / Admitted -->
                     <div class="counselor-stage-col">
                         <div class="counselor-stage-header">
                             <div class="counselor-stage-title">
                                 <div class="stage-badge-dot complete"></div>
-                                Admission Complete
+                                Approved
                             </div>
-                            <span class="badge bg-light text-dark">7</span>
+                            <span class="badge bg-light text-dark"><asp:Literal ID="litCountApproved" runat="server" Text="0" /></span>
                         </div>
                         <div class="p-2 overflow-auto">
-                            <div class="counselor-card">
-                                <div class="d-flex justify-content-between text-muted small mb-1">
-                                    <span>#APP2024-1002</span>
-                                    <span>Dec 01</span>
-                                </div>
-                                <h6 class="mb-1"><a href="<%: ResolveUrl("~/Counselor/Application_Details.aspx") %>" class="text-dark">Kavita Iyer</a></h6>
-                                <p class="text-muted small mb-2"><i class="fas fa-book me-1"></i> MBA Marketing</p>
-                                <span class="badge bg-success text-white mb-2 d-inline-block">Admitted & Enrolled</span>
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <a href="<%: ResolveUrl("~/Counselor/Application_Details.aspx") %>" class="btn btn-sm btn-outline-secondary py-0 px-2 fs-7">View Summary</a>
-                                </div>
-                            </div>
+                            <asp:Repeater ID="rptApproved" runat="server">
+                                <ItemTemplate>
+                                    <div class="counselor-card">
+                                        <div class="d-flex justify-content-between text-muted small mb-1">
+                                            <span>#<%# Eval("application_no") %></span>
+                                            <span><%# FormatDate(Eval("application_date"), "MMM dd") %></span>
+                                        </div>
+                                        <h6 class="mb-1"><a href='<%# ResolveUrl("~/Counselor/Application_Details.aspx?id=" + Eval("id")) %>' class="text-dark"><%# Eval("applicant_name") %></a></h6>
+                                        <p class="text-muted small mb-2"><i class="fas fa-book me-1"></i> <%# Eval("course_name") %></p>
+                                        <span class="badge bg-success text-white mb-2 d-inline-block"><%# Eval("status") %></span>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <a href='<%# ResolveUrl("~/Counselor/Application_Details.aspx?id=" + Eval("id")) %>' class="btn btn-sm btn-outline-secondary py-0 px-2 fs-7">View Summary</a>
+                                        </div>
+                                    </div>
+                                </ItemTemplate>
+                            </asp:Repeater>
                         </div>
                     </div>
                 </div>
@@ -269,23 +295,32 @@
                 <div class="modal-body">
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Select Missing Document</label>
-                        <select class="form-select">
-                            <option>12th Standard Marksheet / Board Certificate</option>
-                            <option>10th Standard Passing Certificate</option>
-                            <option>Identity Proof (Aadhaar / Passport)</option>
-                            <option>Entrance Scorecard (JEE / CAT / MAT)</option>
-                        </select>
+                        <asp:DropDownList ID="ddlMissingDoc" runat="server" CssClass="form-select">
+                            <asp:ListItem Value="12th Marksheet">12th Standard Marksheet / Board Certificate</asp:ListItem>
+                            <asp:ListItem Value="10th Marksheet">10th Standard Passing Certificate</asp:ListItem>
+                            <asp:ListItem Value="Identity Proof (Aadhaar)">Identity Proof (Aadhaar / Passport)</asp:ListItem>
+                            <asp:ListItem Value="Transfer Certificate">Transfer / Migration Certificate</asp:ListItem>
+                            <asp:ListItem Value="Entrance Scorecard">Entrance Scorecard (JEE / CAT / MAT)</asp:ListItem>
+                        </asp:DropDownList>
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Message / Reminder Note to Student</label>
-                        <textarea class="form-control" rows="3">Dear Student, Please upload your missing 12th marksheet to complete your admission verification.</textarea>
+                        <asp:TextBox ID="txtMissingDocNote" runat="server" TextMode="MultiLine" Rows="3" CssClass="form-control"
+                            Text="Dear Student, please upload your missing document to complete admission verification." />
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-warning text-dark" data-bs-dismiss="modal">Send Document Request</button>
+                    <asp:Button ID="btnSendDocRequest" runat="server" Text="Send Document Request" CssClass="btn btn-warning text-dark" OnClick="btnSendDocRequest_Click" CausesValidation="false" />
                 </div>
             </div>
         </div>
     </div>
+    </form>
+    <script>
+        function setReqDocApp(appId) {
+            var hf = document.getElementById('hfRequestDocAppId');
+            if (hf) hf['value'] = appId;
+        }
+    </script>
 </asp:Content>
