@@ -1,4 +1,4 @@
-<%@ Page Title="" Language="C#" MasterPageFile="~/Admin/Site1.Master" AutoEventWireup="true" CodeBehind="RolesPermissions.aspx.cs" Inherits="EduFlow.Admin.RolesPermissions" %>
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Admin/Site1.Master" AutoEventWireup="true" CodeBehind="RolesPermissions.aspx.cs" Inherits="EduFlow.Admin.RolesPermissions" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="TitleContent" runat="server">
 </asp:Content>
@@ -818,600 +818,112 @@
     </style>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="MainContent" runat="server">
-    <main class="main-content" id="mainContent">
-        <header class="topbar">
-            <div class="topbar-left">
-                
-                
-            </div>
-            <div class="topbar-right">
-                
-                <a href="<%= ResolveUrl("~/Admin/Profile.aspx") %>" class="topbar-icon-btn" title="My Profile"><i class="fas fa-user-circle"></i></a>
-            </div>
-        </header>
+    <form id="form1" runat="server">
+        <asp:HiddenField ID="hfEditRoleId" runat="server" ClientIDMode="Static" Value="0" />
+        <asp:HiddenField ID="hfDeleteRoleId" runat="server" ClientIDMode="Static" Value="0" />
+        <asp:HiddenField ID="matrixData" runat="server" ClientIDMode="Static" Value="" />
+        <asp:HiddenField ID="selectedRoleColor" runat="server" ClientIDMode="Static" Value="primary" />
+        <asp:HiddenField ID="permissionData" runat="server" ClientIDMode="Static" Value="" />
+        <asp:HiddenField ID="roleMode" runat="server" ClientIDMode="Static" Value="create" />
+        <asp:Button ID="btnSaveMatrix" runat="server" ClientIDMode="Static" Style="display: none;" OnClick="btnSaveMatrix_Click" />
 
-        <div class="content-area">
-            <!-- Page Header -->
-            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
-                <div>
-                    <h1 class="headline-lg mb-1">Roles & Permissions</h1>
-                    <p class="text-muted">Define access levels and manage role-based permissions</p>
+        <main class="main-content" id="mainContent">
+            <header class="topbar">
+                <div class="topbar-left">
                 </div>
-            </div>
-
-            <!-- Role Cards -->
-            <div class="role-cards-grid">
-                <!-- Super Admin -->
-                <div class="role-card active" onclick="selectRole('admin')">
-                    <div class="role-card-stripe admin"></div>
-                    <div class="role-card-body">
-                        <div class="role-card-header">
-                            <div class="role-icon-box admin"><i class="fas fa-shield-alt"></i></div>
-                            <div class="role-card-actions">
-                                <button class="role-action-btn" title="Edit" onclick="event.stopPropagation();openCreateRoleModal('edit')"><i class="fas fa-edit"></i></button>
-                            </div>
-                        </div>
-                        <h3 class="role-card-name">Super Admin</h3>
-                        <p class="role-card-desc">Full system access with ability to manage all modules, users, roles and settings.</p>
-                        <div class="role-card-meta">
-                            <div class="role-user-count">
-                                <div class="role-user-avatars">
-                                    <div class="role-user-mini admin">AK</div>
-                                    <div class="role-user-mini admin">RN</div>
-                                    <div class="role-user-mini admin">PD</div>
-                                </div>
-                                <span>3 Users</span>
-                            </div>
-                            <span class="permission-count-badge full">All Permissions</span>
-                        </div>
-                    </div>
+                <div class="topbar-right">
+                    <a href="<%= ResolveUrl("~/Admin/Profile.aspx") %>" class="topbar-icon-btn" title="My Profile"><i class="fas fa-user-circle"></i></a>
                 </div>
+            </header>
 
-                <!-- Admission Manager -->
-                <div class="role-card" onclick="selectRole('manager')">
-                    <div class="role-card-stripe manager"></div>
-                    <div class="role-card-body">
-                        <div class="role-card-header">
-                            <div class="role-icon-box manager"><i class="fas fa-user-tie"></i></div>
-                            <div class="role-card-actions">
-                                <button class="role-action-btn" title="Edit" onclick="event.stopPropagation();openCreateRoleModal('edit')"><i class="fas fa-edit"></i></button>
-                                <button class="role-action-btn delete" title="Delete" onclick="event.stopPropagation();openDeleteRoleModal('Admission Manager')"><i class="fas fa-trash"></i></button>
-                            </div>
-                        </div>
-                        <h3 class="role-card-name">Admission Manager</h3>
-                        <p class="role-card-desc">Manages admission process, applications, approvals and student enrollments.</p>
-                        <div class="role-card-meta">
-                            <div class="role-user-count">
-                                <div class="role-user-avatars">
-                                    <div class="role-user-mini manager">RG</div>
-                                    <div class="role-user-mini manager">AS</div>
-                                    <div class="role-user-mini manager">KP</div>
-                                    <div class="role-user-mini more">+1</div>
-                                </div>
-                                <span>4 Users</span>
-                            </div>
-                            <span class="permission-count-badge partial">18 Permissions</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Counselor -->
-                <div class="role-card" onclick="selectRole('counselor')">
-                    <div class="role-card-stripe counselor"></div>
-                    <div class="role-card-body">
-                        <div class="role-card-header">
-                            <div class="role-icon-box counselor"><i class="fas fa-headset"></i></div>
-                            <div class="role-card-actions">
-                                <button class="role-action-btn" title="Edit" onclick="event.stopPropagation();openCreateRoleModal('edit')"><i class="fas fa-edit"></i></button>
-                                <button class="role-action-btn delete" title="Delete" onclick="event.stopPropagation();openDeleteRoleModal('Counselor')"><i class="fas fa-trash"></i></button>
-                            </div>
-                        </div>
-                        <h3 class="role-card-name">Counselor</h3>
-                        <p class="role-card-desc">Handles student counseling, follow-ups and inquiry management.</p>
-                        <div class="role-card-meta">
-                            <div class="role-user-count">
-                                <div class="role-user-avatars">
-                                    <div class="role-user-mini counselor">SP</div>
-                                    <div class="role-user-mini counselor">MP</div>
-                                    <div class="role-user-mini counselor">VK</div>
-                                    <div class="role-user-mini more">+5</div>
-                                </div>
-                                <span>8 Users</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Staff -->
-                <div class="role-card" onclick="selectRole('staff')">
-                    <div class="role-card-stripe staff"></div>
-                    <div class="role-card-body">
-                        <div class="role-card-header">
-                            <div class="role-icon-box staff"><i class="fas fa-user"></i></div>
-                            <div class="role-card-actions">
-                                <button class="role-action-btn" title="Edit" onclick="event.stopPropagation();openCreateRoleModal('edit', 'Staff Member', 'Data entry & support staff for inquiry logs.')"><i class="fas fa-edit"></i></button>
-                                <button class="role-action-btn delete" title="Delete" onclick="event.stopPropagation();openDeleteRoleModal('Staff')"><i class="fas fa-trash"></i></button>
-                            </div>
-                        </div>
-                        <h3 class="role-card-name">Staff Member</h3>
-                        <p class="role-card-desc">Basic data entry, inquiry logging, and administrative support tasks.</p>
-                        <div class="role-card-meta">
-                            <div class="role-user-count">
-                                <div class="role-user-avatars">
-                                    <div class="role-user-mini staff">DK</div>
-                                    <div class="role-user-mini staff">MS</div>
-                                    <div class="role-user-mini staff">RK</div>
-                                </div>
-                                <span>3 Users</span>
-                            </div>
-                            <span class="permission-count-badge limited">6 Permissions</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Read-Only Viewer -->
-                <div class="role-card" onclick="selectRole('viewer')">
-                    <div class="role-card-stripe viewer"></div>
-                    <div class="role-card-body">
-                        <div class="role-card-header">
-                            <div class="role-icon-box viewer"><i class="fas fa-eye"></i></div>
-                            <div class="role-card-actions">
-                                <button class="role-action-btn" title="Edit" onclick="event.stopPropagation();openCreateRoleModal('edit', 'Read-Only Viewer', 'Auditor view with read-only dashboard & report access.')"><i class="fas fa-edit"></i></button>
-                                <button class="role-action-btn delete" title="Delete" onclick="event.stopPropagation();openDeleteRoleModal('Read-Only Viewer')"><i class="fas fa-trash"></i></button>
-                            </div>
-                        </div>
-                        <h3 class="role-card-name">Read-Only Viewer</h3>
-                        <p class="role-card-desc">Auditor & executive access to view dashboard metrics and export reports.</p>
-                        <div class="role-card-meta">
-                            <div class="role-user-count">
-                                <div class="role-user-avatars">
-                                    <div class="role-user-mini more">2</div>
-                                </div>
-                                <span>2 Users</span>
-                            </div>
-                            <span class="permission-count-badge limited">3 Permissions</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Permission Matrix -->
-            <div class="matrix-section">
-                <div class="matrix-header">
-                    <div class="matrix-title">
-                        <div class="matrix-icon"><i class="fas fa-table"></i></div>
-                        <div>
-                            <h3>Permission Matrix</h3>
-                            <p>Overview of all role permissions across modules</p>
-                        </div>
+            <div class="content-area">
+                <!-- Page Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+                    <div>
+                        <h1 class="headline-lg mb-1">Roles & Permissions</h1>
+                        <p class="text-muted">Define access levels, add custom roles, and manage permissions dynamically.</p>
                     </div>
                     <div class="d-flex gap-2">
-                        <button class="btn btn-sm btn-secondary"><i class="fas fa-download"></i>Export</button>
-                        <button class="btn btn-sm btn-primary" id="saveMatrixBtn"><i class="fas fa-save"></i>Save Changes</button>
+                        <button type="button" class="btn btn-primary" onclick="openCreateRoleModal('create')">
+                            <i class="fas fa-plus"></i> Add New Role
+                        </button>
                     </div>
                 </div>
 
-                <div class="matrix-table-wrapper">
-                    <table class="matrix-table">
-                        <thead>
-                            <tr>
-                                <th>Module / Permission</th>
-                                <th>
-                                    <div class="role-col-header">
-                                        <div class="role-col-icon admin"><i class="fas fa-shield-alt"></i></div>
-                                        <span class="role-col-name">Super Admin</span>
-                                    </div>
-                                </th>
-                                <th>
-                                    <div class="role-col-header">
-                                        <div class="role-col-icon manager"><i class="fas fa-user-tie"></i></div>
-                                        <span class="role-col-name">Manager</span>
-                                    </div>
-                                </th>
-                                <th>
-                                    <div class="role-col-header">
-                                        <div class="role-col-icon counselor"><i class="fas fa-headset"></i></div>
-                                        <span class="role-col-name">Counselor</span>
-                                    </div>
-                                </th>
-                                <th>
-                                    <div class="role-col-header">
-                                        <div class="role-col-icon staff"><i class="fas fa-user"></i></div>
-                                        <span class="role-col-name">Staff</span>
-                                    </div>
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <!-- Dashboard -->
-                            <tr class="module-group-row">
-                                <td colspan="5"><i class="fas fa-home" style="margin-right: 8px"></i>DASHBOARD</td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div class="module-name">
-                                        <div class="module-icon"><i class="fas fa-chart-line"></i></div>
-                                        <div>
-                                            <div class="module-label">View Dashboard</div>
-                                            <div class="module-sub">Access dashboard analytics</div>
+                <!-- Dynamic Role Cards -->
+                <div class="role-cards-grid" id="rolesGrid">
+                    <asp:Repeater ID="rptRoleCards" runat="server">
+                        <ItemTemplate>
+                            <div class='<%# "role-card role-card-" + Eval("id") + (Container.ItemIndex == 0 ? " active" : "") %>'
+                                 data-role-id='<%# Eval("id") %>'
+                                 data-role-name='<%# HttpUtility.HtmlAttributeEncode(Eval("role_name").ToString()) %>'
+                                 data-role-desc='<%# HttpUtility.HtmlAttributeEncode(Eval("description").ToString()) %>'
+                                 data-role-color='<%# Eval("color") %>'
+                                 data-role-system='<%# Eval("is_system") %>'
+                                 onclick="selectRoleCard(<%# Eval("id") %>)">
+                                <div class='<%# "role-card-stripe " + Eval("color") %>'></div>
+                                <div class="role-card-body">
+                                    <div class="role-card-header">
+                                        <div class='<%# "role-icon-box " + Eval("color") %>'>
+                                            <i class='<%# GetRoleIcon(Eval("color"), Eval("role_name")) %>'></i>
+                                        </div>
+                                        <div class="role-card-actions">
+                                            <button type="button" class="role-action-btn" title="Edit" 
+                                                    onclick="event.stopPropagation(); editRoleFromCard(<%# Eval("id") %>);">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <%# Convert.ToInt32(Eval("is_system")) == 0 ? 
+                                                "<button type=\"button\" class=\"role-action-btn delete\" title=\"Delete\" onclick=\"event.stopPropagation(); deleteRoleFromCard(" + Eval("id") + ", '" + HttpUtility.JavaScriptStringEncode(Eval("role_name").ToString()) + "');\"><i class=\"fas fa-trash\"></i></button>" : "" %>
                                         </div>
                                     </div>
-                                </td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked disabled></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked></td>
-                            </tr>
+                                    <h3 class="role-card-name"><%# HttpUtility.HtmlEncode(Eval("role_name").ToString()) %></h3>
+                                    <p class="role-card-desc"><%# HttpUtility.HtmlEncode(Eval("description").ToString()) %></p>
+                                    <div class="role-card-meta">
+                                        <div class="role-user-count">
+                                            <span><i class="fas fa-users" style="margin-right: 5px;"></i><%# Eval("user_count") %> Users</span>
+                                        </div>
+                                        <span class='<%# "permission-count-badge " + (Convert.ToInt32(Eval("permission_count")) >= 25 ? "full" : (Convert.ToInt32(Eval("permission_count")) > 10 ? "partial" : "limited")) %>' id='<%# "role-badge-" + Eval("id") %>'>
+                                            <%# Convert.ToInt32(Eval("permission_count")) >= 30 ? "All Permissions" : Eval("permission_count") + " Permissions" %>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </ItemTemplate>
+                    </asp:Repeater>
+                </div>
 
-                            <!-- Inquiries -->
-                            <tr class="module-group-row">
-                                <td colspan="5"><i class="fas fa-clipboard-list" style="margin-right: 8px"></i>INQUIRIES</td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div class="module-name">
-                                        <div class="module-icon"><i class="fas fa-eye"></i></div>
-                                        <div>
-                                            <div class="module-label">View Inquiries</div>
-                                            <div class="module-sub">Browse all inquiry records</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked disabled></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked></td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div class="module-name">
-                                        <div class="module-icon"><i class="fas fa-plus"></i></div>
-                                        <div>
-                                            <div class="module-label">Create Inquiries</div>
-                                            <div class="module-sub">Add new inquiries</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked disabled></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked></td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div class="module-name">
-                                        <div class="module-icon"><i class="fas fa-edit"></i></div>
-                                        <div>
-                                            <div class="module-label">Edit Inquiries</div>
-                                            <div class="module-sub">Modify inquiry details</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked disabled></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check"></td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div class="module-name">
-                                        <div class="module-icon"><i class="fas fa-trash"></i></div>
-                                        <div>
-                                            <div class="module-label">Delete Inquiries</div>
-                                            <div class="module-sub">Remove inquiry records</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked disabled></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check"></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check"></td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div class="module-name">
-                                        <div class="module-icon"><i class="fas fa-user-plus"></i></div>
-                                        <div>
-                                            <div class="module-label">Assign Counselor</div>
-                                            <div class="module-sub">Assign leads to counselors</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked disabled></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check"></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check"></td>
-                            </tr>
+                <!-- Permission Matrix -->
+                <div class="matrix-section">
+                    <div class="matrix-header">
+                        <div class="matrix-title">
+                            <div class="matrix-icon"><i class="fas fa-table"></i></div>
+                            <div>
+                                <h3>Permission Matrix</h3>
+                                <p>Manage and adjust module permissions for each role. Checkboxes reflect changes directly to the database.</p>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-sm btn-primary" id="saveMatrixBtn" onclick="savePermissionMatrix()">
+                                <i class="fas fa-save"></i> Save Changes
+                            </button>
+                        </div>
+                    </div>
 
-                            <!-- Counseling -->
-                            <tr class="module-group-row">
-                                <td colspan="5"><i class="fas fa-user-tie" style="margin-right: 8px"></i>COUNSELING</td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div class="module-name">
-                                        <div class="module-icon"><i class="fas fa-eye"></i></div>
-                                        <div>
-                                            <div class="module-label">View Sessions</div>
-                                            <div class="module-sub">Browse counseling sessions</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked disabled></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check"></td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div class="module-name">
-                                        <div class="module-icon"><i class="fas fa-calendar-plus"></i></div>
-                                        <div>
-                                            <div class="module-label">Schedule Sessions</div>
-                                            <div class="module-sub">Create new sessions</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked disabled></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check"></td>
-                            </tr>
-
-                            <!-- Applications -->
-                            <tr class="module-group-row">
-                                <td colspan="5"><i class="fas fa-file-alt" style="margin-right: 8px"></i>APPLICATIONS</td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div class="module-name">
-                                        <div class="module-icon"><i class="fas fa-eye"></i></div>
-                                        <div>
-                                            <div class="module-label">View Applications</div>
-                                            <div class="module-sub">Access application records</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked disabled></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check"></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check"></td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div class="module-name">
-                                        <div class="module-icon"><i class="fas fa-check-circle"></i></div>
-                                        <div>
-                                            <div class="module-label">Approve / Reject</div>
-                                            <div class="module-sub">Admission decisions</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked disabled></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check"></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check"></td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div class="module-name">
-                                        <div class="module-icon"><i class="fas fa-file-check"></i></div>
-                                        <div>
-                                            <div class="module-label">Verify Documents</div>
-                                            <div class="module-sub">Document verification</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked disabled></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check"></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check"></td>
-                            </tr>
-
-                            <!-- Students -->
-                            <tr class="module-group-row">
-                                <td colspan="5"><i class="fas fa-user-graduate" style="margin-right: 8px"></i>STUDENTS</td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div class="module-name">
-                                        <div class="module-icon"><i class="fas fa-eye"></i></div>
-                                        <div>
-                                            <div class="module-label">View Students</div>
-                                            <div class="module-sub">Access student records</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked disabled></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked></td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div class="module-name">
-                                        <div class="module-icon"><i class="fas fa-edit"></i></div>
-                                        <div>
-                                            <div class="module-label">Edit Students</div>
-                                            <div class="module-sub">Modify student records</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked disabled></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check"></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check"></td>
-                            </tr>
-
-                            <!-- Reports -->
-                            <tr class="module-group-row">
-                                <td colspan="5"><i class="fas fa-chart-bar" style="margin-right: 8px"></i>REPORTS & ANALYTICS</td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div class="module-name">
-                                        <div class="module-icon"><i class="fas fa-chart-pie"></i></div>
-                                        <div>
-                                            <div class="module-label">View Reports</div>
-                                            <div class="module-sub">Access analytics</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked disabled></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check"></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check"></td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div class="module-name">
-                                        <div class="module-icon"><i class="fas fa-download"></i></div>
-                                        <div>
-                                            <div class="module-label">Export Reports</div>
-                                            <div class="module-sub">Download report data</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked disabled></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check"></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check"></td>
-                            </tr>
-
-                            <!-- User Management -->
-                            <tr class="module-group-row">
-                                <td colspan="5"><i class="fas fa-users-cog" style="margin-right: 8px"></i>USER MANAGEMENT</td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div class="module-name">
-                                        <div class="module-icon"><i class="fas fa-users"></i></div>
-                                        <div>
-                                            <div class="module-label">Manage Users</div>
-                                            <div class="module-sub">Add, edit, delete users</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked disabled></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check"></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check"></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check"></td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div class="module-name">
-                                        <div class="module-icon"><i class="fas fa-shield-alt"></i></div>
-                                        <div>
-                                            <div class="module-label">Manage Roles</div>
-                                            <div class="module-sub">Create and edit roles</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked disabled></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check"></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check"></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check"></td>
-                            </tr>
-
-                            <!-- Settings -->
-                            <tr class="module-group-row">
-                                <td colspan="5"><i class="fas fa-cog" style="margin-right: 8px"></i>SETTINGS</td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div class="module-name">
-                                        <div class="module-icon"><i class="fas fa-sliders-h"></i></div>
-                                        <div>
-                                            <div class="module-label">System Settings</div>
-                                            <div class="module-sub">Configuration & preferences</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <input type="checkbox" class="perm-check" checked disabled></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check"></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check"></td>
-                                <td>
-                                    <input type="checkbox" class="perm-check"></td>
-                            </tr>
-                        </tbody>
-                    </table>
+                    <div class="matrix-table-wrapper">
+                        <table class="matrix-table" id="permissionMatrixTable">
+                            <thead id="matrixHead">
+                                <!-- Roles columns loaded by JavaScript -->
+                            </thead>
+                            <tbody id="matrixBody">
+                                <!-- Permission rows loaded by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
-        </div>
-    </main>
+        </main>
 
-    <form runat="server">
+        <!-- Create / Edit Role Modal -->
         <div class="modal-overlay" id="roleModal">
             <div class="modal-card">
                 <div class="modal-header">
@@ -1420,7 +932,6 @@
                 </div>
                 <div class="modal-body">
                     <div class="form-group">
-
                         <label class="form-label required" for="roleName">Role Name</label>
                         <asp:TextBox ID="roleName" runat="server" ClientIDMode="Static"
                             CssClass="form-control" MaxLength="50" placeholder="e.g., Marketing Manager" />
@@ -1431,9 +942,8 @@
                         <asp:RegularExpressionValidator ID="revRoleName" runat="server"
                             ControlToValidate="roleName" ValidationGroup="RoleValidation"
                             ValidationExpression="^[A-Za-z][A-Za-z0-9 &amp;_-]{1,49}$"
-                            ErrorMessage="Role name must be 2-50 characters and contain only letters, numbers, spaces, hyphens, underscores, or ampersands."
+                            ErrorMessage="Role name must be 2-50 characters."
                             CssClass="validation-error" Display="Dynamic" />
-
                     </div>
                     <div class="form-group">
                         <label class="form-label required" for="roleDesc">Description</label>
@@ -1446,8 +956,8 @@
                             Display="Dynamic" />
                         <asp:RegularExpressionValidator ID="revRoleDesc" runat="server"
                             ControlToValidate="roleDesc" ValidationGroup="RoleValidation"
-                            ValidationExpression="^[\s\S]{10,300}$"
-                            ErrorMessage="Description must be between 10 and 300 characters."
+                            ValidationExpression="^[\s\S]{5,300}$"
+                            ErrorMessage="Description must be between 5 and 300 characters."
                             CssClass="validation-error" Display="Dynamic" />
                     </div>
                     <div class="form-group">
@@ -1462,182 +972,350 @@
                             <div class="color-option" style="background: #8b5cf6" data-color="purple"></div>
                             <div class="color-option" style="background: #ec4899" data-color="pink"></div>
                         </div>
-                        <asp:HiddenField ID="selectedRoleColor" runat="server" ClientIDMode="Static" Value="primary" />
                         <asp:CustomValidator ID="cvRoleColor" runat="server"
                             ValidationGroup="RoleValidation" OnServerValidate="cvRoleColor_ServerValidate"
                             ValidateEmptyText="true" ErrorMessage="Select a role color."
                             CssClass="validation-error" Display="Dynamic" />
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Permissions</label>
-                        <div class="modal-permissions">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label class="form-label mb-0">Permissions</label>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-xs btn-outline-secondary" onclick="toggleAllModalPerms(true)" style="font-size:11px; padding:2px 8px; border-radius:4px; border:1px solid #ccc; background:#fff; cursor:pointer;">Select All</button>
+                                <button type="button" class="btn btn-xs btn-outline-secondary" onclick="toggleAllModalPerms(false)" style="font-size:11px; padding:2px 8px; border-radius:4px; border:1px solid #ccc; background:#fff; cursor:pointer;">Clear All</button>
+                            </div>
+                        </div>
+                        <div class="modal-permissions" id="modalPermissionsList">
+                            <!-- Dashboard -->
                             <div class="modal-perm-item">
-                                <div class="modal-perm-info">
-                                    <div class="modal-perm-icon"><i class="fas fa-home"></i></div>
-                                    <p class="modal-perm-name">Dashboard</p>
-                                </div>
+                                <div class="modal-perm-info"><div class="modal-perm-icon"><i class="fas fa-home"></i></div><p class="modal-perm-name">Dashboard</p></div>
                                 <div class="perm-toggle-group">
-                                    <button class="perm-toggle-btn active view" onclick="togglePermBtn(this)">View</button>
+                                    <button type="button" class="perm-toggle-btn" data-code="dashboard_view" onclick="togglePermBtn(this)">View</button>
                                 </div>
                             </div>
+                            <!-- Inquiries -->
                             <div class="modal-perm-item">
-                                <div class="modal-perm-info">
-                                    <div class="modal-perm-icon"><i class="fas fa-clipboard-list"></i></div>
-                                    <p class="modal-perm-name">Inquiries</p>
-                                </div>
+                                <div class="modal-perm-info"><div class="modal-perm-icon"><i class="fas fa-clipboard-list"></i></div><p class="modal-perm-name">Inquiries</p></div>
                                 <div class="perm-toggle-group">
-                                    <button class="perm-toggle-btn active view" onclick="togglePermBtn(this)">View</button>
-                                    <button class="perm-toggle-btn active create" onclick="togglePermBtn(this)">Create</button>
-                                    <button class="perm-toggle-btn edit" onclick="togglePermBtn(this)">Edit</button>
-                                    <button class="perm-toggle-btn delete" onclick="togglePermBtn(this)">Delete</button>
+                                    <button type="button" class="perm-toggle-btn" data-code="inquiries_view" onclick="togglePermBtn(this)">View</button>
+                                    <button type="button" class="perm-toggle-btn" data-code="inquiries_create" onclick="togglePermBtn(this)">Create</button>
+                                    <button type="button" class="perm-toggle-btn" data-code="inquiries_edit" onclick="togglePermBtn(this)">Edit</button>
+                                    <button type="button" class="perm-toggle-btn" data-code="inquiries_delete" onclick="togglePermBtn(this)">Delete</button>
                                 </div>
                             </div>
+                            <!-- Counseling -->
                             <div class="modal-perm-item">
-                                <div class="modal-perm-info">
-                                    <div class="modal-perm-icon"><i class="fas fa-user-tie"></i></div>
-                                    <p class="modal-perm-name">Counseling</p>
-                                </div>
+                                <div class="modal-perm-info"><div class="modal-perm-icon"><i class="fas fa-user-tie"></i></div><p class="modal-perm-name">Counseling</p></div>
                                 <div class="perm-toggle-group">
-                                    <button class="perm-toggle-btn active view" onclick="togglePermBtn(this)">View</button>
-                                    <button class="perm-toggle-btn active create" onclick="togglePermBtn(this)">Create</button>
-                                    <button class="perm-toggle-btn edit" onclick="togglePermBtn(this)">Edit</button>
-                                    <button class="perm-toggle-btn delete" onclick="togglePermBtn(this)">Delete</button>
+                                    <button type="button" class="perm-toggle-btn" data-code="counseling_view" onclick="togglePermBtn(this)">View</button>
+                                    <button type="button" class="perm-toggle-btn" data-code="counseling_create" onclick="togglePermBtn(this)">Create</button>
+                                    <button type="button" class="perm-toggle-btn" data-code="counseling_edit" onclick="togglePermBtn(this)">Edit</button>
+                                    <button type="button" class="perm-toggle-btn" data-code="counseling_delete" onclick="togglePermBtn(this)">Delete</button>
                                 </div>
                             </div>
+                            <!-- Follow-ups -->
                             <div class="modal-perm-item">
-                                <div class="modal-perm-info">
-                                    <div class="modal-perm-icon"><i class="fas fa-phone-alt"></i></div>
-                                    <p class="modal-perm-name">Follow-ups</p>
-                                </div>
+                                <div class="modal-perm-info"><div class="modal-perm-icon"><i class="fas fa-phone-alt"></i></div><p class="modal-perm-name">Follow-ups</p></div>
                                 <div class="perm-toggle-group">
-                                    <button class="perm-toggle-btn active view" onclick="togglePermBtn(this)">View</button>
-                                    <button class="perm-toggle-btn active create" onclick="togglePermBtn(this)">Create</button>
-                                    <button class="perm-toggle-btn edit" onclick="togglePermBtn(this)">Edit</button>
-                                    <button class="perm-toggle-btn delete" onclick="togglePermBtn(this)">Delete</button>
+                                    <button type="button" class="perm-toggle-btn" data-code="followups_view" onclick="togglePermBtn(this)">View</button>
+                                    <button type="button" class="perm-toggle-btn" data-code="followups_create" onclick="togglePermBtn(this)">Create</button>
+                                    <button type="button" class="perm-toggle-btn" data-code="followups_edit" onclick="togglePermBtn(this)">Edit</button>
+                                    <button type="button" class="perm-toggle-btn" data-code="followups_delete" onclick="togglePermBtn(this)">Delete</button>
                                 </div>
                             </div>
+                            <!-- Applications -->
                             <div class="modal-perm-item">
-                                <div class="modal-perm-info">
-                                    <div class="modal-perm-icon"><i class="fas fa-file-alt"></i></div>
-                                    <p class="modal-perm-name">Applications</p>
-                                </div>
+                                <div class="modal-perm-info"><div class="modal-perm-icon"><i class="fas fa-file-alt"></i></div><p class="modal-perm-name">Applications</p></div>
                                 <div class="perm-toggle-group">
-                                    <button class="perm-toggle-btn view" onclick="togglePermBtn(this)">View</button>
-                                    <button class="perm-toggle-btn create" onclick="togglePermBtn(this)">Create</button>
-                                    <button class="perm-toggle-btn edit" onclick="togglePermBtn(this)">Edit</button>
-                                    <button class="perm-toggle-btn delete" onclick="togglePermBtn(this)">Delete</button>
+                                    <button type="button" class="perm-toggle-btn" data-code="applications_view" onclick="togglePermBtn(this)">View</button>
+                                    <button type="button" class="perm-toggle-btn" data-code="applications_create" onclick="togglePermBtn(this)">Create</button>
+                                    <button type="button" class="perm-toggle-btn" data-code="applications_edit" onclick="togglePermBtn(this)">Edit</button>
+                                    <button type="button" class="perm-toggle-btn" data-code="applications_verify" onclick="togglePermBtn(this)">Verify</button>
+                                    <button type="button" class="perm-toggle-btn" data-code="applications_decide" onclick="togglePermBtn(this)">Decide</button>
+                                    <button type="button" class="perm-toggle-btn" data-code="applications_delete" onclick="togglePermBtn(this)">Delete</button>
                                 </div>
                             </div>
+                            <!-- Students -->
                             <div class="modal-perm-item">
-                                <div class="modal-perm-info">
-                                    <div class="modal-perm-icon"><i class="fas fa-user-graduate"></i></div>
-                                    <p class="modal-perm-name">Students</p>
-                                </div>
+                                <div class="modal-perm-info"><div class="modal-perm-icon"><i class="fas fa-user-graduate"></i></div><p class="modal-perm-name">Students</p></div>
                                 <div class="perm-toggle-group">
-                                    <button class="perm-toggle-btn active view" onclick="togglePermBtn(this)">View</button>
-                                    <button class="perm-toggle-btn create" onclick="togglePermBtn(this)">Create</button>
-                                    <button class="perm-toggle-btn edit" onclick="togglePermBtn(this)">Edit</button>
-                                    <button class="perm-toggle-btn delete" onclick="togglePermBtn(this)">Delete</button>
+                                    <button type="button" class="perm-toggle-btn" data-code="students_view" onclick="togglePermBtn(this)">View</button>
+                                    <button type="button" class="perm-toggle-btn" data-code="students_create" onclick="togglePermBtn(this)">Create</button>
+                                    <button type="button" class="perm-toggle-btn" data-code="students_edit" onclick="togglePermBtn(this)">Edit</button>
+                                    <button type="button" class="perm-toggle-btn" data-code="students_delete" onclick="togglePermBtn(this)">Delete</button>
                                 </div>
                             </div>
+                            <!-- Users -->
                             <div class="modal-perm-item">
-                                <div class="modal-perm-info">
-                                    <div class="modal-perm-icon"><i class="fas fa-chart-bar"></i></div>
-                                    <p class="modal-perm-name">Reports</p>
-                                </div>
+                                <div class="modal-perm-info"><div class="modal-perm-icon"><i class="fas fa-users-cog"></i></div><p class="modal-perm-name">Users</p></div>
                                 <div class="perm-toggle-group">
-                                    <button class="perm-toggle-btn view" onclick="togglePermBtn(this)">View</button>
-                                    <button class="perm-toggle-btn create" onclick="togglePermBtn(this)">Export</button>
+                                    <button type="button" class="perm-toggle-btn" data-code="users_view" onclick="togglePermBtn(this)">View</button>
+                                    <button type="button" class="perm-toggle-btn" data-code="users_create" onclick="togglePermBtn(this)">Create</button>
+                                    <button type="button" class="perm-toggle-btn" data-code="users_edit" onclick="togglePermBtn(this)">Edit</button>
+                                    <button type="button" class="perm-toggle-btn" data-code="users_delete" onclick="togglePermBtn(this)">Delete</button>
                                 </div>
                             </div>
+                            <!-- Reports -->
                             <div class="modal-perm-item">
-                                <div class="modal-perm-info">
-                                    <div class="modal-perm-icon"><i class="fas fa-users-cog"></i></div>
-                                    <p class="modal-perm-name">Users</p>
-                                </div>
+                                <div class="modal-perm-info"><div class="modal-perm-icon"><i class="fas fa-chart-bar"></i></div><p class="modal-perm-name">Reports</p></div>
                                 <div class="perm-toggle-group">
-                                    <button class="perm-toggle-btn view" onclick="togglePermBtn(this)">View</button>
-                                    <button class="perm-toggle-btn create" onclick="togglePermBtn(this)">Create</button>
-                                    <button class="perm-toggle-btn edit" onclick="togglePermBtn(this)">Edit</button>
-                                    <button class="perm-toggle-btn delete" onclick="togglePermBtn(this)">Delete</button>
+                                    <button type="button" class="perm-toggle-btn" data-code="reports_view" onclick="togglePermBtn(this)">View</button>
+                                    <button type="button" class="perm-toggle-btn" data-code="reports_export" onclick="togglePermBtn(this)">Export</button>
                                 </div>
                             </div>
+                            <!-- Settings -->
                             <div class="modal-perm-item">
-                                <div class="modal-perm-info">
-                                    <div class="modal-perm-icon"><i class="fas fa-cog"></i></div>
-                                    <p class="modal-perm-name">Settings</p>
-                                </div>
+                                <div class="modal-perm-info"><div class="modal-perm-icon"><i class="fas fa-cog"></i></div><p class="modal-perm-name">Settings</p></div>
                                 <div class="perm-toggle-group">
-                                    <button class="perm-toggle-btn full" onclick="togglePermBtn(this)">Full</button>
+                                    <button type="button" class="perm-toggle-btn" data-code="settings_full" onclick="togglePermBtn(this)">Full</button>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <asp:HiddenField ID="permissionData" runat="server" ClientIDMode="Static" />
-                    <asp:HiddenField ID="roleMode" runat="server" ClientIDMode="Static" Value="create" />
                     <asp:CustomValidator ID="cvPermissionData" runat="server"
                         ValidationGroup="RoleValidation" OnServerValidate="cvPermissionData_ServerValidate"
                         ValidateEmptyText="true" ErrorMessage="Select at least one permission."
                         CssClass="validation-error" Display="Dynamic" />
-                   
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" onclick="closeRoleModal()"><i class="fas fa-times"></i>Cancel</button>
-                    <asp:Button ID="btnSaveRole" runat="server" CssClass="btn btn-primary" Text="Save Role" ValidationGroup="RoleValidation" CausesValidation="true" OnClick="btnSaveRole_Click" OnClientClick="return prepareRolePermissions();" />
+                    <button type="button" class="btn btn-secondary" onclick="closeRoleModal()"><i class="fas fa-times"></i> Cancel</button>
+                    <asp:Button ID="btnSaveRole" runat="server" CssClass="btn btn-primary" Text="Save Role" 
+                        ValidationGroup="RoleValidation" CausesValidation="true" 
+                        OnClick="btnSaveRole_Click" OnClientClick="return prepareRolePermissions();" />
                 </div>
             </div>
         </div>
-    </form>
 
-    <!-- Delete Role Modal -->
-    <div class="modal-overlay" id="deleteRoleModal">
-        <div class="delete-modal-card">
-            <div class="delete-icon"><i class="fas fa-shield-alt"></i></div>
-            <h3 style="font-size: 20px; font-weight: 700; margin: 0 0 8px">Delete Role</h3>
-            <p style="font-size: 14px; color: var(--on-surface-variant); margin: 0 0 var(--spacing-xl); line-height: 1.6">Are you sure you want to delete the <strong id="deleteRoleName"></strong>role? All users with this role will be moved to the default "Staff" role.</p>
-            <div style="display: flex; gap: var(--spacing-md); justify-content: center">
-                <button type="button" class="btn btn-secondary" onclick="closeDeleteRoleModal()"><i class="fas fa-times"></i>Cancel</button>
-                <button type="button" class="btn btn-primary" style="background: linear-gradient(180deg,var(--danger),#dc2626); box-shadow: 0 4px 6px rgba(239,68,68,.3)" onclick="confirmDeleteRole()"><i class="fas fa-trash"></i>Delete Role</button>
+        <!-- Delete Role Modal -->
+        <div class="modal-overlay" id="deleteRoleModal">
+            <div class="delete-modal-card">
+                <div class="delete-icon"><i class="fas fa-shield-alt"></i></div>
+                <h3 style="font-size: 20px; font-weight: 700; margin: 0 0 8px">Delete Role</h3>
+                <p style="font-size: 14px; color: var(--on-surface-variant); margin: 0 0 var(--spacing-xl); line-height: 1.6">
+                    Are you sure you want to delete role <strong id="deleteRoleName"></strong>? This action cannot be undone. System roles and roles with active assigned users cannot be deleted.
+                </p>
+                <div style="display: flex; gap: var(--spacing-md); justify-content: center">
+                    <button type="button" class="btn btn-secondary" onclick="closeDeleteRoleModal()"><i class="fas fa-times"></i> Cancel</button>
+                    <asp:Button ID="btnConfirmDeleteRole" runat="server" CssClass="btn btn-primary" 
+                        Style="background: linear-gradient(180deg,var(--danger),#dc2626); box-shadow: 0 4px 6px rgba(239,68,68,.3)" 
+                        Text="Delete Role" OnClick="btnConfirmDeleteRole_Click" />
+                </div>
             </div>
         </div>
-    </div>
 
-
+    </form>
 
     <script>
-        // Sidebar
-        document.getElementById('sidebarToggle')?.addEventListener('click', function() {
-            document.getElementById('sidebar').classList.toggle('collapsed');
-            document.getElementById('mainContent').classList.toggle('sidebar-collapsed');
-        });
+        var rawRoles = <%= RolesJson %> || [];
+        var rawRolePerms = <%= RolePermissionsJson %> || {};
 
-        // Select Role Card
-        function selectRole(role) {
-            document.querySelectorAll('.role-card').forEach(c => c.classList.remove('active'));
-            event.currentTarget.classList.add('active');
+        var matrixDefinitions = [
+            { group: 'DASHBOARD', icon: 'fas fa-home', items: [
+                { code: 'dashboard_view', label: 'View Dashboard', sub: 'Access dashboard analytics', icon: 'fas fa-chart-line' }
+            ]},
+            { group: 'INQUIRIES', icon: 'fas fa-clipboard-list', items: [
+                { code: 'inquiries_view', label: 'View Inquiries', sub: 'Browse inquiry records', icon: 'fas fa-eye' },
+                { code: 'inquiries_create', label: 'Create Inquiries', sub: 'Add new inquiries', icon: 'fas fa-plus' },
+                { code: 'inquiries_edit', label: 'Edit Inquiries', sub: 'Modify inquiry details', icon: 'fas fa-edit' },
+                { code: 'inquiries_delete', label: 'Delete Inquiries', sub: 'Remove inquiry records', icon: 'fas fa-trash' }
+            ]},
+            { group: 'COUNSELING', icon: 'fas fa-user-tie', items: [
+                { code: 'counseling_view', label: 'View Counseling', sub: 'View counseling appointments', icon: 'fas fa-headset' },
+                { code: 'counseling_create', label: 'Schedule Counseling', sub: 'Book counseling sessions', icon: 'fas fa-calendar-plus' },
+                { code: 'counseling_edit', label: 'Update Counseling', sub: 'Edit notes & status', icon: 'fas fa-notes-medical' },
+                { code: 'counseling_delete', label: 'Cancel Counseling', sub: 'Remove counseling records', icon: 'fas fa-calendar-times' }
+            ]},
+            { group: 'FOLLOW-UPS', icon: 'fas fa-phone-alt', items: [
+                { code: 'followups_view', label: 'View Follow-ups', sub: 'Track scheduled calls & tasks', icon: 'fas fa-list-check' },
+                { code: 'followups_create', label: 'Add Follow-up', sub: 'Schedule call or reminder', icon: 'fas fa-phone-volume' },
+                { code: 'followups_edit', label: 'Update Follow-up', sub: 'Log outcome and remarks', icon: 'fas fa-comment-dots' },
+                { code: 'followups_delete', label: 'Delete Follow-up', sub: 'Remove follow-up logs', icon: 'fas fa-trash-alt' }
+            ]},
+            { group: 'APPLICATIONS', icon: 'fas fa-file-alt', items: [
+                { code: 'applications_view', label: 'View Applications', sub: 'Browse submitted applications', icon: 'fas fa-file-contract' },
+                { code: 'applications_create', label: 'Create Application', sub: 'Submit new student application', icon: 'fas fa-file-signature' },
+                { code: 'applications_edit', label: 'Edit Application', sub: 'Update application details', icon: 'fas fa-file-invoice' },
+                { code: 'applications_verify', label: 'Verify Documents', sub: 'Review & approve student docs', icon: 'fas fa-clipboard-check' },
+                { code: 'applications_decide', label: 'Admission Decision', sub: 'Approve or reject admission', icon: 'fas fa-stamp' },
+                { code: 'applications_delete', label: 'Delete Application', sub: 'Cancel application files', icon: 'fas fa-trash' }
+            ]},
+            { group: 'STUDENTS', icon: 'fas fa-user-graduate', items: [
+                { code: 'students_view', label: 'View Students', sub: 'Access enrolled student directory', icon: 'fas fa-address-book' },
+                { code: 'students_create', label: 'Enroll Student', sub: 'Register student profile', icon: 'fas fa-user-plus' },
+                { code: 'students_edit', label: 'Edit Student', sub: 'Update student demographics', icon: 'fas fa-user-edit' },
+                { code: 'students_delete', label: 'Delete Student', sub: 'Deactivate student records', icon: 'fas fa-user-times' }
+            ]},
+            { group: 'USERS & ROLES', icon: 'fas fa-users-cog', items: [
+                { code: 'users_view', label: 'View Users', sub: 'List staff and user accounts', icon: 'fas fa-users' },
+                { code: 'users_create', label: 'Create Users', sub: 'Provision new staff accounts', icon: 'fas fa-user-plus' },
+                { code: 'users_edit', label: 'Edit Users', sub: 'Modify user access & credentials', icon: 'fas fa-user-shield' },
+                { code: 'users_delete', label: 'Delete Users', sub: 'Remove staff accounts', icon: 'fas fa-user-minus' }
+            ]},
+            { group: 'REPORTS', icon: 'fas fa-chart-bar', items: [
+                { code: 'reports_view', label: 'View Reports', sub: 'Analytics & conversion metrics', icon: 'fas fa-chart-pie' },
+                { code: 'reports_export', label: 'Export Reports', sub: 'Download Excel / PDF reports', icon: 'fas fa-file-export' }
+            ]},
+            { group: 'SETTINGS', icon: 'fas fa-cog', items: [
+                { code: 'settings_full', label: 'System Settings', sub: 'Configuration & preferences', icon: 'fas fa-sliders-h' }
+            ]}
+        ];
+
+        function getRoleIconJs(color, name) {
+            color = (color || '').toLowerCase();
+            name = (name || '').toLowerCase();
+            if (name.indexOf('admin') !== -1 || color === 'admin') return 'fas fa-shield-alt';
+            if (name.indexOf('manager') !== -1 || color === 'manager') return 'fas fa-user-tie';
+            if (name.indexOf('counselor') !== -1 || color === 'counselor') return 'fas fa-headset';
+            if (name.indexOf('staff') !== -1 || color === 'staff') return 'fas fa-user';
+            if (name.indexOf('viewer') !== -1 || color === 'viewer') return 'fas fa-eye';
+            return 'fas fa-user-shield';
+        }
+
+        function initPermissionMatrix() {
+            var thead = document.getElementById('matrixHead');
+            var tbody = document.getElementById('matrixBody');
+            if (!thead || !tbody) return;
+
+            // Render Head
+            var headHtml = '<tr><th>Module / Permission</th>';
+            rawRoles.forEach(function(r) {
+                var icon = getRoleIconJs(r.color, r.role_name);
+                headHtml += '<th><div class="role-col-header">' +
+                    '<div class="role-col-icon ' + escapeHtml(r.color) + '"><i class="' + icon + '"></i></div>' +
+                    '<span class="role-col-name">' + escapeHtml(r.role_name) + '</span>' +
+                    '</div></th>';
+            });
+            headHtml += '</tr>';
+            thead.innerHTML = headHtml;
+
+            // Render Body
+            var bodyHtml = '';
+            var colCount = rawRoles.length + 1;
+
+            matrixDefinitions.forEach(function(group) {
+                bodyHtml += '<tr class="module-group-row"><td colspan="' + colCount + '">' +
+                    '<i class="' + group.icon + '" style="margin-right: 8px"></i>' + escapeHtml(group.group) + '</td></tr>';
+
+                group.items.forEach(function(item) {
+                    bodyHtml += '<tr><td><div class="module-name">' +
+                        '<div class="module-icon"><i class="' + item.icon + '"></i></div>' +
+                        '<div><div class="module-label">' + escapeHtml(item.label) + '</div>' +
+                        '<div class="module-sub">' + escapeHtml(item.sub) + '</div></div>' +
+                        '</div></td>';
+
+                    rawRoles.forEach(function(role) {
+                        var rolePerms = rawRolePerms[role.id] || [];
+                        var isChecked = rolePerms.indexOf(item.code) !== -1;
+                        var isSuperAdmin = (role.id === 1 || (role.is_system == 1 && role.role_name.toLowerCase().indexOf('admin') !== -1));
+
+                        var checkedAttr = (isChecked || isSuperAdmin) ? 'checked' : '';
+                        var disabledAttr = isSuperAdmin ? 'disabled title="Super Admin always retains all permissions"' : '';
+
+                        bodyHtml += '<td><input type="checkbox" class="perm-check" ' +
+                            'data-role-id="' + role.id + '" ' +
+                            'data-perm="' + item.code + '" ' +
+                            checkedAttr + ' ' + disabledAttr + '></td>';
+                    });
+
+                    bodyHtml += '</tr>';
+                });
+            });
+
+            tbody.innerHTML = bodyHtml;
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function selectRoleCard(roleId) {
+            document.querySelectorAll('.role-card').forEach(function(c) {
+                c.classList.remove('active');
+            });
+            var sel = document.querySelector('.role-card-' + roleId);
+            if (sel) sel.classList.add('active');
         }
 
         // Color Picker
-        document.querySelectorAll('.color-option').forEach(opt => {
+        document.querySelectorAll('.color-option').forEach(function(opt) {
             opt.addEventListener('click', function() {
-                document.querySelectorAll('.color-option').forEach(o => o.classList.remove('selected'));
-                this.classList.add('selected');
-                document.getElementById('selectedRoleColor').value = this.getAttribute('data-color') || '';
+                var color = this.getAttribute('data-color') || 'primary';
+                setRoleColor(color);
             });
         });
 
-        // Permission Toggle
+        function setRoleColor(color) {
+            document.getElementById('selectedRoleColor').value = color;
+            document.querySelectorAll('.color-option').forEach(function(o) {
+                if (o.getAttribute('data-color') === color) {
+                    o.classList.add('selected');
+                } else {
+                    o.classList.remove('selected');
+                }
+            });
+        }
+
+        // Permission Toggle Button in Modal
         function togglePermBtn(btn) {
             btn.classList.toggle('active');
         }
 
-        // Create/Edit Role Modal
-        function openCreateRoleModal(mode, name = '', desc = '') {
-            document.getElementById('roleModalTitle').textContent = mode === 'edit' ? 'Edit Role: ' + (name || 'System Role') : 'Create New Role';
-            document.getElementById('roleName').value = name;
-            document.getElementById('roleDesc').value = desc;
+        function toggleAllModalPerms(enable) {
+            document.querySelectorAll('#modalPermissionsList .perm-toggle-btn').forEach(function(btn) {
+                if (enable) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+        }
+
+        // Open Create or Edit Modal
+        function openCreateRoleModal(mode, roleId) {
             document.getElementById('roleMode').value = mode || 'create';
+            var title = document.getElementById('roleModalTitle');
+            var txtName = document.getElementById('roleName');
+            var txtDesc = document.getElementById('roleDesc');
+            var hfId = document.getElementById('hfEditRoleId');
+
+            if (mode === 'edit' && roleId) {
+                hfId.value = roleId;
+                var r = rawRoles.find(function(x) { return x.id == roleId; });
+                if (r) {
+                    title.textContent = 'Edit Role: ' + r.role_name;
+                    txtName.value = r.role_name;
+                    txtDesc.value = r.description || '';
+                    setRoleColor(r.color || 'primary');
+                    
+                    var perms = rawRolePerms[roleId] || [];
+                    document.querySelectorAll('#modalPermissionsList .perm-toggle-btn').forEach(function(btn) {
+                        var code = btn.getAttribute('data-code');
+                        if (perms.indexOf(code) !== -1) {
+                            btn.classList.add('active');
+                        } else {
+                            btn.classList.remove('active');
+                        }
+                    });
+                }
+            } else {
+                hfId.value = '0';
+                title.textContent = 'Create New Role';
+                txtName.value = '';
+                txtDesc.value = '';
+                setRoleColor('primary');
+                document.querySelectorAll('#modalPermissionsList .perm-toggle-btn').forEach(function(btn) {
+                    btn.classList.remove('active');
+                });
+            }
+
             document.getElementById('roleModal').classList.add('show');
+        }
+
+        function editRoleFromCard(roleId) {
+            openCreateRoleModal('edit', roleId);
         }
 
         function closeRoleModal() {
@@ -1645,37 +1323,19 @@
         }
 
         function prepareRolePermissions() {
-            var buttons = document.querySelectorAll('#roleModal .perm-toggle-btn.active');
-            var permissions = [];
-            buttons.forEach(function (button) {
-                var row = button.closest('.modal-perm-item');
-                if (row) {
-                    var permissionName = row.querySelector('.modal-perm-name').textContent.trim();
-                    permissions.push(permissionName + ':' + button.textContent.trim());
-                }
+            var perms = [];
+            document.querySelectorAll('#modalPermissionsList .perm-toggle-btn.active').forEach(function(btn) {
+                var code = btn.getAttribute('data-code');
+                if (code) perms.push(code);
             });
-            document.getElementById('permissionData').value = JSON.stringify(permissions);
+            document.getElementById('permissionData').value = JSON.stringify(perms);
             return true;
         }
 
-        function saveRole() {
-            // Keep this function only for compatibility with any existing callers.
-            var buttons = document.querySelectorAll('#roleModal .perm-toggle-btn.active');
-            var permissions = [];
-            buttons.forEach(function (button) {
-                var row = button.closest('.modal-perm-item');
-                if (row) {
-                    var permissionName = row.querySelector('.modal-perm-name').textContent.trim();
-                    permissions.push(permissionName + ':' + button.textContent.trim());
-                }
-            });
-            document.getElementById('permissionData').value = JSON.stringify(permissions);
-            document.getElementById('<%= btnSaveRole.ClientID %>').click();
-        }
-
         // Delete Role Modal
-        function openDeleteRoleModal(name) {
-            document.getElementById('deleteRoleName').textContent = name;
+        function deleteRoleFromCard(roleId, roleName) {
+            document.getElementById('hfDeleteRoleId').value = roleId;
+            document.getElementById('deleteRoleName').textContent = roleName;
             document.getElementById('deleteRoleModal').classList.add('show');
         }
 
@@ -1683,22 +1343,33 @@
             document.getElementById('deleteRoleModal').classList.remove('show');
         }
 
-        function confirmDeleteRole() {
-            alert('Role deleted!');
-            closeDeleteRoleModal();
+        // Save Matrix
+        function savePermissionMatrix() {
+            var matrix = {};
+            rawRoles.forEach(function(r) {
+                matrix[r.id] = [];
+            });
+
+            document.querySelectorAll('#permissionMatrixTable input.perm-check').forEach(function(cb) {
+                var roleId = cb.getAttribute('data-role-id');
+                var perm = cb.getAttribute('data-perm');
+                if (cb.checked && roleId && perm) {
+                    if (!matrix[roleId]) matrix[roleId] = [];
+                    matrix[roleId].push(perm);
+                }
+            });
+
+            document.getElementById('matrixData').value = JSON.stringify(matrix);
+            document.getElementById('btnSaveMatrix').click();
         }
 
         // Close modals on overlay click
-        document.getElementById('roleModal').addEventListener('click', function(e) { if (e.target === this) closeRoleModal(); });
-        document.getElementById('deleteRoleModal').addEventListener('click', function(e) { if (e.target === this) closeDeleteRoleModal(); });
+        document.getElementById('roleModal')?.addEventListener('click', function(e) { if (e.target === this) closeRoleModal(); });
+        document.getElementById('deleteRoleModal')?.addEventListener('click', function(e) { if (e.target === this) closeDeleteRoleModal(); });
 
-        // Save Matrix
-        document.getElementById('saveMatrixBtn').addEventListener('click', function() {
-            alert('Permission matrix saved successfully!');
+        // Initialize table on DOM ready
+        document.addEventListener('DOMContentLoaded', function() {
+            initPermissionMatrix();
         });
-
-        // Mobile);
-        
     </script>
-
 </asp:Content>
