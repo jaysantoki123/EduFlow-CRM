@@ -1,6 +1,7 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Counselor/Site1.Master" AutoEventWireup="true" CodeBehind="Report.aspx.cs" Inherits="EduFlow.Counselor.Report" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Counselor/Site1.Master" AutoEventWireup="true" CodeBehind="Report.aspx.cs" Inherits="EduFlow.Counselor.Report" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="TitleContent" runat="server">
+    Counselor Performance Report - EduFlow
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="HeadContent" runat="server">
     <style>
@@ -787,4 +788,128 @@
 
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="MainContent" runat="server">
+    <main class="main-content" id="mainContent">
+        <header class="topbar">
+            <div class="topbar-left">
+                <div class="topbar-search">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search counselor report..." />
+                </div>
+            </div>
+        </header>
+
+        <form id="form1" runat="server">
+            <div class="content-area">
+                <div class="report-header">
+                    <div class="report-header-content">
+                        <div>
+                            <h1>Counselor Performance Report</h1>
+                            <p>Live conversion funnel, counseling execution, and application progress for <asp:Literal ID="litCounselorName" runat="server" /></p>
+                        </div>
+                        <div class="header-controls">
+                            <button type="button" class="header-btn" onclick="window.print()">
+                                <i class="fas fa-print"></i> Print Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary KPI Cards -->
+                <div class="team-summary">
+                    <div class="summary-card">
+                        <div class="summary-icon" style="background: rgba(79,70,229,0.1); color: var(--primary);"><i class="fas fa-users"></i></div>
+                        <h3 class="summary-value"><asp:Literal ID="litAssignedInquiries" runat="server" Text="0" /></h3>
+                        <p class="summary-label">Assigned Inquiries</p>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon" style="background: rgba(245,158,11,0.1); color: var(--warning);"><i class="fas fa-user-tie"></i></div>
+                        <h3 class="summary-value"><asp:Literal ID="litCompletedSessions" runat="server" Text="0" /></h3>
+                        <p class="summary-label">Completed Sessions</p>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon" style="background: rgba(14,165,233,0.1); color: #0284c7;"><i class="fas fa-file-signature"></i></div>
+                        <h3 class="summary-value"><asp:Literal ID="litApplications" runat="server" Text="0" /></h3>
+                        <p class="summary-label">Submitted Applications</p>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon" style="background: rgba(34,197,94,0.1); color: var(--success);"><i class="fas fa-chart-line"></i></div>
+                        <h3 class="summary-value"><asp:Literal ID="litConversionRate" runat="server" Text="0%" /></h3>
+                        <p class="summary-label">Conversion Rate</p>
+                    </div>
+                </div>
+
+                <!-- Pipeline Progress & Course Breakdown -->
+                <div class="leaderboard-section">
+                    <div class="leaderboard-header">
+                        <div class="leaderboard-title">
+                            <div class="leaderboard-icon"><i class="fas fa-trophy"></i></div>
+                            <div>
+                                <h3>Pipeline &amp; Course Conversion Breakdown</h3>
+                                <p>Real-time performance across your assigned programs</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="target-section">
+                        <div class="target-grid">
+                            <div class="target-item">
+                                <div class="target-header">
+                                    <span class="target-name">Counseling Completion</span>
+                                    <span class="target-values"><asp:Literal ID="litCounselingRatio" runat="server" Text="0 / 0" /></span>
+                                </div>
+                                <div class="target-bar"><div class="target-fill on-track" style="width: 100%"></div></div>
+                                <div class="target-status on-track">Completed vs Scheduled Sessions</div>
+                            </div>
+                            <div class="target-item">
+                                <div class="target-header">
+                                    <span class="target-name">Inquiry Conversion</span>
+                                    <span class="target-values"><asp:Literal ID="litConvertedRatio" runat="server" Text="0 / 0" /></span>
+                                </div>
+                                <div class="target-bar"><div class="target-fill exceeded" style="width: 100%"></div></div>
+                                <div class="target-status exceeded">Inquiries Converted to Applications</div>
+                            </div>
+                            <div class="target-item">
+                                <div class="target-header">
+                                    <span class="target-name">Pending Follow-ups</span>
+                                    <span class="target-values"><asp:Literal ID="litPendingFollowups" runat="server" Text="0" /></span>
+                                </div>
+                                <div class="target-bar"><div class="target-fill behind" style="width: 100%"></div></div>
+                                <div class="target-status behind">Active Follow-up Queue</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-4">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Course Program</th>
+                                        <th>Assigned Inquiries</th>
+                                        <th>Converted</th>
+                                        <th>Applications Submitted</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <asp:Repeater ID="rptCourseBreakdown" runat="server">
+                                        <ItemTemplate>
+                                            <tr>
+                                                <td><strong><%# Server.HtmlEncode(Convert.ToString(Eval("course_name"))) %></strong></td>
+                                                <td><%# Eval("total_inquiries") %></td>
+                                                <td><span class="badge bg-success-subtle text-success"><%# Eval("converted_inquiries") %></span></td>
+                                                <td><span class="badge bg-primary-subtle text-primary"><%# Eval("total_applications") %></span></td>
+                                            </tr>
+                                        </ItemTemplate>
+                                    </asp:Repeater>
+                                </tbody>
+                            </table>
+                            <asp:Panel ID="pnlNoData" runat="server" Visible="false" CssClass="text-center text-muted py-4">
+                                No course inquiry statistics recorded for your account yet.
+                            </asp:Panel>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </main>
 </asp:Content>
