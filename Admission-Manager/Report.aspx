@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Report.aspx.cs" Inherits="EduFlow.Admission_Manager.Report" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Report.aspx.cs" Inherits="EduFlow.Admission_Manager.Report" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="TitleContent" runat="server">
     Reports & Analytics - Education CRM
 </asp:Content>
@@ -36,6 +36,7 @@
             display: flex;
             align-items: center;
             gap: 8px;
+            text-decoration: none;
         }
 
         .report-tab-btn:hover {
@@ -94,9 +95,10 @@
             display: flex;
             align-items: center;
             gap: 6px;
+            text-decoration: none;
         }
 
-        .export-btn-pdf:hover { background: #dc2626; transform: translateY(-1px); }
+        .export-btn-pdf:hover { background: #dc2626; transform: translateY(-1px); color: white; }
 
         .export-btn-excel {
             background: rgba(34, 197, 94, 0.9);
@@ -111,9 +113,10 @@
             display: flex;
             align-items: center;
             gap: 6px;
+            text-decoration: none;
         }
 
-        .export-btn-excel:hover { background: #16a34a; transform: translateY(-1px); }
+        .export-btn-excel:hover { background: #16a34a; transform: translateY(-1px); color: white; }
 
         .filter-bar {
             background: rgba(255, 255, 255, .8);
@@ -170,15 +173,16 @@
     </style>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="MainContent" runat="server">
-     <main class="main-content" id="mainContent">
+    <form id="formReport" runat="server">
+        <main class="main-content" id="mainContent">
             <header class="topbar">
                 <div class="topbar-left">
-                    <button class="sidebar-toggle" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+                    <button type="button" class="sidebar-toggle" id="sidebarToggle"><i class="fas fa-bars"></i></button>
                     <div class="topbar-search"><i class="fas fa-search"></i><input type="text" placeholder="Search analytics & reports..."></div>
                 </div>
                 <div class="topbar-right">
-                    <button class="topbar-icon-btn"><i class="fas fa-bell"></i><span class="badge"></span></button>
-                    <button class="topbar-icon-btn"><i class="fas fa-user-circle"></i></button>
+                    <button type="button" class="topbar-icon-btn"><i class="fas fa-bell"></i><span class="badge"></span></button>
+                    <button type="button" class="topbar-icon-btn"><i class="fas fa-user-circle"></i></button>
                 </div>
             </header>
 
@@ -193,14 +197,14 @@
 
                 <!-- 8 Interactive Report Navigation Tabs -->
                 <div class="reports-nav-tabs" id="reportTabs">
-                    <button class="report-tab-btn active" data-report="inquiry"><i class="fas fa-clipboard-list"></i> Inquiry Report</button>
-                    <button class="report-tab-btn" data-report="counseling"><i class="fas fa-user-tie"></i> Counseling Report</button>
-                    <button class="report-tab-btn" data-report="followup"><i class="fas fa-phone-alt"></i> Follow-up Report</button>
-                    <button class="report-tab-btn" data-report="application"><i class="fas fa-file-alt"></i> Application Report</button>
-                    <button class="report-tab-btn" data-report="admission"><i class="fas fa-user-check"></i> Admission Report</button>
-                    <button class="report-tab-btn" data-report="student"><i class="fas fa-user-graduate"></i> Student Report</button>
-                    <button class="report-tab-btn" data-report="course"><i class="fas fa-book"></i> Course Report</button>
-                    <button class="report-tab-btn" data-report="counselor-performance"><i class="fas fa-award"></i> Counselor Performance</button>
+                    <a href="Report.aspx" class="report-tab-btn active"><i class="fas fa-chart-line"></i> Overview</a>
+                    <a href="Inquiry_Report.aspx" class="report-tab-btn"><i class="fas fa-clipboard-list"></i> Inquiry Report</a>
+                    <a href="Admission_Report.aspx" class="report-tab-btn"><i class="fas fa-user-check"></i> Admission Report</a>
+                    <a href="Counseling_History.aspx" class="report-tab-btn"><i class="fas fa-user-tie"></i> Counseling Report</a>
+                    <a href="Followup_List.aspx" class="report-tab-btn"><i class="fas fa-phone-alt"></i> Follow-up Report</a>
+                    <a href="Application_List.aspx" class="report-tab-btn"><i class="fas fa-file-alt"></i> Application Report</a>
+                    <a href="Student_List.aspx" class="report-tab-btn"><i class="fas fa-user-graduate"></i> Student Report</a>
+                    <a href="Course_List.aspx" class="report-tab-btn"><i class="fas fa-book"></i> Course Report</a>
                 </div>
 
                 <!-- Active Report Content Body -->
@@ -208,12 +212,12 @@
                     <!-- Dynamic Report Banner -->
                     <div class="report-header">
                         <div>
-                            <h1 id="reportBannerTitle"><i class="fas fa-clipboard-list me-2"></i>Inquiry Analytics Report</h1>
-                            <p id="reportBannerSub">Detailed breakdown of lead generation channels, conversion rates, and inquiry statuses</p>
+                            <h1 id="reportBannerTitle"><i class="fas fa-clipboard-list me-2"></i>Executive Analytics Overview</h1>
+                            <p id="reportBannerSub">Detailed breakdown of lead generation channels, conversion rates, and program status</p>
                         </div>
                         <div class="header-controls">
-                            <button class="export-btn-pdf" onclick="exportPDF()"><i class="fas fa-file-pdf"></i> Export PDF</button>
-                            <button class="export-btn-excel" onclick="exportExcel()"><i class="fas fa-file-excel"></i> Export Excel</button>
+                            <button type="button" class="export-btn-pdf" onclick="window.print()"><i class="fas fa-file-pdf"></i> Export PDF</button>
+                            <a href="Inquiry_Report.aspx" class="export-btn-excel"><i class="fas fa-table"></i> Detailed Reports</a>
                         </div>
                     </div>
 
@@ -222,19 +226,37 @@
                         <div class="filter-row">
                             <div class="filter-group">
                                 <label class="filter-label">Date Range</label>
-                                <select class="filter-select"><option>This Month</option><option>Last 30 Days</option><option>Last Quarter</option><option>Academic Year 2024</option></select>
+                                <asp:DropDownList ID="ddlDateRange" runat="server" CssClass="filter-select" AutoPostBack="true" OnSelectedIndexChanged="Filter_Changed">
+                                    <asp:ListItem Value="all">All Time</asp:ListItem>
+                                    <asp:ListItem Value="month" Selected="True">This Month</asp:ListItem>
+                                    <asp:ListItem Value="last30">Last 30 Days</asp:ListItem>
+                                    <asp:ListItem Value="quarter">Last Quarter</asp:ListItem>
+                                    <asp:ListItem Value="year">This Year</asp:ListItem>
+                                </asp:DropDownList>
                             </div>
                             <div class="filter-group">
                                 <label class="filter-label">Department / Course</label>
-                                <select class="filter-select"><option>All Departments</option><option>B.Tech CSE</option><option>MBA Finance</option><option>BCA</option></select>
+                                <asp:DropDownList ID="ddlCourseFilter" runat="server" CssClass="filter-select" AutoPostBack="true" OnSelectedIndexChanged="Filter_Changed">
+                                    <asp:ListItem Value="all">All Departments / Courses</asp:ListItem>
+                                </asp:DropDownList>
                             </div>
                             <div class="filter-group">
                                 <label class="filter-label">Assigned Staff / Counselor</label>
-                                <select class="filter-select"><option>All Counselors</option><option>Sarah Patel</option><option>Rahul Gupta</option><option>Meera Patil</option></select>
+                                <asp:DropDownList ID="ddlCounselorFilter" runat="server" CssClass="filter-select" AutoPostBack="true" OnSelectedIndexChanged="Filter_Changed">
+                                    <asp:ListItem Value="all">All Counselors</asp:ListItem>
+                                </asp:DropDownList>
                             </div>
                             <div class="filter-group">
                                 <label class="filter-label">Status Filter</label>
-                                <select class="filter-select"><option>All Statuses</option><option>Active / Converted</option><option>Pending</option><option>Lost / Closed</option></select>
+                                <asp:DropDownList ID="ddlStatusFilter" runat="server" CssClass="filter-select" AutoPostBack="true" OnSelectedIndexChanged="Filter_Changed">
+                                    <asp:ListItem Value="all">All Statuses</asp:ListItem>
+                                    <asp:ListItem Value="New">New</asp:ListItem>
+                                    <asp:ListItem Value="Contacted">Contacted</asp:ListItem>
+                                    <asp:ListItem Value="Qualified">Qualified</asp:ListItem>
+                                    <asp:ListItem Value="In Progress">In Progress</asp:ListItem>
+                                    <asp:ListItem Value="Converted">Converted</asp:ListItem>
+                                    <asp:ListItem Value="Lost">Lost</asp:ListItem>
+                                </asp:DropDownList>
                             </div>
                         </div>
                     </div>
@@ -243,22 +265,22 @@
                     <div class="kpi-row" id="kpiContainer">
                         <div class="kpi-mini">
                             <div class="kpi-mini-icon" style="background:rgba(79,70,229,.1);color:var(--primary)"><i class="fas fa-inbox"></i></div>
-                            <p class="kpi-mini-value" style="color:var(--primary)">1,284</p>
+                            <p class="kpi-mini-value" style="color:var(--primary)"><asp:Literal ID="litTotalInquiries" runat="server">0</asp:Literal></p>
                             <p class="kpi-mini-label">Total Inquiries</p>
                         </div>
                         <div class="kpi-mini">
                             <div class="kpi-mini-icon" style="background:rgba(0,81,213,.1);color:var(--info)"><i class="fas fa-star"></i></div>
-                            <p class="kpi-mini-value" style="color:var(--info)">342</p>
+                            <p class="kpi-mini-value" style="color:var(--info)"><asp:Literal ID="litNewThisMonth" runat="server">0</asp:Literal></p>
                             <p class="kpi-mini-label">New This Month</p>
                         </div>
                         <div class="kpi-mini">
                             <div class="kpi-mini-icon" style="background:rgba(34,197,94,.1);color:var(--success)"><i class="fas fa-check-circle"></i></div>
-                            <p class="kpi-mini-value" style="color:var(--success)">856</p>
+                            <p class="kpi-mini-value" style="color:var(--success)"><asp:Literal ID="litConvertedLeads" runat="server">0</asp:Literal></p>
                             <p class="kpi-mini-label">Converted Leads</p>
                         </div>
                         <div class="kpi-mini">
                             <div class="kpi-mini-icon" style="background:rgba(0,109,98,.1);color:var(--tertiary)"><i class="fas fa-percentage"></i></div>
-                            <p class="kpi-mini-value" style="color:var(--tertiary)">66.7%</p>
+                            <p class="kpi-mini-value" style="color:var(--tertiary)"><asp:Literal ID="litConversionRate" runat="server">0%</asp:Literal></p>
                             <p class="kpi-mini-label">Conversion Rate</p>
                         </div>
                     </div>
@@ -266,8 +288,8 @@
                     <!-- Report Table Breakdown -->
                     <div class="report-table-card">
                         <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
-                            <h3 class="headline-sm mb-0" id="tableTitle">Report Data Matrix</h3>
-                            <span class="text-muted small">Generated on Dec 16, 2024</span>
+                            <h3 class="headline-sm mb-0" id="tableTitle">Program Performance Data Matrix</h3>
+                            <span class="text-muted small">Generated on <asp:Literal ID="litGeneratedDate" runat="server" /></span>
                         </div>
                         <div style="overflow-x:auto">
                             <table class="report-table" id="reportTable">
@@ -275,16 +297,27 @@
                                     <tr>
                                         <th>Program / Category</th>
                                         <th>Total Count</th>
-                                        <th>In Progress</th>
+                                        <th>In Progress / Active</th>
                                         <th>Completed / Converted</th>
                                         <th>Success Rate %</th>
                                     </tr>
                                 </thead>
                                 <tbody id="reportTableBody">
-                                    <tr><td class="fw-semibold">B.Tech Computer Science</td><td>320</td><td>45</td><td>225</td><td><span class="badge bg-success-subtle text-success">70.3%</span></td></tr>
-                                    <tr><td class="fw-semibold">MBA Finance</td><td>245</td><td>38</td><td>172</td><td><span class="badge bg-success-subtle text-success">70.2%</span></td></tr>
-                                    <tr><td class="fw-semibold">BCA</td><td>198</td><td>32</td><td>128</td><td><span class="badge bg-warning-subtle text-warning">64.6%</span></td></tr>
-                                    <tr><td class="fw-semibold">M.Tech Artificial Intelligence</td><td>125</td><td>22</td><td>82</td><td><span class="badge bg-success-subtle text-success">65.6%</span></td></tr>
+                                    <asp:Repeater ID="rptReportMatrix" runat="server">
+                                        <ItemTemplate>
+                                            <tr>
+                                                <td class="fw-semibold"><%# Eval("CourseName") %></td>
+                                                <td><%# Eval("TotalCount") %></td>
+                                                <td><%# Eval("InProgress") %></td>
+                                                <td><%# Eval("Converted") %></td>
+                                                <td>
+                                                    <span class='badge <%# Convert.ToDouble(Eval("SuccessRate")) >= 60 ? "bg-success-subtle text-success" : "bg-warning-subtle text-warning" %>'>
+                                                        <%# string.Format("{0:F1}%", Eval("SuccessRate")) %>
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        </ItemTemplate>
+                                    </asp:Repeater>
                                 </tbody>
                             </table>
                         </div>
@@ -292,4 +325,5 @@
                 </div>
             </div>
         </main>
+    </form>
 </asp:Content>

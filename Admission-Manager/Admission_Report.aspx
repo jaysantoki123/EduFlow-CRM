@@ -488,11 +488,17 @@
 </asp:Content>
 
 <asp:Content ID="Content3" ContentPlaceHolderID="MainContent" runat="server">
+    <form id="formAdmissionReport" runat="server">
     <main class="main-content" id="mainContent">
         <header class="topbar">
-            <div class="topbar-search">
-                <i class="fas fa-search"></i>
-                <input type="text" placeholder="Search applications, students...">
+            <div class="topbar-left">
+                <div class="topbar-search">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search applications, students...">
+                </div>
+            </div>
+            <div class="topbar-right">
+                <a href="Report.aspx" class="header-btn" style="color:var(--primary); background:var(--surface-container); padding:6px 12px; border-radius:var(--radius-md); text-decoration:none;"><i class="fas fa-arrow-left"></i> Reports Hub</a>
             </div>
         </header>
 
@@ -503,13 +509,11 @@
                     <p>Complete admission pipeline analysis and enrollment statistics</p>
                 </div>
                 <div class="header-controls">
-                    <button class="header-btn">
-                        <i class="fas fa-download"></i>Export
-                            PDF</button>
-                    <button class="header-btn">
-                                <i class="fas fa-file-excel"></i>
-                                Excel</button>
-                    <button class="header-btn"><i class="fas fa-print"></i>Print</button>
+                    <button type="button" class="header-btn" onclick="window.print()">
+                        <i class="fas fa-download"></i>Export PDF</button>
+                    <a href="Inquiry_Report.aspx" class="header-btn" style="text-decoration:none;">
+                        <i class="fas fa-clipboard-list"></i>Inquiry Report</a>
+                    <button type="button" class="header-btn" onclick="window.print()"><i class="fas fa-print"></i>Print</button>
                 </div>
             </div>
 
@@ -517,40 +521,40 @@
             <div class="filter-bar">
                 <div class="filter-row">
                     <div class="filter-group">
-                        <label class="filter-label">Academic Year</label><select
-                            class="filter-select">
-                            <option>2024-2025</option>
-                            <option>2023-2024</option>
-                            <option>2022-2023</option>
-                        </select>
+                        <label class="filter-label">Academic Year</label>
+                        <asp:DropDownList ID="ddlAcademicYear" runat="server" CssClass="filter-select" AutoPostBack="true" OnSelectedIndexChanged="Filter_Changed">
+                            <asp:ListItem Value="2024" Selected="True">2024-2025</asp:ListItem>
+                            <asp:ListItem Value="2023">2023-2024</asp:ListItem>
+                            <asp:ListItem Value="2022">2022-2023</asp:ListItem>
+                            <asp:ListItem Value="all">All Years</asp:ListItem>
+                        </asp:DropDownList>
                     </div>
                     <div class="filter-group">
-                        <label class="filter-label">Course</label><select
-                            class="filter-select">
-                            <option>All Courses</option>
-                            <option>B.Tech</option>
-                            <option>MBA</option>
-                            <option>BCA</option>
-                        </select>
+                        <label class="filter-label">Course</label>
+                        <asp:DropDownList ID="ddlCourse" runat="server" CssClass="filter-select" AutoPostBack="true" OnSelectedIndexChanged="Filter_Changed">
+                            <asp:ListItem Value="all">All Courses</asp:ListItem>
+                        </asp:DropDownList>
                     </div>
                     <div class="filter-group">
-                        <label class="filter-label">Category</label><select
-                            class="filter-select">
-                            <option>All Categories</option>
-                            <option>General</option>
-                            <option>OBC</option>
-                            <option>SC/ST</option>
-                        </select>
+                        <label class="filter-label">Category</label>
+                        <asp:DropDownList ID="ddlCategory" runat="server" CssClass="filter-select" AutoPostBack="true" OnSelectedIndexChanged="Filter_Changed">
+                            <asp:ListItem Value="all">All Categories</asp:ListItem>
+                            <asp:ListItem Value="General">General</asp:ListItem>
+                            <asp:ListItem Value="OBC">OBC</asp:ListItem>
+                            <asp:ListItem Value="SC/ST">SC/ST</asp:ListItem>
+                        </asp:DropDownList>
                     </div>
                     <div class="filter-group">
-                        <label class="filter-label">Status</label><select
-                            class="filter-select">
-                            <option>All Status</option>
-                            <option>Submitted</option>
-                            <option>Approved</option>
-                            <option>Enrolled</option>
-                            <option>Rejected</option>
-                        </select>
+                        <label class="filter-label">Status</label>
+                        <asp:DropDownList ID="ddlStatus" runat="server" CssClass="filter-select" AutoPostBack="true" OnSelectedIndexChanged="Filter_Changed">
+                            <asp:ListItem Value="all">All Status</asp:ListItem>
+                            <asp:ListItem Value="Submitted">Submitted</asp:ListItem>
+                            <asp:ListItem Value="Under Review">Under Review</asp:ListItem>
+                            <asp:ListItem Value="Verified">Verified</asp:ListItem>
+                            <asp:ListItem Value="Approved">Approved</asp:ListItem>
+                            <asp:ListItem Value="Enrolled">Enrolled</asp:ListItem>
+                            <asp:ListItem Value="Rejected">Rejected</asp:ListItem>
+                        </asp:DropDownList>
                     </div>
                 </div>
             </div>
@@ -559,50 +563,44 @@
             <div class="kpi-row">
                 <div class="kpi-mini">
                     <div class="kpi-mini-icon" style="background: rgba(79,70,229,.1); color: var(--primary)">
-                        <i
-                            class="fas fa-file-import"></i>
+                        <i class="fas fa-file-import"></i>
                     </div>
-                    <p class="kpi-mini-value" style="color: var(--primary)">720</p>
+                    <p class="kpi-mini-value" style="color: var(--primary)"><asp:Literal ID="litApplications" runat="server">0</asp:Literal></p>
                     <p class="kpi-mini-label">Applications</p>
                 </div>
                 <div class="kpi-mini">
                     <div class="kpi-mini-icon" style="background: rgba(34,197,94,.1); color: var(--success)">
-                        <i
-                            class="fas fa-check-double"></i>
+                        <i class="fas fa-check-double"></i>
                     </div>
-                    <p class="kpi-mini-value" style="color: var(--success)">612</p>
+                    <p class="kpi-mini-value" style="color: var(--success)"><asp:Literal ID="litApproved" runat="server">0</asp:Literal></p>
                     <p class="kpi-mini-label">Approved</p>
                 </div>
                 <div class="kpi-mini">
                     <div class="kpi-mini-icon" style="background: rgba(0,109,98,.1); color: var(--tertiary)">
-                        <i
-                            class="fas fa-user-graduate"></i>
+                        <i class="fas fa-user-graduate"></i>
                     </div>
-                    <p class="kpi-mini-value" style="color: var(--tertiary)">456</p>
+                    <p class="kpi-mini-value" style="color: var(--tertiary)"><asp:Literal ID="litEnrolled" runat="server">0</asp:Literal></p>
                     <p class="kpi-mini-label">Enrolled</p>
                 </div>
                 <div class="kpi-mini">
                     <div class="kpi-mini-icon" style="background: rgba(239,68,68,.1); color: var(--danger)">
-                        <i
-                            class="fas fa-times-circle"></i>
+                        <i class="fas fa-times-circle"></i>
                     </div>
-                    <p class="kpi-mini-value" style="color: var(--danger)">48</p>
+                    <p class="kpi-mini-value" style="color: var(--danger)"><asp:Literal ID="litRejected" runat="server">0</asp:Literal></p>
                     <p class="kpi-mini-label">Rejected</p>
                 </div>
                 <div class="kpi-mini">
                     <div class="kpi-mini-icon" style="background: rgba(245,158,11,.1); color: var(--warning)">
-                        <i
-                            class="fas fa-rupee-sign"></i>
+                        <i class="fas fa-rupee-sign"></i>
                     </div>
-                    <p class="kpi-mini-value" style="color: var(--warning)">₹3.2Cr</p>
+                    <p class="kpi-mini-value" style="color: var(--warning)"><asp:Literal ID="litRevenue" runat="server">₹0</asp:Literal></p>
                     <p class="kpi-mini-label">Revenue</p>
                 </div>
                 <div class="kpi-mini">
                     <div class="kpi-mini-icon" style="background: rgba(0,81,213,.1); color: var(--info)">
-                        <i
-                            class="fas fa-chair"></i>
+                        <i class="fas fa-chair"></i>
                     </div>
-                    <p class="kpi-mini-value" style="color: var(--info)">78%</p>
+                    <p class="kpi-mini-value" style="color: var(--info)"><asp:Literal ID="litSeatUtilization" runat="server">0%</asp:Literal></p>
                     <p class="kpi-mini-label">Seat Utilization</p>
                 </div>
             </div>
@@ -617,115 +615,33 @@
                 </div>
                 <div class="pipeline-visual">
                     <div class="pipeline-stage">
-                        <div class="pipeline-circle" style="background: var(--primary)">720</div>
+                        <div class="pipeline-circle" style="background: var(--primary)"><asp:Literal ID="litPipeApp" runat="server">0</asp:Literal></div>
                         <p class="pipeline-name">Applications</p>
                         <p class="pipeline-percent">100%</p>
                     </div>
                     <div class="pipeline-connector"><i class="fas fa-chevron-right"></i></div>
                     <div class="pipeline-stage">
-                        <div class="pipeline-circle" style="background: var(--info)">680</div>
+                        <div class="pipeline-circle" style="background: var(--info)"><asp:Literal ID="litPipeReview" runat="server">0</asp:Literal></div>
                         <p class="pipeline-name">Reviewed</p>
-                        <p class="pipeline-percent">94.4%</p>
+                        <p class="pipeline-percent"><asp:Literal ID="litPipeReviewPercent" runat="server">0%</asp:Literal></p>
                     </div>
                     <div class="pipeline-connector"><i class="fas fa-chevron-right"></i></div>
                     <div class="pipeline-stage">
-                        <div class="pipeline-circle" style="background: var(--success)">612</div>
+                        <div class="pipeline-circle" style="background: var(--success)"><asp:Literal ID="litPipeApproved" runat="server">0</asp:Literal></div>
                         <p class="pipeline-name">Approved</p>
-                        <p class="pipeline-percent">85%</p>
+                        <p class="pipeline-percent"><asp:Literal ID="litPipeApprovedPercent" runat="server">0%</asp:Literal></p>
                     </div>
                     <div class="pipeline-connector"><i class="fas fa-chevron-right"></i></div>
                     <div class="pipeline-stage">
-                        <div class="pipeline-circle" style="background: var(--warning)">520</div>
+                        <div class="pipeline-circle" style="background: var(--warning)"><asp:Literal ID="litPipeFeePaid" runat="server">0</asp:Literal></div>
                         <p class="pipeline-name">Fee Paid</p>
-                        <p class="pipeline-percent">72.2%</p>
+                        <p class="pipeline-percent"><asp:Literal ID="litPipeFeePaidPercent" runat="server">0%</asp:Literal></p>
                     </div>
                     <div class="pipeline-connector"><i class="fas fa-chevron-right"></i></div>
                     <div class="pipeline-stage">
-                        <div class="pipeline-circle" style="background: var(--tertiary)">456</div>
+                        <div class="pipeline-circle" style="background: var(--tertiary)"><asp:Literal ID="litPipeEnrolled" runat="server">0</asp:Literal></div>
                         <p class="pipeline-name">Enrolled</p>
-                        <p class="pipeline-percent">63.3%</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Year-over-Year Comparison -->
-            <div class="comparison-grid">
-                <div class="comparison-card">
-                    <div class="comparison-header">
-                        <p class="comparison-title">Applications</p>
-                        <span
-                            style="font-size: 12px; color: var(--success); font-weight: 600"><i
-                                class="fas fa-arrow-up"></i>18%</span>
-                    </div>
-                    <div class="comparison-values">
-                        <span class="comparison-current"
-                            style="color: var(--primary)">720</span><span class="comparison-prev">vs 610 last
-                                year</span>
-                    </div>
-                    <div class="comparison-bar">
-                        <div class="comparison-fill" style="width: 85%; background: var(--primary)"></div>
-                    </div>
-                </div>
-                <div class="comparison-card">
-                    <div class="comparison-header">
-                        <p class="comparison-title">Enrollment</p>
-                        <span
-                            style="font-size: 12px; color: var(--success); font-weight: 600"><i
-                                class="fas fa-arrow-up"></i>22%</span>
-                    </div>
-                    <div class="comparison-values">
-                        <span class="comparison-current"
-                            style="color: var(--success)">456</span><span class="comparison-prev">vs 374 last
-                                year</span>
-                    </div>
-                    <div class="comparison-bar">
-                        <div class="comparison-fill" style="width: 78%; background: var(--success)"></div>
-                    </div>
-                </div>
-                <div class="comparison-card">
-                    <div class="comparison-header">
-                        <p class="comparison-title">Revenue</p>
-                        <span
-                            style="font-size: 12px; color: var(--success); font-weight: 600"><i
-                                class="fas fa-arrow-up"></i>15%</span>
-                    </div>
-                    <div class="comparison-values">
-                        <span class="comparison-current"
-                            style="color: var(--warning)">₹3.2Cr</span><span class="comparison-prev">vs ₹2.78Cr last
-                                year</span>
-                    </div>
-                    <div class="comparison-bar">
-                        <div class="comparison-fill" style="width: 82%; background: var(--warning)"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Charts -->
-            <div class="row g-3 mb-3">
-                <div class="col-lg-8">
-                    <div class="chart-card">
-                        <div class="chart-header">
-                            <div class="chart-title">
-                                <h3>Monthly Admission Trend</h3>
-                                <p>Applications vs Enrollments</p>
-                            </div>
-                        </div>
-                        <div class="chart-container">
-                            <canvas id="admissionTrend"></canvas>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-4">
-                    <div class="chart-card">
-                        <div class="chart-header">
-                            <div class="chart-title">
-                                <h3>Course Distribution</h3>
-                                <p>Enrollment by program</p>
-                            </div>
-                        </div>
-                        <div class="chart-container">
-                            <canvas id="courseDist"></canvas>
-                        </div>
+                        <p class="pipeline-percent"><asp:Literal ID="litPipeEnrolledPercent" runat="server">0%</asp:Literal></p>
                     </div>
                 </div>
             </div>
@@ -750,103 +666,45 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr>
-                                <td style="font-weight: 600">B.Tech CSE</td>
-                                <td>120</td>
-                                <td>180</td>
-                                <td>145</td>
-                                <td>98</td>
-                                <td>22</td>
-                                <td>
-                                    <div class="progress-bar-thin">
-                                        <div class="progress-fill-thin" style="width: 82%; background: var(--success)">
-                                        </div>
-                                    </div>
-                                    82%
-                                </td>
-                                <td style="font-weight: 600">₹72,00,000</td>
-                            </tr>
-                            <tr>
-                                <td style="font-weight: 600">MBA Finance</td>
-                                <td>60</td>
-                                <td>125</td>
-                                <td>95</td>
-                                <td>52</td>
-                                <td>8</td>
-                                <td>
-                                    <div class="progress-bar-thin">
-                                        <div class="progress-fill-thin" style="width: 87%; background: var(--success)">
-                                        </div>
-                                    </div>
-                                    87%
-                                </td>
-                                <td style="font-weight: 600">₹1,04,00,000</td>
-                            </tr>
-                            <tr>
-                                <td style="font-weight: 600">BCA</td>
-                                <td>90</td>
-                                <td>140</td>
-                                <td>112</td>
-                                <td>75</td>
-                                <td>15</td>
-                                <td>
-                                    <div class="progress-bar-thin">
-                                        <div class="progress-fill-thin" style="width: 83%; background: var(--success)">
-                                        </div>
-                                    </div>
-                                    83%
-                                </td>
-                                <td style="font-weight: 600">₹31,50,000</td>
-                            </tr>
-                            <tr>
-                                <td style="font-weight: 600">B.Sc Physics</td>
-                                <td>40</td>
-                                <td>68</td>
-                                <td>52</td>
-                                <td>32</td>
-                                <td>8</td>
-                                <td>
-                                    <div class="progress-bar-thin">
-                                        <div class="progress-fill-thin" style="width: 80%; background: var(--success)">
-                                        </div>
-                                    </div>
-                                    80%
-                                </td>
-                                <td style="font-weight: 600">₹9,60,000</td>
-                            </tr>
-                            <tr>
-                                <td style="font-weight: 600">M.Tech AI</td>
-                                <td>30</td>
-                                <td>65</td>
-                                <td>48</td>
-                                <td>24</td>
-                                <td>6</td>
-                                <td>
-                                    <div class="progress-bar-thin">
-                                        <div class="progress-fill-thin" style="width: 80%; background: var(--success)">
-                                        </div>
-                                    </div>
-                                    80%
-                                </td>
-                                <td style="font-weight: 600">₹21,60,000</td>
-                            </tr>
+                            <asp:Repeater ID="rptCourseWiseAdmission" runat="server">
+                                <ItemTemplate>
+                                    <tr>
+                                        <td style="font-weight: 600"><%# Eval("CourseName") %></td>
+                                        <td><%# Eval("TotalSeats") %></td>
+                                        <td><%# Eval("Applications") %></td>
+                                        <td><%# Eval("Approved") %></td>
+                                        <td><%# Eval("Enrolled") %></td>
+                                        <td><%# Eval("Vacant") %></td>
+                                        <td>
+                                            <div class="progress-bar-thin">
+                                                <div class="progress-fill-thin" style='width: <%# Math.Min(100, Math.Max(5, Convert.ToDouble(Eval("SeatPercent")))) %>%; background: <%# Convert.ToDouble(Eval("SeatPercent")) >= 70 ? "var(--success)" : "var(--warning)" %>'>
+                                                </div>
+                                            </div>
+                                            <%# string.Format("{0:F1}%", Eval("SeatPercent")) %>
+                                        </td>
+                                        <td style="font-weight: 600"><%# FormatCurrency(Eval("Revenue")) %></td>
+                                    </tr>
+                                </ItemTemplate>
+                            </asp:Repeater>
                         </tbody>
                         <tfoot>
                             <tr>
                                 <td>Total</td>
-                                <td>340</td>
-                                <td>578</td>
-                                <td>452</td>
-                                <td>281</td>
-                                <td>59</td>
-                                <td>82.6%</td>
-                                <td style="font-weight: 700; color: var(--primary)">₹2,38,70,000</td>
+                                <td><asp:Literal ID="litFootTotalSeats" runat="server">0</asp:Literal></td>
+                                <td><asp:Literal ID="litFootTotalApplications" runat="server">0</asp:Literal></td>
+                                <td><asp:Literal ID="litFootTotalApproved" runat="server">0</asp:Literal></td>
+                                <td><asp:Literal ID="litFootTotalEnrolled" runat="server">0</asp:Literal></td>
+                                <td><asp:Literal ID="litFootTotalVacant" runat="server">0</asp:Literal></td>
+                                <td><asp:Literal ID="litFootSeatPercent" runat="server">0%</asp:Literal></td>
+                                <td style="font-weight: 700; color: var(--primary)"><asp:Literal ID="litFootTotalRevenue" runat="server">₹0</asp:Literal></td>
                             </tr>
                         </tfoot>
                     </table>
                 </div>
             </div>
+        </div>
     </main>
+    </form>
 
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>

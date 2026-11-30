@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Student-Details.aspx.cs" Inherits="EduFlow.Admission_Manager.Student_Details" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Student-Details.aspx.cs" Inherits="EduFlow.Admission_Manager.Student_Details" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="TitleContent" runat="server">
     Student Details - EduFlow
 </asp:Content>
@@ -101,18 +101,24 @@
             <header class="topbar"><div class="topbar-left"><button class="sidebar-toggle" id="sidebarToggle"><i class="fas fa-bars"></i></button></div><div class="topbar-right"><button class="topbar-icon-btn"><i class="fas fa-bell"></i><span class="badge"></span></button><button class="topbar-icon-btn"><i class="fas fa-user-circle"></i></button></div></header>
 
             <div class="content-area">
-                <div class="mb-3"><a href="<%= ResolveUrl("~/Admission-Manager/Student_Profile.aspx") %>" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left"></i> Back to Profile</a></div>
+                <div class="mb-3"><a href="<%= ResolveUrl("~/Admission-Manager/Student_List.aspx") %>" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left"></i> Back to Student List</a></div>
 
                 <!-- Header -->
                 <div class="detail-header">
                     <div class="detail-header-top">
-                        <div class="d-flex gap-2"><span class="header-badge"><i class="fas fa-hashtag"></i> STU-2024-0347</span><span class="header-badge"><i class="fas fa-book"></i> MBA Finance</span></div>
-                      
+                        <div class="d-flex gap-2">
+                            <span class="header-badge"><i class="fas fa-hashtag"></i> <asp:Literal ID="litStudentIdBadge" runat="server" /></span>
+                            <span class="header-badge"><i class="fas fa-book"></i> <asp:Literal ID="litCourseBadge" runat="server" /></span>
+                        </div>
                     </div>
                     <div class="header-body">
-                        <div class="header-avatar">PS</div>
-                        <div><h1 class="header-name">Priya Sharma</h1><p class="header-sub"><i class="fas fa-envelope"></i> priya.sharma@email.com &nbsp;|&nbsp; <i class="fas fa-phone"></i> +91 98765 43211</p><p class="header-sub"><i class="fas fa-calendar"></i> Batch 2024-2025 &nbsp;|&nbsp; <i class="fas fa-map-marker-alt"></i> Mumbai, Maharashtra</p></div>
-                        <div class="header-status"><i class="fas fa-check-circle"></i> Active Student</div>
+                        <div class="header-avatar"><asp:Literal ID="litAvatar" runat="server" /></div>
+                        <div>
+                            <h1 class="header-name"><asp:Literal ID="litFullName" runat="server" /></h1>
+                            <p class="header-sub"><i class="fas fa-envelope"></i> <asp:Literal ID="litEmail" runat="server" /> &nbsp;|&nbsp; <i class="fas fa-phone"></i> <asp:Literal ID="litPhone" runat="server" /></p>
+                            <p class="header-sub"><i class="fas fa-calendar"></i> Batch: <asp:Literal ID="litBatch" runat="server" /> &nbsp;|&nbsp; <i class="fas fa-map-marker-alt"></i> <asp:Literal ID="litLocation" runat="server" /></p>
+                        </div>
+                        <div class="header-status"><i class="fas fa-check-circle"></i> <asp:Literal ID="litStatus" runat="server" /></div>
                     </div>
                 </div>
 
@@ -122,16 +128,13 @@
                         <div class="detail-section">
                             <div class="section-header"><div class="section-title-icon"><div class="section-icon-circle"><i class="fas fa-user"></i></div><div class="section-title-text"><h3>Personal Details</h3><p>Complete student information</p></div></div></div>
                             <div class="info-grid">
-                                <div class="info-item"><span class="info-label">Full Name</span><span class="info-value">Priya Sharma</span></div>
-                                <div class="info-item"><span class="info-label">Date of Birth</span><span class="info-value">August 22, 1999 (Age: 25)</span></div>
-                                <div class="info-item"><span class="info-label">Gender</span><span class="info-value">Female</span></div>
-                                <div class="info-item"><span class="info-label">Blood Group</span><span class="info-value">B+</span></div>
-                                <div class="info-item"><span class="info-label">Nationality</span><span class="info-value">Indian</span></div>
-                                <div class="info-item"><span class="info-label">Aadhar Number</span><span class="info-value">XXXX XXXX 4567</span></div>
-                                <div class="info-item"><span class="info-label">Father's Name</span><span class="info-value">Ramesh Sharma</span></div>
-                                <div class="info-item"><span class="info-label">Mother's Name</span><span class="info-value">Sunita Sharma</span></div>
-                                <div class="info-item"><span class="info-label">Guardian Phone</span><span class="info-value highlighted">+91 98765 00100</span></div>
-                                <div class="info-item" style="grid-column:1/-1"><span class="info-label">Permanent Address</span><span class="info-value">456 Park Avenue, Andheri West, Mumbai, Maharashtra — 400002</span></div>
+                                <div class="info-item"><span class="info-label">Full Name</span><span class="info-value"><asp:Literal ID="litFullNameDetail" runat="server" /></span></div>
+                                <div class="info-item"><span class="info-label">Date of Birth</span><span class="info-value"><asp:Literal ID="litDOB" runat="server" /></span></div>
+                                <div class="info-item"><span class="info-label">Gender</span><span class="info-value"><asp:Literal ID="litGender" runat="server" /></span></div>
+                                <div class="info-item"><span class="info-label">Phone</span><span class="info-value highlighted"><asp:Literal ID="litContactPhone" runat="server" /></span></div>
+                                <div class="info-item"><span class="info-label">Email</span><span class="info-value"><asp:Literal ID="litContactEmail" runat="server" /></span></div>
+                                <div class="info-item"><span class="info-label">Enrollment No.</span><span class="info-value"><asp:Literal ID="litEnrollmentNo" runat="server" /></span></div>
+                                <div class="info-item" style="grid-column:1/-1"><span class="info-label">Permanent Address</span><span class="info-value"><asp:Literal ID="litAddress" runat="server" /></span></div>
                             </div>
                         </div>
 
@@ -181,12 +184,11 @@
                         <div class="detail-section">
                             <div class="section-header"><div class="section-title-icon"><div class="section-icon-circle"><i class="fas fa-id-card"></i></div><div class="section-title-text"><h3>Enrollment</h3></div></div></div>
                             <div class="d-flex flex-column gap-3">
-                                <div class="info-item"><span class="info-label">Enrollment No.</span><span class="info-value highlighted">NITM/MBA/2024/0347</span></div>
-                                <div class="info-item"><span class="info-label">Application ID</span><span class="info-value highlighted">#APP-2024-0090</span></div>
-                                <div class="info-item"><span class="info-label">Admission Date</span><span class="info-value">Jan 15, 2024</span></div>
+                                <div class="info-item"><span class="info-label">Enrollment No.</span><span class="info-value highlighted"><asp:Literal ID="litSideEnrollmentNo" runat="server" /></span></div>
+                                <div class="info-item"><span class="info-label">Application ID</span><span class="info-value highlighted"><asp:Literal ID="litAppId" runat="server" /></span></div>
+                                <div class="info-item"><span class="info-label">Admission Date</span><span class="info-value"><asp:Literal ID="litAdmissionDate" runat="server" /></span></div>
                                 <div class="info-item"><span class="info-label">Category</span><span class="info-value">General Merit</span></div>
-                                <div class="info-item"><span class="info-label">Scholarship</span><span class="info-value" style="color:var(--success)">Merit — 20%</span></div>
-                                <div class="info-item"><span class="info-label">Source</span><span class="info-value">Counselor Referral</span></div>
+                                <div class="info-item"><span class="info-label">Batch</span><span class="info-value"><asp:Literal ID="litSideBatch" runat="server" /></span></div>
                             </div>
                         </div>
 
@@ -196,16 +198,14 @@
                             <table class="fee-table">
                                 <thead><tr><th>Description</th><th style="text-align:right">Amount</th></tr></thead>
                                 <tbody>
-                                    <tr><td>Tuition Fee</td><td style="text-align:right">₹4,50,000</td></tr>
+                                    <tr><td>Tuition Fee</td><td style="text-align:right"><asp:Literal ID="litTuitionFee" runat="server" /></td></tr>
                                     <tr><td>Registration</td><td style="text-align:right">₹10,000</td></tr>
-                                    <tr><td>Other Charges</td><td style="text-align:right">₹40,000</td></tr>
-                                    <tr><td style="color:var(--success)">Scholarship</td><td style="text-align:right;color:var(--success)">-₹90,000</td></tr>
-                                    <tr style="font-weight:700"><td>Net Fee</td><td style="text-align:right">₹4,10,000</td></tr>
+                                    <tr style="font-weight:700"><td>Net Total</td><td style="text-align:right"><asp:Literal ID="litTotalFee" runat="server" /></td></tr>
                                 </tbody>
                             </table>
                             <div style="margin-top:var(--spacing-md);padding:var(--spacing-md);background:rgba(34,197,94,0.1);border-radius:var(--radius-lg);display:flex;justify-content:space-between;align-items:center">
-                                <div><p style="font-size:12px;color:var(--success);font-weight:600;margin:0">PAID</p><p style="font-size:18px;font-weight:700;margin:0">₹4,10,000</p></div>
-                                <div><p style="font-size:12px;color:var(--on-surface-variant);font-weight:600;margin:0">BALANCE</p><p style="font-size:18px;font-weight:700;margin:0;color:var(--success)">₹0</p></div>
+                                <div><p style="font-size:12px;color:var(--success);font-weight:600;margin:0">STATUS</p><p style="font-size:18px;font-weight:700;margin:0">Active</p></div>
+                                <div><p style="font-size:12px;color:var(--on-surface-variant);font-weight:600;margin:0">BALANCE</p><p style="font-size:18px;font-weight:700;margin:0;color:var(--success)">₹0.00</p></div>
                             </div>
                         </div>
 

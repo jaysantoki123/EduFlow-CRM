@@ -285,7 +285,7 @@
                         <div class="profile-actions">
                             <button class="btn btn-primary"><i class="fas fa-envelope"></i> Email</button>
                             <button class="btn btn-secondary"><i class="fas fa-edit"></i> Edit</button>
-                            <button class="btn btn-secondary" onclick="window.location.href="<%= ResolveUrl("~/Admission-Manager/Student-Details.aspx") %>""><i class="fas fa-eye"></i> Full Details</button>
+                            <a class="btn btn-secondary" href="<%= ResolveUrl("~/Admission-Manager/Student-Details.aspx") %>"><i class="fas fa-eye"></i> Full Details</a>
                         </div>
                     </div>
                 </div>

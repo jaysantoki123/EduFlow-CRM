@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Student_List.aspx.cs" Inherits="EduFlow.Admission_Manager.Student_list" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Student_List.aspx.cs" Inherits="EduFlow.Admission_Manager.Student_list" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="TitleContent" runat="server">
 </asp:Content>
@@ -313,6 +313,7 @@
     </style>
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="MainContent" runat="server">
+    <form id="formStudentList" runat="server">
             <main class="main-content" id="mainContent">
             <header class="topbar">
                 <div class="topbar-left">
@@ -346,25 +347,25 @@
                     <div class="col-md-3">
                         <div class="stats-card">
                             <div class="stats-icon primary"><i class="fas fa-user-graduate"></i></div>
-                            <div class="stats-content"><div class="stats-label">Total Enrolled</div><div class="stats-value">456</div></div>
+                            <div class="stats-content"><div class="stats-label">Total Enrolled</div><div class="stats-value"><asp:Literal ID="litTotalEnrolled" runat="server" Text="0" /></div></div>
                         </div>
                     </div>
                     <div class="col-md-3">
                         <div class="stats-card">
                             <div class="stats-icon success"><i class="fas fa-user-check"></i></div>
-                            <div class="stats-content"><div class="stats-label">Active Students</div><div class="stats-value">412</div></div>
+                            <div class="stats-content"><div class="stats-label">Active Students</div><div class="stats-value"><asp:Literal ID="litActiveStudents" runat="server" Text="0" /></div></div>
                         </div>
                     </div>
                     <div class="col-md-3">
                         <div class="stats-card">
                             <div class="stats-icon warning"><i class="fas fa-user-clock"></i></div>
-                            <div class="stats-content"><div class="stats-label">New Batch 2024</div><div class="stats-value">128</div></div>
+                            <div class="stats-content"><div class="stats-label">New Batch 2026</div><div class="stats-value"><asp:Literal ID="litNewBatch" runat="server" Text="0" /></div></div>
                         </div>
                     </div>
                     <div class="col-md-3">
                         <div class="stats-card">
                             <div class="stats-icon info"><i class="fas fa-award"></i></div>
-                            <div class="stats-content"><div class="stats-label">Alumni</div><div class="stats-value">44</div></div>
+                            <div class="stats-content"><div class="stats-label">Alumni</div><div class="stats-value"><asp:Literal ID="litAlumni" runat="server" Text="0" /></div></div>
                         </div>
                     </div>
                 </div>
@@ -374,35 +375,26 @@
                     <div class="filter-row">
                         <div class="filter-group">
                             <label class="filter-label">Search Students</label>
-                            <input type="text" class="filter-input" id="studentSearchInput" placeholder="Search by name, roll no, STU-ID or phone...">
+                            <asp:TextBox ID="txtSearch" runat="server" CssClass="filter-input" placeholder="Search by name, roll no, student-ID..." AutoPostBack="true" OnTextChanged="FilterChanged" />
                         </div>
                         <div class="filter-group">
                             <label class="filter-label">Course</label>
-                            <select class="filter-select" id="courseFilter">
-                                <option value="all">All Courses</option>
-                                <option value="btech">B.Tech CSE</option>
-                                <option value="mba">MBA Finance</option>
-                                <option value="bca">BCA</option>
-                                <option value="bsc">B.Sc Physics</option>
-                            </select>
-                        </div>
-                        <div class="filter-group">
-                            <label class="filter-label">Batch Year</label>
-                            <select class="filter-select" id="batchFilter">
-                                <option value="all">All Batches</option>
-                                <option value="2024">2024 - 2028</option>
-                                <option value="2023">2023 - 2027</option>
-                            </select>
+                            <asp:DropDownList ID="ddlCourseFilter" runat="server" CssClass="filter-select" AutoPostBack="true" OnSelectedIndexChanged="FilterChanged">
+                                <asp:ListItem Value="">All Courses</asp:ListItem>
+                            </asp:DropDownList>
                         </div>
                         <div class="filter-group">
                             <label class="filter-label">Status</label>
-                            <select class="filter-select" id="statusFilter">
-                                <option value="all">All Status</option>
-                                <option value="active">Active</option>
-                                <option value="alumni">Alumni</option>
-                            </select>
+                            <asp:DropDownList ID="ddlStatusFilter" runat="server" CssClass="filter-select" AutoPostBack="true" OnSelectedIndexChanged="FilterChanged">
+                                <asp:ListItem Value="">All Status</asp:ListItem>
+                                <asp:ListItem Value="Active">Active</asp:ListItem>
+                                <asp:ListItem Value="Alumni">Alumni</asp:ListItem>
+                                <asp:ListItem Value="Suspended">Suspended</asp:ListItem>
+                            </asp:DropDownList>
                         </div>
-                        <button class="btn btn-secondary" style="height:40px" onclick="resetFilters()"><i class="fas fa-redo"></i> Reset</button>
+                        <div class="filter-group">
+                            <asp:Button ID="btnReset" runat="server" CssClass="btn btn-secondary" style="height:40px" Text="Reset" OnClick="btnReset_Click" />
+                        </div>
                     </div>
                 </div>
 
@@ -424,106 +416,61 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr data-name="Priya Sharma" data-id="STU-2024-0347">
-                                        <td>
-                                            <div class="table-student">
-                                                <div class="table-avatar">PS</div>
-                                                <div>
-                                                    <div class="fw-semibold">Priya Sharma</div>
-                                                    <div class="text-muted small">Reg: #REG-2024-884</div>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td><span class="text-primary fw-bold">STU-2024-0347</span></td>
-                                        <td><span class="badge bg-light text-dark border">24CSE042</span></td>
-                                        <td>MBA Finance</td>
-                                        <td><div>+91 98765 43211</div><div class="text-muted small">priya@email.com</div></td>
-                                        <td>Dec 10, 2024</td>
-                                        <td><span class="status-badge active"><i class="fas fa-circle" style="font-size:8px"></i> Active</span></td>
-                                        <td>
-                                            <div class="d-flex gap-1">
-                                                <a class="btn btn-sm btn-outline-primary" title="View Student Details" href="<%= ResolveUrl("~/Admission-Manager/Student-Details.aspx") %>"  ><i class="fas fa-eye me-1"></i> Details</a>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr data-name="Rajesh Kumar" data-id="STU-2024-0348">
-                                        <td>
-                                            <div class="table-student">
-                                                <div class="table-avatar">RK</div>
-                                                <div>
-                                                    <div class="fw-semibold">Rajesh Kumar</div>
-                                                    <div class="text-muted small">Reg: #REG-2024-885</div>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td><span class="text-primary fw-bold">STU-2024-0348</span></td>
-                                        <td><span class="badge bg-light text-dark border">24CSE043</span></td>
-                                        <td>B.Tech CSE</td>
-                                        <td><div>+91 98765 43210</div><div class="text-muted small">rajesh@email.com</div></td>
-                                        <td>Dec 12, 2024</td>
-                                        <td><span class="status-badge active"><i class="fas fa-circle" style="font-size:8px"></i> Active</span></td>
-                                        <td>
-                                            <div class="d-flex gap-1">
-                                                <a class="btn btn-sm btn-outline-primary" title="View Student Details" href="<%= ResolveUrl("~/Admission-Manager/Student-Details.aspx") %>"  ><i class="fas fa-eye me-1"></i> Details</a>
-
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr data-name="Amit Verma" data-id="STU-2024-0349">
-                                        <td>
-                                            <div class="table-student">
-                                                <div class="table-avatar">AV</div>
-                                                <div>
-                                                    <div class="fw-semibold">Amit Verma</div>
-                                                    <div class="text-muted small">Reg: #REG-2024-886</div>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td><span class="text-primary fw-bold">STU-2024-0349</span></td>
-                                        <td><span class="badge bg-light text-dark border">24BCA012</span></td>
-                                        <td>BCA</td>
-                                        <td><div>+91 98765 11111</div><div class="text-muted small">amit@email.com</div></td>
-                                        <td>Dec 14, 2024</td>
-                                        <td><span class="status-badge active"><i class="fas fa-circle" style="font-size:8px"></i> Active</span></td>
-                                        <td>
-                                            <div class="d-flex gap-1">
-                                                <a class="btn btn-sm btn-outline-primary" title="View Student Details" href="<%= ResolveUrl("~/Admission-Manager/Student-Details.aspx") %>" ><i class="fas fa-eye me-1"></i> Details</a>
-                                              
-                                        </td>
-                                    </tr>
+                                    <asp:Repeater ID="rptStudentsTable" runat="server">
+                                        <ItemTemplate>
+                                            <tr>
+                                                <td>
+                                                    <div class="table-student">
+                                                        <div class="table-avatar"><%# GetInitials(Convert.ToString(Eval("full_name"))) %></div>
+                                                        <div>
+                                                            <div class="fw-semibold"><%# Eval("full_name") %></div>
+                                                            <div class="text-muted small">Batch: <%# Eval("batch_name") %></div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td><span class="text-primary fw-bold"><%# Eval("student_no") %></span></td>
+                                                <td><span class="badge bg-light text-dark border"><%# Eval("id") %></span></td>
+                                                <td><%# Eval("course_name") %></td>
+                                                <td><div><%# Eval("phone") %></div><div class="text-muted small"><%# Eval("email") %></div></td>
+                                                <td><%# FormatDate(Eval("admission_date")) %></td>
+                                                <td><span class="status-badge active"><i class="fas fa-circle" style="font-size:8px"></i> <%# Eval("status") %></span></td>
+                                                <td>
+                                                    <div class="d-flex gap-1">
+                                                        <a class="btn btn-sm btn-outline-primary" title="View Student Details" href='<%# ResolveUrl("~/Admission-Manager/Student-Details.aspx?id=" + Eval("id")) %>'><i class="fas fa-eye me-1"></i> Details</a>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </ItemTemplate>
+                                    </asp:Repeater>
                                 </tbody>
                             </table>
-                        </div>
-                        <div class="table-footer">
-                            <div class="pagination-info">Showing <strong>1-3</strong> of <strong>456</strong> students</div>
-                            <div class="pagination-controls">
-                                <button class="page-btn" disabled><i class="fas fa-chevron-left"></i></button>
-                                <button class="page-btn active">1</button><button class="page-btn">2</button><button class="page-btn">3</button>
-                                <button class="page-btn"><i class="fas fa-chevron-right"></i></button>
-                            </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- 2. Grid View -->
                 <div class="students-grid" id="gridView">
-                    <div class="student-card">
-                        <div class="student-card-banner">
-                            <div class="student-card-avatar">PS</div>
-                        </div>
-                        <div class="student-card-body">
-                            <p class="student-card-name">Priya Sharma</p>
-                            <p class="student-card-id">STU-2024-0347</p>
-                            <p class="text-muted small mb-3"><i class="fas fa-book me-1"></i>MBA Finance • Roll: 24CSE042</p>
-                            <div class="d-flex justify-content-between text-muted small border-top pt-2">
-                                <span><i class="far fa-envelope me-1"></i>priya@email.com</span>
-                                <span class="badge bg-success-subtle text-success">Active</span>
+                    <asp:Repeater ID="rptStudentsGrid" runat="server">
+                        <ItemTemplate>
+                            <div class="student-card">
+                                <div class="student-card-banner">
+                                    <div class="student-card-avatar"><%# GetInitials(Convert.ToString(Eval("full_name"))) %></div>
+                                </div>
+                                <div class="student-card-body">
+                                    <p class="student-card-name"><%# Eval("full_name") %></p>
+                                    <p class="student-card-id"><%# Eval("student_no") %></p>
+                                    <p class="text-muted small mb-3"><i class="fas fa-book me-1"></i><%# Eval("course_name") %> &bull; Batch: <%# Eval("batch_name") %></p>
+                                    <div class="d-flex justify-content-between text-muted small border-top pt-2">
+                                        <span><i class="far fa-envelope me-1"></i><%# Eval("email") %></span>
+                                        <span class="badge bg-success-subtle text-success"><%# Eval("status") %></span>
+                                    </div>
+                                </div>
+                                <div class="student-card-footer">
+                                    <a class="btn btn-sm btn-primary w-50" href='<%# ResolveUrl("~/Admission-Manager/Student-Details.aspx?id=" + Eval("id")) %>'><i class="fas fa-eye me-1"></i> Details</a>
+                                </div>
                             </div>
-                        </div>
-                        <div class="student-card-footer">
-                            <a class="btn btn-sm btn-primary w-50" href="<%= ResolveUrl("~/Admission-Manager/Student-Details.aspx") %>"><i class="fas fa-eye me-1"></i> Details</a>
-                        </div>
-                    </div>
+                        </ItemTemplate>
+                    </asp:Repeater>
                 </div>
 
             </div>
@@ -548,4 +495,5 @@
                 tableView.classList.remove('active');
             });
         </script>
+    </form>
 </asp:Content>
